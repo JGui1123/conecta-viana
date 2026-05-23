@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="conecta-upload.js" defer></script>
 <style>
 :root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bordo:#A0282E; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-danger:#EF4444; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; }
 * { box-sizing: border-box; }
@@ -172,7 +173,11 @@ label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: 5px;
                     </div>
 
                     <div class="section-divider">Apresentação <span style="text-transform:none;letter-spacing:normal;color:var(--cn-mute);font-weight:400">(aparece no seu perfil público)</span></div>
-                    <div><label>URL da foto de perfil</label><input type="text" id="pFoto" class="form-control" placeholder="https://..."></div>
+                    <div>
+                        <label>Foto de perfil</label>
+                        <input type="hidden" id="pFoto">
+                        <div data-conecta-upload data-target="#pFoto" data-folder="perfis" data-label="📷 Sua foto de perfil"></div>
+                    </div>
                     <div><label>Mini-bio <span style="color:var(--cn-mute);font-weight:400;font-size:.72rem">(1-2 linhas)</span></label><textarea id="pBio" class="form-control" maxlength="200" placeholder="Ex: Eletricista há 15 anos, especialista em instalações residenciais."></textarea></div>
                     <div><label>Carta de apresentação <span style="color:var(--cn-mute);font-weight:400;font-size:.72rem">(seu texto completo de apresentação)</span></label><textarea id="pCarta" class="form-control" rows="6" maxlength="2000" placeholder="Conte sua história, experiências, valores, diferenciais..."></textarea></div>
                     <div class="form-row">
@@ -406,6 +411,17 @@ function carregarUI() {
     document.getElementById('pCarta').value = perfilCompleto.carta_apresentacao || '';
     document.getElementById('pInsta').value = perfilCompleto.instagram || '';
     document.getElementById('pSite').value = perfilCompleto.site_pessoal || '';
+
+    // Re-renderiza upload zones com valores carregados
+    document.querySelectorAll('[data-conecta-upload]').forEach(zone => {
+        const targetSel = zone.dataset.target;
+        if (targetSel) {
+            const target = document.querySelector(targetSel);
+            if (target?.value) zone.dataset.initial = target.value;
+        }
+        zone.dataset.cuSetup = '';
+        if (window.ConectaUpload) window.ConectaUpload.setupZone(zone);
+    });
 
     // Mostra/esconde CPF vs CNPJ
     if (tipoPerfil === 'empresa') {
