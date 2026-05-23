@@ -8,7 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="conecta-upload.js" defer></script>
 <style>
 :root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bordo:#A0282E; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-danger:#EF4444; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; }
 * { box-sizing: border-box; }
@@ -95,6 +94,13 @@ tr:hover td { background: var(--cn-bone); }
 .access-gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; background: linear-gradient(135deg, #0B1F1A, #0A3D24); }
 .gate-box { background: #fff; border-radius: 16px; padding: 3rem; max-width: 460px; text-align: center; }
 .gate-box h2 { font-family: var(--cn-font-display); margin: 0 0 .8rem; }
+
+/* Estilos para o novo upload por arquivo */
+.upload-area { border: 2px dashed var(--cn-line); background: var(--cn-bone); border-radius: 12px; padding: 1rem; text-align: center; cursor: pointer; transition: .2s; margin-top: 8px; }
+.upload-area:hover { border-color: var(--cn-primary); background: var(--cn-primary-l); }
+.upload-area.uploading { opacity: 0.6; pointer-events: none; }
+.preview-img { margin-top: 10px; }
+.preview-img img { max-width: 150px; max-height: 150px; border-radius: 8px; border: 1px solid var(--cn-line); }
 
 @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
@@ -229,13 +235,11 @@ tr:hover td { background: var(--cn-bone); }
                 <div class="form-group">
                     <label>Brasão / logotipo da prefeitura</label>
                     <input type="hidden" id="cfg_apoio_prefeitura_brasao_url" data-config="apoio_prefeitura_brasao_url">
-                    <div data-conecta-upload
-                         data-target="#cfg_apoio_prefeitura_brasao_url"
-                         data-folder="prefeitura"
-                         data-label="Brasão / logo oficial"
-                         data-resize-w="400"
-                         data-resize-h="400"
-                         data-fit="contain"></div>
+                    <div class="upload-area" data-upload-target="#cfg_apoio_prefeitura_brasao_url" data-folder="prefeitura">
+                        📁 Clique para enviar brasão/logotipo
+                        <input type="file" accept="image/*" style="display: none;">
+                    </div>
+                    <div class="preview-img" id="preview_cfg_apoio_prefeitura_brasao_url"></div>
                 </div>
             </div>
             <div class="card">
@@ -247,13 +251,11 @@ tr:hover td { background: var(--cn-bone); }
                 <div class="form-group">
                     <label>Foto do Prefeito</label>
                     <input type="hidden" id="cfg_apoio_prefeito_foto_url" data-config="apoio_prefeito_foto_url">
-                    <div data-conecta-upload
-                         data-target="#cfg_apoio_prefeito_foto_url"
-                         data-folder="prefeitura"
-                         data-label="Foto do Prefeito"
-                         data-resize-w="500"
-                         data-resize-h="500"
-                         data-fit="cover"></div>
+                    <div class="upload-area" data-upload-target="#cfg_apoio_prefeito_foto_url" data-folder="prefeitura">
+                        📁 Clique para enviar foto do prefeito
+                        <input type="file" accept="image/*" style="display: none;">
+                    </div>
+                    <div class="preview-img" id="preview_cfg_apoio_prefeito_foto_url"></div>
                 </div>
                 <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_prefeito_quote" rows="2"></textarea></div>
             </div>
@@ -266,13 +268,11 @@ tr:hover td { background: var(--cn-bone); }
                 <div class="form-group">
                     <label>Foto do Vereador</label>
                     <input type="hidden" id="cfg_apoio_vereador_foto_url" data-config="apoio_vereador_foto_url">
-                    <div data-conecta-upload
-                         data-target="#cfg_apoio_vereador_foto_url"
-                         data-folder="vereador"
-                         data-label="Foto do Vereador"
-                         data-resize-w="500"
-                         data-resize-h="500"
-                         data-fit="cover"></div>
+                    <div class="upload-area" data-upload-target="#cfg_apoio_vereador_foto_url" data-folder="vereador">
+                        📁 Clique para enviar foto do vereador
+                        <input type="file" accept="image/*" style="display: none;">
+                    </div>
+                    <div class="preview-img" id="preview_cfg_apoio_vereador_foto_url"></div>
                 </div>
                 <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_vereador_quote" rows="2"></textarea></div>
             </div>
@@ -399,6 +399,58 @@ let currentUser = null;
 let configChanges = {};
 let usuariosCache = [];
 
+// ═══════════════════════════════════════════════════════════════
+// SISTEMA DE UPLOAD DIRETO (SUBSTITUI O conecta-upload.js)
+// ═══════════════════════════════════════════════════════════════
+async function uploadFile(file, folder) {
+    if (!db) throw new Error('Cliente Supabase não disponível. Verifique config.js');
+    const ext = file.name.split('.').pop();
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 10)}.${ext}`;
+    const path = `${folder}/${fileName}`;
+    const { data, error } = await db.storage.from('uploads').upload(path, file);
+    if (error) throw error;
+    const { data: { publicUrl } } = db.storage.from('uploads').getPublicUrl(path);
+    return publicUrl;
+}
+
+function setupUploadAreas() {
+    document.querySelectorAll('.upload-area').forEach(area => {
+        // Evita duplicar eventos
+        if (area.dataset.uploadSetup === '1') return;
+        area.dataset.uploadSetup = '1';
+        
+        const input = area.querySelector('input[type="file"]');
+        const targetSelector = area.dataset.uploadTarget;
+        const folder = area.dataset.folder;
+        const targetInput = document.querySelector(targetSelector);
+        const previewDiv = document.getElementById(`preview_${targetSelector.substring(1)}`);
+        
+        // Se já existir uma imagem salva, mostra preview
+        if (targetInput && targetInput.value && previewDiv) {
+            previewDiv.innerHTML = `<img src="${targetInput.value}" alt="Preview">`;
+        }
+        
+        area.addEventListener('click', () => input.click());
+        input.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            area.classList.add('uploading');
+            try {
+                const url = await uploadFile(file, folder);
+                if (targetInput) targetInput.value = url;
+                if (previewDiv) previewDiv.innerHTML = `<img src="${url}" alt="Preview">`;
+                toast('✅ Imagem enviada com sucesso!', 'success');
+            } catch (err) {
+                console.error(err);
+                toast('❌ Erro no upload: ' + (err.message || 'tente novamente'), 'error');
+            } finally {
+                area.classList.remove('uploading');
+                input.value = ''; // limpa para permitir reenviar a mesma imagem
+            }
+        });
+    });
+}
+
 // ═══ AUTENTICAÇÃO ═══
 async function checarAcesso() {
     const { data: { session } } = await db.auth.getSession();
@@ -427,6 +479,8 @@ async function checarAcesso() {
         }
     } catch (_) {}
 
+    // Inicializa áreas de upload depois que o DOM está pronto
+    setupUploadAreas();
     return true;
 }
 
@@ -479,10 +533,8 @@ function abrirModal(titulo, html) {
     document.getElementById('modalTitle').textContent = titulo;
     document.getElementById('modalBody').innerHTML = html;
     document.getElementById('modalOverlay').classList.add('open');
-    // Inicializa upload zones dentro do modal recém-criado
-    if (window.ConectaUpload) {
-        setTimeout(() => window.ConectaUpload.init(), 50);
-    }
+    // Após abrir o modal, configurar as áreas de upload dentro dele
+    setTimeout(setupUploadAreas, 50);
 }
 function fecharModal() { document.getElementById('modalOverlay').classList.remove('open'); }
 
@@ -551,15 +603,16 @@ async function carregarConfig() {
                 if (chk) chk.checked = (r.valor === 'true');
             });
         }
-        // Re-renderiza upload zones para mostrar imagens já configuradas
-        document.querySelectorAll('[data-conecta-upload]').forEach(zone => {
-            const targetSel = zone.dataset.target;
+        // Recarregar previews das imagens nos uploads
+        document.querySelectorAll('.upload-area').forEach(area => {
+            const targetSel = area.dataset.uploadTarget;
             if (targetSel) {
                 const target = document.querySelector(targetSel);
-                if (target?.value) zone.dataset.initial = target.value;
+                const previewDiv = document.getElementById(`preview_${targetSel.substring(1)}`);
+                if (target && target.value && previewDiv) {
+                    previewDiv.innerHTML = `<img src="${target.value}" alt="Preview">`;
+                }
             }
-            zone.dataset.cuSetup = ''; // força re-setup
-            if (window.ConectaUpload) window.ConectaUpload.setupZone(zone);
         });
     } catch (e) { toast('Erro ao carregar configurações: ' + e.message, 'error'); }
 }
@@ -655,7 +708,7 @@ async function carregarAprovVagas() {
         const { data } = await db.from('vagas').select('*').eq('aprovada', false).eq('ativa', true).order('criado_em', { ascending: false });
         const el = document.getElementById('lista-aprov-vagas');
         if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhuma vaga pendente</h3></div>'; return; }
-        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Vaga</th><th>Empresa</th><th>Cidade</th><th>Salário</th><th>Ações</th></tr></thead><tbody>${data.map(v => `
+        el.innerHTML = `<div class="table-wrap"><tr><thead><tr><th>Vaga</th><th>Empresa</th><th>Cidade</th><th>Salário</th><th>Ações</th></tr></thead><tbody>${data.map(v => `
             <tr>
                 <td><strong>${escapeHtml(v.titulo)}</strong><div style="color:var(--cn-mute);font-size:.78rem;margin-top:2px">${escapeHtml((v.descricao || '').slice(0,80))}…</div></td>
                 <td>${escapeHtml(v.empresa || '—')}</td>
@@ -684,7 +737,7 @@ async function carregarAprovProdutos() {
         const { data } = await db.from('produtos').select('*').eq('aprovado', false).eq('ativo', true).order('criado_em', { ascending: false });
         const el = document.getElementById('lista-aprov-produtos');
         if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum serviço pendente</h3></div>'; return; }
-        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Serviço</th><th>Vendedor</th><th>Categoria</th><th>Preço</th><th>Ações</th></tr></thead><tbody>${data.map(p => `
+        el.innerHTML = `<div class="table-wrap"><tr><thead><tr><th>Serviço</th><th>Vendedor</th><th>Categoria</th><th>Preço</th><th>Ações</th></tr></thead><tbody>${data.map(p => `
             <tr>
                 <td><strong>${escapeHtml(p.nome)}</strong></td>
                 <td>${escapeHtml(p.vendedor || '—')}</td>
@@ -713,7 +766,7 @@ async function carregarAprovParceiros() {
         const { data } = await db.from('parceiros').select('*').eq('aprovado', false).eq('ativo', true).order('criado_em', { ascending: false });
         const el = document.getElementById('lista-aprov-parceiros');
         if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum parceiro pendente</h3></div>'; return; }
-        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Parceiro</th><th>Ramo</th><th>Endereço</th><th>Ações</th></tr></thead><tbody>${data.map(p => `
+        el.innerHTML = `<div class="table-wrap"></tr><thead><tr><th>Parceiro</th><th>Ramo</th><th>Endereço</th><th>Ações</th></tr></thead><tbody>${data.map(p => `
             <tr>
                 <td><strong>${escapeHtml(p.nome)}</strong></td>
                 <td>${escapeHtml(p.ramo || '—')}</td>
@@ -741,7 +794,7 @@ async function carregarAprovComentarios() {
         const { data } = await db.from('comentarios_perfil').select('*, perfil:perfil_id(nome)').eq('aprovado', false).eq('rejeitado', false).order('criado_em', { ascending: false });
         const el = document.getElementById('lista-comentarios');
         if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum comentário pendente</h3></div>'; return; }
-        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Autor</th><th>Perfil avaliado</th><th>Comentário</th><th>Data</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
+        el.innerHTML = `<div class="table-wrap"><tr><thead><tr><th>Autor</th><th>Perfil avaliado</th><th>Comentário</th><th>Data</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
             <tr>
                 <td>${escapeHtml(c.autor_nome || '—')}</td>
                 <td>${escapeHtml(c.perfil?.nome || '—')}</td>
@@ -772,7 +825,7 @@ async function carregarChamados() {
         if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum chamado</h3></div>'; return; }
         const statusLbl = { aberto: 'Aguardando atribuição', em_atendimento: 'Em atendimento', concluido: 'Concluído', cancelado: 'Cancelado' };
         const statusCls = { aberto: 'status-pendente', em_atendimento: 'status-ativo', concluido: 'status-aprovado', cancelado: 'status-rejeitado' };
-        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Chamado</th><th>Categoria</th><th>Solicitante</th><th>Local</th><th>Status</th><th>Atribuído a</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
+        el.innerHTML = `<div class="table-wrap"></table><thead><tr><th>Chamado</th><th>Categoria</th><th>Solicitante</th><th>Local</th><th>Status</th><th>Atribuído a</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
             <tr>
                 <td><strong>${escapeHtml(c.titulo)}</strong><div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml((c.descricao || '').slice(0,80))}…</div></td>
                 <td>${escapeHtml(c.categoria || '—')}</td>
@@ -867,7 +920,7 @@ async function carregarReclamacoes() {
         const { data } = await db.from('reclamacoes').select('*').order('criado_em', { ascending: false });
         const el = document.getElementById('lista-reclamacoes');
         if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhuma reclamação</h3></div>'; return; }
-        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Reclamação</th><th>Categoria</th><th>Gravidade</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead><tbody>${data.map(r => `
+        el.innerHTML = `<div class="table-wrap"><tr><thead><tr><th>Reclamação</th><th>Categoria</th><th>Gravidade</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead><tbody>${data.map(r => `
             <tr>
                 <td><strong>${escapeHtml(r.titulo)}</strong><div style="font-size:.78rem;color:var(--cn-mute);margin-top:4px">${escapeHtml((r.descricao || '').slice(0,100))}…</div></td>
                 <td>${escapeHtml(r.categoria || '—')}</td>
@@ -891,7 +944,7 @@ async function carregarArtigos() {
         const { data } = await db.from('artigos').select('*').order('criado_em', { ascending: false });
         const el = document.getElementById('lista-artigos');
         if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum artigo</h3><p>Crie o primeiro artigo da plataforma.</p></div>'; return; }
-        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Título</th><th>Categoria</th><th>Status</th><th>Visualizações</th><th>Data</th><th>Ações</th></tr></thead><tbody>${data.map(a => `
+        el.innerHTML = `<div class="table-wrap"></td><thead><tr><th>Título</th><th>Categoria</th><th>Status</th><th>Visualizações</th><th>Data</th><th>Ações</th><tr></thead><tbody>${data.map(a => `
             <tr>
                 <td><strong>${escapeHtml(a.titulo)}</strong><div style="font-size:.72rem;color:var(--cn-mute)">/${a.slug}</div></td>
                 <td>${escapeHtml(a.categoria || '—')}</td>
@@ -917,14 +970,11 @@ function abrirNovoArtigo(art) {
         <div class="form-group">
             <label>Imagem de capa do artigo</label>
             <input type="hidden" id="artImg" value="${escapeHtml(a.imagem_url || '')}">
-            <div data-conecta-upload
-                 data-target="#artImg"
-                 data-folder="artigos"
-                 data-label="Imagem de capa"
-                 data-resize-w="1200"
-                 data-resize-h="630"
-                 data-fit="cover"
-                 data-initial="${escapeHtml(a.imagem_url || '')}"></div>
+            <div class="upload-area" data-upload-target="#artImg" data-folder="artigos">
+                📁 Clique para enviar imagem de capa
+                <input type="file" accept="image/*" style="display: none;">
+            </div>
+            <div class="preview-img" id="preview_artImg"></div>
         </div>
         <div class="form-group"><label>Resumo (1-2 linhas)</label><textarea id="artRes" rows="2">${escapeHtml(a.resumo || '')}</textarea></div>
         <div class="form-group"><label>Conteúdo completo *</label><textarea id="artCont" rows="10" placeholder="Suporta parágrafos separados por linha em branco, ou HTML.">${escapeHtml(a.conteudo || '')}</textarea></div>
@@ -934,6 +984,8 @@ function abrirNovoArtigo(art) {
             <button class="btn btn-primary" onclick="salvarArtigo('${a.id || ''}')">💾 Salvar</button>
         </div>`;
     abrirModal(a.id ? 'Editar artigo' : 'Novo artigo', html);
+    // Reconfigurar upload dentro do modal (já que o DOM mudou)
+    setTimeout(setupUploadAreas, 50);
 }
 
 async function editarArtigo(id) {
@@ -984,7 +1036,7 @@ async function carregarParceirosGestao() {
                     <button class="btn btn-ghost btn-sm" onclick="editarParceiro('${p.id}')">✏️</button>
                     <button class="btn btn-danger btn-sm" onclick="excluirParceiro('${p.id}')">🗑️</button>
                 </td>
-            </tr>`).join('')}</tbody></table></div>`;
+            </tr>`).join('')}</tbody></tr></div>`;
     } catch (e) { toast('Erro: ' + e.message, 'error'); }
 }
 
@@ -1004,14 +1056,11 @@ function abrirNovoParceiro(par) {
         <div class="form-group">
             <label>Imagem / logo do parceiro</label>
             <input type="hidden" id="parImg" value="${escapeHtml(p.imagem_url || '')}">
-            <div data-conecta-upload
-                 data-target="#parImg"
-                 data-folder="parceiros"
-                 data-label="Logo ou foto do estabelecimento"
-                 data-resize-w="600"
-                 data-resize-h="600"
-                 data-fit="cover"
-                 data-initial="${escapeHtml(p.imagem_url || '')}"></div>
+            <div class="upload-area" data-upload-target="#parImg" data-folder="parceiros">
+                📁 Clique para enviar logo
+                <input type="file" accept="image/*" style="display: none;">
+            </div>
+            <div class="preview-img" id="preview_parImg"></div>
         </div>
         <div class="form-row">
             <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="parApr" ${p.aprovado ? 'checked' : ''} style="width:auto"> Aprovado (visível)</label></div>
@@ -1022,6 +1071,7 @@ function abrirNovoParceiro(par) {
             <button class="btn btn-primary" onclick="salvarParceiro('${p.id || ''}')">💾 Salvar</button>
         </div>`;
     abrirModal(p.id ? 'Editar parceiro' : 'Novo parceiro', html);
+    setTimeout(setupUploadAreas, 50);
 }
 
 async function editarParceiro(id) {
@@ -1126,7 +1176,7 @@ async function carregarVouchers() {
         const { data } = await db.from('vouchers').select('*, parceiros(nome)').order('criado_em', { ascending: false });
         const el = document.getElementById('lista-vouchers');
         if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum voucher</h3><p>Cadastre vouchers de parceiros para a carteirinha.</p></div>'; return; }
-        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Código</th><th>Título</th><th>Parceiro</th><th>Desconto</th><th>Validade</th><th>Usos</th><th>Ações</th></tr></thead><tbody>${data.map(v => `
+        el.innerHTML = `<div class="table-wrap"><tr><thead><tr><th>Código</th><th>Título</th><th>Parceiro</th><th>Desconto</th><th>Validade</th><th>Usos</th><th>Ações</th></tr></thead><tbody>${data.map(v => `
             <tr>
                 <td><code>${escapeHtml(v.codigo)}</code></td>
                 <td>${escapeHtml(v.titulo)}</td>
@@ -1203,7 +1253,7 @@ function renderUsuarios() {
     const el = document.getElementById('lista-usuarios');
     if (!data.length) { el.innerHTML = '<div class="empty"><h3>Nenhum usuário</h3></div>'; return; }
     const tipoLbl = { pessoa_fisica: 'Cidadão', autonomo: 'Autônomo', empresa: 'Empresa', parceiro: 'Parceiro' };
-    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>CPF/CNPJ</th><th>Contato</th><th>Cidade</th><th>Status</th><th>Ações</th></tr></thead><tbody>${data.map(u => `
+    el.innerHTML = `<div class="table-wrap"><tr><thead><tr><th>Nome</th><th>Tipo</th><th>CPF/CNPJ</th><th>Contato</th><th>Cidade</th><th>Status</th><th>Ações</th></tr></thead><tbody>${data.map(u => `
         <tr>
             <td><strong>${escapeHtml(u.nome)}</strong><div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml(u.email || '')}</div></td>
             <td>${tipoLbl[u.tipo_perfil] || '—'}</td>
