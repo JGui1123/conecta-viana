@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="conecta-upload.js" defer></script>
 <style>
 :root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bordo:#A0282E; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-danger:#EF4444; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; }
 * { box-sizing: border-box; }
@@ -225,7 +226,11 @@ tr:hover td { background: var(--cn-bone); }
                     <div class="form-group"><label>Site oficial</label><input type="text" data-config="apoio_prefeitura_site" placeholder="ex: viana.ma.gov.br"></div>
                 </div>
                 <div class="form-group"><label>Descrição da parceria</label><textarea data-config="apoio_prefeitura_descricao" rows="3"></textarea></div>
-                <div class="form-group"><label>URL do brasão</label><input type="text" data-config="apoio_prefeitura_brasao_url" placeholder="https://..."></div>
+                <div class="form-group">
+                    <label>Brasão / logotipo da prefeitura</label>
+                    <input type="hidden" id="cfg_apoio_prefeitura_brasao_url" data-config="apoio_prefeitura_brasao_url">
+                    <div data-conecta-upload data-target="#cfg_apoio_prefeitura_brasao_url" data-folder="prefeitura" data-label="📷 Brasão / logo (PNG transparente recomendado)"></div>
+                </div>
             </div>
             <div class="card">
                 <div class="card-title">👤 Prefeito</div>
@@ -233,7 +238,11 @@ tr:hover td { background: var(--cn-bone); }
                     <div class="form-group"><label>Nome</label><input type="text" data-config="apoio_prefeito_nome"></div>
                     <div class="form-group"><label>Cargo</label><input type="text" data-config="apoio_prefeito_cargo" placeholder="Ex: Prefeito Municipal"></div>
                 </div>
-                <div class="form-group"><label>URL da foto</label><input type="text" data-config="apoio_prefeito_foto_url"></div>
+                <div class="form-group">
+                    <label>Foto do Prefeito</label>
+                    <input type="hidden" id="cfg_apoio_prefeito_foto_url" data-config="apoio_prefeito_foto_url">
+                    <div data-conecta-upload data-target="#cfg_apoio_prefeito_foto_url" data-folder="prefeitura" data-label="📷 Foto do Prefeito (rosto bem visível)"></div>
+                </div>
                 <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_prefeito_quote" rows="2"></textarea></div>
             </div>
             <div class="card">
@@ -242,7 +251,11 @@ tr:hover td { background: var(--cn-bone); }
                     <div class="form-group"><label>Nome</label><input type="text" data-config="apoio_vereador_nome"></div>
                     <div class="form-group"><label>Cargo</label><input type="text" data-config="apoio_vereador_cargo"></div>
                 </div>
-                <div class="form-group"><label>URL da foto</label><input type="text" data-config="apoio_vereador_foto_url"></div>
+                <div class="form-group">
+                    <label>Foto do Vereador</label>
+                    <input type="hidden" id="cfg_apoio_vereador_foto_url" data-config="apoio_vereador_foto_url">
+                    <div data-conecta-upload data-target="#cfg_apoio_vereador_foto_url" data-folder="vereador" data-label="📷 Foto do Vereador"></div>
+                </div>
                 <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_vereador_quote" rows="2"></textarea></div>
             </div>
             <button class="btn btn-primary" onclick="salvarConfig()">💾 Salvar</button>
@@ -448,6 +461,10 @@ function abrirModal(titulo, html) {
     document.getElementById('modalTitle').textContent = titulo;
     document.getElementById('modalBody').innerHTML = html;
     document.getElementById('modalOverlay').classList.add('open');
+    // Inicializa upload zones dentro do modal recém-criado
+    if (window.ConectaUpload) {
+        setTimeout(() => window.ConectaUpload.init(), 50);
+    }
 }
 function fecharModal() { document.getElementById('modalOverlay').classList.remove('open'); }
 
@@ -516,6 +533,16 @@ async function carregarConfig() {
                 if (chk) chk.checked = (r.valor === 'true');
             });
         }
+        // Re-renderiza upload zones para mostrar imagens já configuradas
+        document.querySelectorAll('[data-conecta-upload]').forEach(zone => {
+            const targetSel = zone.dataset.target;
+            if (targetSel) {
+                const target = document.querySelector(targetSel);
+                if (target?.value) zone.dataset.initial = target.value;
+            }
+            zone.dataset.cuSetup = ''; // força re-setup
+            if (window.ConectaUpload) window.ConectaUpload.setupZone(zone);
+        });
     } catch (e) { toast('Erro ao carregar configurações: ' + e.message, 'error'); }
 }
 
@@ -869,7 +896,11 @@ function abrirNovoArtigo(art) {
             <div class="form-group"><label>Slug (URL) *</label><input type="text" id="artSlug" value="${escapeHtml(a.slug)}"></div>
             <div class="form-group"><label>Categoria *</label><select id="artCat"><option value="dicas" ${a.categoria==='dicas'?'selected':''}>Dicas</option><option value="noticias" ${a.categoria==='noticias'?'selected':''}>Notícias</option><option value="oportunidades" ${a.categoria==='oportunidades'?'selected':''}>Oportunidades</option></select></div>
         </div>
-        <div class="form-group"><label>URL da imagem de capa</label><input type="text" id="artImg" value="${escapeHtml(a.imagem_url || '')}"></div>
+        <div class="form-group">
+            <label>Imagem de capa do artigo</label>
+            <input type="hidden" id="artImg" value="${escapeHtml(a.imagem_url || '')}">
+            <div data-conecta-upload data-target="#artImg" data-folder="artigos" data-label="📷 Imagem de capa" data-initial="${escapeHtml(a.imagem_url || '')}"></div>
+        </div>
         <div class="form-group"><label>Resumo (1-2 linhas)</label><textarea id="artRes" rows="2">${escapeHtml(a.resumo || '')}</textarea></div>
         <div class="form-group"><label>Conteúdo completo *</label><textarea id="artCont" rows="10" placeholder="Suporta parágrafos separados por linha em branco, ou HTML.">${escapeHtml(a.conteudo || '')}</textarea></div>
         <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="artPub" ${a.publicado ? 'checked' : ''} style="width:auto"> Publicar agora</label></div>
@@ -945,7 +976,11 @@ function abrirNovoParceiro(par) {
             <div class="form-group"><label>Bairro</label><input type="text" id="parBairro" value="${escapeHtml(p.bairro || '')}"></div>
             <div class="form-group"><label>Cidade</label><input type="text" id="parCid" value="${escapeHtml(p.cidade || 'Viana')}"></div>
         </div>
-        <div class="form-group"><label>URL da imagem</label><input type="text" id="parImg" value="${escapeHtml(p.imagem_url || '')}"></div>
+        <div class="form-group">
+            <label>Imagem / logo do parceiro</label>
+            <input type="hidden" id="parImg" value="${escapeHtml(p.imagem_url || '')}">
+            <div data-conecta-upload data-target="#parImg" data-folder="parceiros" data-label="📷 Logo ou foto do estabelecimento" data-initial="${escapeHtml(p.imagem_url || '')}"></div>
+        </div>
         <div class="form-row">
             <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="parApr" ${p.aprovado ? 'checked' : ''} style="width:auto"> Aprovado (visível)</label></div>
             <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="parAtv" ${p.ativo !== false ? 'checked' : ''} style="width:auto"> Ativo</label></div>
