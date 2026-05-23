@@ -341,12 +341,33 @@ textarea { resize: vertical; min-height: 80px; }
 </div>
 
 <script>
-const db = window.criarSupabaseClient();
-let perfil = 'pessoa_fisica';
+// Variáveis globais — declaradas PRIMEIRO para evitar TDZ
+var perfil = 'pessoa_fisica';
+var db = null;
+
+// Inicialização segura do cliente Supabase
+try {
+    if (typeof window.criarSupabaseClient === 'function') {
+        db = window.criarSupabaseClient();
+    } else {
+        console.error('config.js não carregou. Verifique sua conexão.');
+    }
+} catch (err) {
+    console.error('Erro ao criar cliente Supabase:', err);
+}
+
+if (!db) {
+    setTimeout(() => {
+        alert('⚠️ Não foi possível conectar ao servidor.\n\nIsso pode ser:\n• Sua conexão de internet\n• O SQL do Supabase não foi rodado ainda\n• Cache antigo (tente Ctrl+Shift+R)\n\nAbra o Console (F12) para detalhes.');
+    }, 500);
+}
 
 (async () => {
-    const { data: { session } } = await db.auth.getSession();
-    if (session) window.location.href = 'painel.html';
+    if (!db) return;
+    try {
+        const { data: { session } } = await db.auth.getSession();
+        if (session) window.location.href = 'painel.html';
+    } catch (e) { console.error('Erro getSession:', e); }
 })();
 
 function switchTab(m) {
@@ -458,6 +479,7 @@ const translateError = (msg) => ({
 
 async function handleLogin(e) {
     e.preventDefault();
+    if (!db) { showErr('Servidor não disponível. Recarregue a página (Ctrl+Shift+R).'); return; }
     const btn = document.getElementById('btnLogin');
     btn.disabled = true; btn.innerHTML = '<span class="btn-loading"></span>Entrando…';
     hideAlerts();
@@ -491,6 +513,12 @@ async function handleLogin(e) {
 async function handleCadastro(e) {
     e.preventDefault();
     hideAlerts();
+
+    if (!db) {
+        showErr('Servidor não disponível. Recarregue a página (Ctrl+Shift+R).');
+        return;
+    }
+
     const isEmpresa = (perfil === 'empresa');
 
     // Validação CPF/CNPJ
