@@ -229,7 +229,13 @@ tr:hover td { background: var(--cn-bone); }
                 <div class="form-group">
                     <label>Brasão / logotipo da prefeitura</label>
                     <input type="hidden" id="cfg_apoio_prefeitura_brasao_url" data-config="apoio_prefeitura_brasao_url">
-                    <div data-conecta-upload data-target="#cfg_apoio_prefeitura_brasao_url" data-folder="prefeitura" data-label="📷 Brasão / logo (PNG transparente recomendado)"></div>
+                    <div data-conecta-upload
+                         data-target="#cfg_apoio_prefeitura_brasao_url"
+                         data-folder="prefeitura"
+                         data-label="Brasão / logo oficial"
+                         data-resize-w="400"
+                         data-resize-h="400"
+                         data-fit="contain"></div>
                 </div>
             </div>
             <div class="card">
@@ -241,7 +247,13 @@ tr:hover td { background: var(--cn-bone); }
                 <div class="form-group">
                     <label>Foto do Prefeito</label>
                     <input type="hidden" id="cfg_apoio_prefeito_foto_url" data-config="apoio_prefeito_foto_url">
-                    <div data-conecta-upload data-target="#cfg_apoio_prefeito_foto_url" data-folder="prefeitura" data-label="📷 Foto do Prefeito (rosto bem visível)"></div>
+                    <div data-conecta-upload
+                         data-target="#cfg_apoio_prefeito_foto_url"
+                         data-folder="prefeitura"
+                         data-label="Foto do Prefeito"
+                         data-resize-w="500"
+                         data-resize-h="500"
+                         data-fit="cover"></div>
                 </div>
                 <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_prefeito_quote" rows="2"></textarea></div>
             </div>
@@ -254,7 +266,13 @@ tr:hover td { background: var(--cn-bone); }
                 <div class="form-group">
                     <label>Foto do Vereador</label>
                     <input type="hidden" id="cfg_apoio_vereador_foto_url" data-config="apoio_vereador_foto_url">
-                    <div data-conecta-upload data-target="#cfg_apoio_vereador_foto_url" data-folder="vereador" data-label="📷 Foto do Vereador"></div>
+                    <div data-conecta-upload
+                         data-target="#cfg_apoio_vereador_foto_url"
+                         data-folder="vereador"
+                         data-label="Foto do Vereador"
+                         data-resize-w="500"
+                         data-resize-h="500"
+                         data-fit="cover"></div>
                 </div>
                 <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_vereador_quote" rows="2"></textarea></div>
             </div>
@@ -899,7 +917,14 @@ function abrirNovoArtigo(art) {
         <div class="form-group">
             <label>Imagem de capa do artigo</label>
             <input type="hidden" id="artImg" value="${escapeHtml(a.imagem_url || '')}">
-            <div data-conecta-upload data-target="#artImg" data-folder="artigos" data-label="📷 Imagem de capa" data-initial="${escapeHtml(a.imagem_url || '')}"></div>
+            <div data-conecta-upload
+                 data-target="#artImg"
+                 data-folder="artigos"
+                 data-label="Imagem de capa"
+                 data-resize-w="1200"
+                 data-resize-h="630"
+                 data-fit="cover"
+                 data-initial="${escapeHtml(a.imagem_url || '')}"></div>
         </div>
         <div class="form-group"><label>Resumo (1-2 linhas)</label><textarea id="artRes" rows="2">${escapeHtml(a.resumo || '')}</textarea></div>
         <div class="form-group"><label>Conteúdo completo *</label><textarea id="artCont" rows="10" placeholder="Suporta parágrafos separados por linha em branco, ou HTML.">${escapeHtml(a.conteudo || '')}</textarea></div>
@@ -979,7 +1004,14 @@ function abrirNovoParceiro(par) {
         <div class="form-group">
             <label>Imagem / logo do parceiro</label>
             <input type="hidden" id="parImg" value="${escapeHtml(p.imagem_url || '')}">
-            <div data-conecta-upload data-target="#parImg" data-folder="parceiros" data-label="📷 Logo ou foto do estabelecimento" data-initial="${escapeHtml(p.imagem_url || '')}"></div>
+            <div data-conecta-upload
+                 data-target="#parImg"
+                 data-folder="parceiros"
+                 data-label="Logo ou foto do estabelecimento"
+                 data-resize-w="600"
+                 data-resize-h="600"
+                 data-fit="cover"
+                 data-initial="${escapeHtml(p.imagem_url || '')}"></div>
         </div>
         <div class="form-row">
             <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="parApr" ${p.aprovado ? 'checked' : ''} style="width:auto"> Aprovado (visível)</label></div>
