@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Política de Privacidade — Conecta Viana</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-l:#E6F2EC; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); line-height: 1.7; margin: 0; }
+nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(248,245,238,.96); border-bottom: 1px solid var(--cn-line); backdrop-filter: blur(8px); }
+.logo-link { display: flex; align-items: center; gap: .5rem; text-decoration: none; } .logo-link svg { width: 34px; height: 34px; } .logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); }
+.btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
+.layout { max-width: 920px; margin: 0 auto; padding: 3rem 2rem; }
+.header-tag { display: inline-block; background: var(--cn-primary-l); color: var(--cn-primary); padding: 5px 12px; border-radius: 20px; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 1rem; }
+h1 { font-family: var(--cn-font-display); font-size: 2.4rem; font-weight: 600; letter-spacing: -.03em; margin: 0 0 .5rem; }
+.updated { color: var(--cn-mute); font-size: .85rem; margin-bottom: 2.5rem; }
+.intro-card { background: var(--cn-primary-l); border: 1px solid #BFE4D0; border-radius: 12px; padding: 1.6rem; margin-bottom: 2rem; }
+.intro-card strong { color: var(--cn-primary); }
+.toc { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; }
+.toc-title { font-family: var(--cn-font-display); font-weight: 700; margin-bottom: 1rem; }
+.toc ol { padding-left: 1.5rem; margin: 0; }
+.toc a { color: var(--cn-primary); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+h2 { font-family: var(--cn-font-display); font-size: 1.35rem; font-weight: 700; margin-top: 2.5rem; padding-top: 1rem; color: var(--cn-ink); }
+h3 { font-family: var(--cn-font-display); font-size: 1.05rem; font-weight: 600; margin-top: 1.5rem; }
+p, ul { color: #1F2937; }
+ul { padding-left: 1.5rem; }
+li { margin-bottom: .4rem; }
+strong { color: var(--cn-ink); }
+table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background: var(--cn-paper); border-radius: 8px; overflow: hidden; }
+th, td { padding: .8rem 1rem; text-align: left; border-bottom: 1px solid var(--cn-line); font-size: .88rem; }
+th { background: var(--cn-bone); font-family: var(--cn-font-display); }
+.rights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+.right-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-left: 3px solid var(--cn-primary); border-radius: 8px; padding: 1rem 1.2rem; }
+.right-card strong { display: block; margin-bottom: 4px; }
+.right-card small { color: var(--cn-mute); }
+.footer-note { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 12px; padding: 2rem; margin-top: 3rem; text-align: center; color: var(--cn-mute); font-size: .88rem; }
+@media (max-width: 768px) { .rights-grid { grid-template-columns: 1fr; } }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="logo-link">
+        <svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+        <span class="logo-txt">Conecta</span>
+    </a>
+    <div class="nav-actions">
+        <a href="login.html" class="btn-nav">Entrar ↗</a>
+    </div>
+</nav>
+
+<div class="layout">
+    <span class="header-tag">🔒 LGPD — Lei nº 13.709/2018</span>
+    <h1>Política de Privacidade</h1>
+    <p class="updated">Última atualização: 20 de maio de 2026 · Versão 1.0</p>
+
+    <div class="intro-card">
+        <p style="margin:0"><strong>Seu controle, sua privacidade.</strong> A Conecta valoriza a proteção dos seus dados pessoais e segue rigorosamente a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018). Esta política explica de forma clara o que coletamos, por que coletamos e como você pode controlar.</p>
+    </div>
+
+    <div class="toc">
+        <div class="toc-title">Índice</div>
+        <ol>
+            <li><a href="#s1">Quais dados coletamos</a></li>
+            <li><a href="#s2">Por que coletamos</a></li>
+            <li><a href="#s3">Como usamos seus dados</a></li>
+            <li><a href="#s4">Compartilhamento</a></li>
+            <li><a href="#s5">Segurança e armazenamento</a></li>
+            <li><a href="#s6">Cookies</a></li>
+            <li><a href="#s7">Seus direitos</a></li>
+            <li><a href="#s8">Tempo de retenção</a></li>
+            <li><a href="#s9">Crianças e adolescentes</a></li>
+            <li><a href="#s10">Encarregado de Dados (DPO)</a></li>
+            <li><a href="#s11">Alterações</a></li>
+        </ol>
+    </div>
+
+    <h2 id="s1">1. Quais dados coletamos</h2>
+
+    <h3>1.1 Dados que você fornece diretamente</h3>
+    <table>
+        <thead><tr><th>Categoria</th><th>Exemplos</th></tr></thead>
+        <tbody>
+            <tr><td>Identificação</td><td>Nome completo, e-mail, WhatsApp, foto de perfil</td></tr>
+            <tr><td>Localização</td><td>Cidade, bairro</td></tr>
+            <tr><td>Profissional</td><td>Área de atuação, currículo, descrição de serviços</td></tr>
+            <tr><td>Empresarial</td><td>CNPJ, razão social, ramo de atividade (apenas para empresas)</td></tr>
+            <tr><td>Conteúdo gerado</td><td>Chamados abertos, vagas publicadas, candidaturas, avaliações</td></tr>
+        </tbody>
+    </table>
+
+    <h3>1.2 Dados coletados automaticamente</h3>
+    <ul>
+        <li>Logs de acesso (data, hora, IP);</li>
+        <li>Tipo de dispositivo e navegador;</li>
+        <li>Interações na plataforma (cliques, buscas, tempo de sessão).</li>
+    </ul>
+
+    <h3>1.3 Dados que NÃO coletamos</h3>
+    <ul>
+        <li>Senhas de outros serviços;</li>
+        <li>Dados bancários (a Conecta não processa pagamentos diretamente);</li>
+        <li>Documentos como RG ou CPF, salvo quando estritamente necessário (ex.: contratação via plataforma) e com consentimento explícito.</li>
+    </ul>
+
+    <h2 id="s2">2. Por que coletamos</h2>
+    <p>Cada dado coletado tem uma base legal e uma finalidade clara, conforme exige a LGPD:</p>
+    <table>
+        <thead><tr><th>Finalidade</th><th>Base legal (LGPD)</th></tr></thead>
+        <tbody>
+            <tr><td>Permitir seu cadastro e uso da plataforma</td><td>Execução de contrato (Art. 7º, V)</td></tr>
+            <tr><td>Conectar você a chamados, vagas, serviços</td><td>Execução de contrato (Art. 7º, V)</td></tr>
+            <tr><td>Enviar comunicações sobre sua conta</td><td>Legítimo interesse (Art. 7º, IX)</td></tr>
+            <tr><td>Análise de uso e melhoria do produto</td><td>Legítimo interesse (Art. 7º, IX)</td></tr>
+            <tr><td>Atender requisições legais e judiciais</td><td>Cumprimento de obrigação legal (Art. 7º, II)</td></tr>
+            <tr><td>Marketing e comunicação institucional</td><td>Consentimento (Art. 7º, I) — pode ser revogado</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="s3">3. Como usamos seus dados</h2>
+    <ul>
+        <li>Criar e manter seu perfil na plataforma;</li>
+        <li>Intermediar conexões entre cidadãos, prestadores e empresas;</li>
+        <li>Permitir que a administração da Conecta atribua chamados aos prestadores mais adequados;</li>
+        <li>Notificar você sobre atualizações de chamados, candidaturas e reclamações;</li>
+        <li>Melhorar a experiência de navegação e a qualidade dos serviços oferecidos;</li>
+        <li>Cumprir obrigações legais e responder a requisições de autoridades competentes.</li>
+    </ul>
+
+    <h2 id="s4">4. Compartilhamento</h2>
+    <p>Os seus dados pessoais <strong>não são vendidos a terceiros</strong>. Compartilhamentos restritos podem ocorrer nas seguintes situações:</p>
+    <ul>
+        <li><strong>Entre usuários:</strong> dados de contato (WhatsApp e nome) só são liberados após mediação e aprovação da administração da Conecta — por exemplo, quando um prestador aceita um chamado e a administração libera o contato;</li>
+        <li><strong>Prestadores de serviço técnico:</strong> hospedagem (Supabase), análise estatística e segurança. Esses fornecedores tratam dados apenas para finalidades estritamente operacionais;</li>
+        <li><strong>Autoridades públicas:</strong> mediante ordem judicial ou requisição legal válida;</li>
+        <li><strong>Prefeitura Municipal de Viana:</strong> dados agregados e anonimizados (sem identificação individual) para fins de políticas públicas de inclusão produtiva.</li>
+    </ul>
+
+    <h2 id="s5">5. Segurança e armazenamento</h2>
+    <p>A Conecta adota medidas técnicas e organizacionais para proteger seus dados:</p>
+    <ul>
+        <li>Senhas armazenadas com criptografia (hash);</li>
+        <li>Tráfego protegido por HTTPS/TLS;</li>
+        <li>Controle de acesso baseado em perfis (apenas a administração tem acesso amplo);</li>
+        <li>Backups regulares e auditoria periódica de segurança;</li>
+        <li>Dados armazenados em servidores localizados no Brasil ou em jurisdições com nível de proteção compatível com a LGPD.</li>
+    </ul>
+
+    <h2 id="s6">6. Cookies</h2>
+    <p>Utilizamos cookies para:</p>
+    <ul>
+        <li>Manter você autenticado (cookie de sessão);</li>
+        <li>Lembrar suas preferências (idioma, exibição);</li>
+        <li>Analisar uso agregado da plataforma.</li>
+    </ul>
+    <p>Você pode desativar cookies nas configurações do seu navegador, mas algumas funcionalidades podem deixar de funcionar.</p>
+
+    <h2 id="s7">7. Seus direitos</h2>
+    <p>Você tem o direito de exercer, a qualquer momento, os seguintes direitos previstos na LGPD:</p>
+
+    <div class="rights-grid">
+        <div class="right-card"><strong>Confirmação e acesso</strong><small>Saber quais dados temos sobre você</small></div>
+        <div class="right-card"><strong>Correção</strong><small>Corrigir dados incompletos ou desatualizados</small></div>
+        <div class="right-card"><strong>Anonimização ou bloqueio</strong><small>De dados desnecessários ou tratados irregularmente</small></div>
+        <div class="right-card"><strong>Eliminação</strong><small>Pedir a exclusão dos seus dados (salvo retenção legal)</small></div>
+        <div class="right-card"><strong>Portabilidade</strong><small>Receber seus dados em formato estruturado</small></div>
+        <div class="right-card"><strong>Revogação do consentimento</strong><small>A qualquer momento, sem custos</small></div>
+        <div class="right-card"><strong>Oposição ao tratamento</strong><small>Em casos de tratamento irregular</small></div>
+        <div class="right-card"><strong>Revisão de decisões automatizadas</strong><small>Em decisões que afetem seus interesses</small></div>
+    </div>
+
+    <p>Para exercer qualquer um desses direitos, abra uma <a href="reclamacao.html" style="color:var(--cn-primary);font-weight:600">solicitação na seção Reclamações</a>, escolhendo a categoria <em>"Sobre a plataforma em si"</em>, ou contate o Encarregado de Dados (DPO) listado no item 10.</p>
+
+    <h2 id="s8">8. Tempo de retenção</h2>
+    <ul>
+        <li><strong>Dados de cadastro ativo:</strong> mantidos enquanto sua conta existir;</li>
+        <li><strong>Após exclusão da conta:</strong> dados anonimizados em até 30 dias, exceto quando houver obrigação legal de retenção;</li>
+        <li><strong>Logs de acesso:</strong> retidos por 6 meses (conforme Marco Civil da Internet, art. 15);</li>
+        <li><strong>Conteúdo público (avaliações, serviços publicados):</strong> pode permanecer visível por relevância histórica, sem identificação direta do autor após exclusão.</li>
+    </ul>
+
+    <h2 id="s9">9. Crianças e adolescentes</h2>
+    <p>A Conecta é destinada a maiores de 18 anos. Não coletamos intencionalmente dados de crianças ou adolescentes. Caso identifiquemos tal coleta indevida, os dados serão removidos imediatamente.</p>
+
+    <h2 id="s10">10. Encarregado de Dados (DPO)</h2>
+    <p>Para questões relativas à proteção de dados pessoais:</p>
+    <ul>
+        <li><strong>Encarregado de Dados (DPO):</strong> Equipe de Privacidade Conecta</li>
+        <li><strong>Canal preferencial:</strong> <a href="reclamacao.html" style="color:var(--cn-primary);font-weight:600">Seção Reclamações</a>, categoria "Sobre a plataforma"</li>
+        <li>Prazo de resposta: até 15 dias úteis</li>
+    </ul>
+
+    <h2 id="s11">11. Alterações</h2>
+    <p>Esta Política poderá ser atualizada para refletir mudanças legais, técnicas ou no funcionamento da plataforma. Usuários cadastrados serão notificados com pelo menos 7 dias de antecedência sobre alterações relevantes.</p>
+
+    <div class="footer-note">
+        Quer entender mais sobre LGPD? Acesse o site oficial da <a href="https://www.gov.br/anpd/" target="_blank" style="color:var(--cn-primary);font-weight:600">ANPD — Autoridade Nacional de Proteção de Dados</a>.
+    </div>
+</div>
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>

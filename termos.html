@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Termos de Uso — Conecta Viana</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-l:#E6F2EC; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); line-height: 1.7; margin: 0; }
+nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(248,245,238,.96); border-bottom: 1px solid var(--cn-line); backdrop-filter: blur(8px); }
+.logo-link { display: flex; align-items: center; gap: .5rem; text-decoration: none; } .logo-link svg { width: 34px; height: 34px; } .logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); }
+.btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
+.layout { max-width: 920px; margin: 0 auto; padding: 3rem 2rem; }
+.header-tag { display: inline-block; background: var(--cn-primary-l); color: var(--cn-primary); padding: 5px 12px; border-radius: 20px; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 1rem; }
+h1 { font-family: var(--cn-font-display); font-size: 2.4rem; font-weight: 600; letter-spacing: -.03em; margin: 0 0 .5rem; }
+.updated { color: var(--cn-mute); font-size: .85rem; margin-bottom: 2.5rem; }
+.toc { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; }
+.toc-title { font-family: var(--cn-font-display); font-weight: 700; margin-bottom: 1rem; }
+.toc ol { padding-left: 1.5rem; margin: 0; }
+.toc a { color: var(--cn-primary); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+h2 { font-family: var(--cn-font-display); font-size: 1.35rem; font-weight: 700; margin-top: 2.5rem; padding-top: 1rem; color: var(--cn-ink); }
+h3 { font-family: var(--cn-font-display); font-size: 1.05rem; font-weight: 600; margin-top: 1.5rem; }
+p, ul { color: #1F2937; }
+ul { padding-left: 1.5rem; }
+li { margin-bottom: .4rem; }
+strong { color: var(--cn-ink); }
+.callout { background: var(--cn-paper); border: 1px solid var(--cn-line); border-left: 4px solid var(--cn-primary); border-radius: 8px; padding: 1.2rem 1.4rem; margin: 1.5rem 0; }
+.callout strong { display: block; margin-bottom: .3rem; }
+.footer-note { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 12px; padding: 2rem; margin-top: 3rem; text-align: center; color: var(--cn-mute); font-size: .88rem; }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="logo-link">
+        <svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+        <span class="logo-txt">Conecta</span>
+    </a>
+    <div class="nav-actions">
+        <a href="login.html" class="btn-nav">Entrar ↗</a>
+    </div>
+</nav>
+
+<div class="layout">
+    <span class="header-tag">📜 Documento Oficial</span>
+    <h1>Termos de Uso</h1>
+    <p class="updated">Última atualização: 20 de maio de 2026 · Versão 1.0</p>
+
+    <div class="toc">
+        <div class="toc-title">Índice</div>
+        <ol>
+            <li><a href="#s1">Quem somos</a></li>
+            <li><a href="#s2">Aceitação destes Termos</a></li>
+            <li><a href="#s3">Cadastro e elegibilidade</a></li>
+            <li><a href="#s4">Tipos de conta</a></li>
+            <li><a href="#s5">Regras de uso da plataforma</a></li>
+            <li><a href="#s6">Sistema de chamados</a></li>
+            <li><a href="#s7">Vagas e candidaturas</a></li>
+            <li><a href="#s8">Serviços oferecidos por prestadores</a></li>
+            <li><a href="#s9">Carteirinha e parceiros</a></li>
+            <li><a href="#s10">Avaliações e reclamações</a></li>
+            <li><a href="#s11">Responsabilidades da Conecta</a></li>
+            <li><a href="#s12">Responsabilidades dos usuários</a></li>
+            <li><a href="#s13">Suspensão e encerramento</a></li>
+            <li><a href="#s14">Propriedade intelectual</a></li>
+            <li><a href="#s15">Alterações dos termos</a></li>
+            <li><a href="#s16">Foro</a></li>
+        </ol>
+    </div>
+
+    <h2 id="s1">1. Quem somos</h2>
+    <p>A <strong>Conecta</strong> é uma plataforma digital de inclusão produtiva, lançada inicialmente no município de Viana, Estado do Maranhão, em parceria com a Prefeitura Municipal de Viana. Seu objetivo é conectar cidadãos, autônomos e empresas locais por meio de chamados de serviço, vagas de emprego, capacitação profissional e benefícios em estabelecimentos parceiros.</p>
+
+    <h2 id="s2">2. Aceitação destes Termos</h2>
+    <p>Ao criar uma conta, acessar ou utilizar qualquer funcionalidade da Conecta, você declara que <strong>leu, compreendeu e concorda integralmente</strong> com estes Termos de Uso e com a <a href="privacidade.html" style="color:var(--cn-primary)">Política de Privacidade</a>.</p>
+    <p>Se você não concordar com qualquer dispositivo destes Termos, não utilize a plataforma.</p>
+
+    <h2 id="s3">3. Cadastro e elegibilidade</h2>
+    <p>Para utilizar a Conecta, você precisa:</p>
+    <ul>
+        <li>Ter <strong>18 anos completos ou ser emancipado(a)</strong>;</li>
+        <li>Fornecer informações <strong>verdadeiras, completas e atualizadas</strong>;</li>
+        <li>Manter a confidencialidade da sua senha e do acesso à sua conta;</li>
+        <li>Ser responsável por todas as atividades realizadas em sua conta.</li>
+    </ul>
+
+    <h2 id="s4">4. Tipos de conta</h2>
+    <p>A Conecta oferece três tipos de cadastro pessoal e um adicional para parceiros institucionais:</p>
+    <ul>
+        <li><strong>Cidadão (Pessoa Física):</strong> pode abrir chamados, contratar prestadores, candidatar-se a vagas, fazer cursos e usufruir da Carteirinha;</li>
+        <li><strong>Autônomo / Prestador:</strong> pode publicar serviços, receber chamados atribuídos pela administração e candidatar-se a vagas;</li>
+        <li><strong>Empresa:</strong> pode publicar vagas, receber candidaturas, publicar serviços empresariais e contratar prestadores;</li>
+        <li><strong>Parceiro da Carteirinha:</strong> empresas que oferecem vouchers e descontos aos usuários da Conecta, mediante cadastro especial.</li>
+    </ul>
+
+    <h2 id="s5">5. Regras de uso da plataforma</h2>
+    <p>Ao utilizar a Conecta, você se compromete a:</p>
+    <ul>
+        <li>Não publicar conteúdo falso, enganoso, difamatório, discriminatório ou ilegal;</li>
+        <li>Não tentar burlar sistemas de segurança ou acessar dados de terceiros sem autorização;</li>
+        <li>Não utilizar a plataforma para promover atividades ilícitas ou que violem direitos de terceiros;</li>
+        <li>Não criar múltiplas contas ou contas falsas (perfis duplicados, robôs, etc.);</li>
+        <li>Respeitar outros usuários, prestadores, empresas e a administração da plataforma.</li>
+    </ul>
+
+    <h2 id="s6">6. Sistema de chamados</h2>
+    <p>Os chamados são solicitações de serviço abertas por cidadãos da Conecta. <strong>Importante:</strong></p>
+    <ul>
+        <li>Todos os chamados passam por triagem da administração da Conecta antes de serem atribuídos;</li>
+        <li>A administração avalia o perfil mais adequado de prestador para cada chamado, considerando categoria, localização, disponibilidade, histórico de avaliações e capacidade técnica;</li>
+        <li>O contato entre solicitante e prestador <strong>acontece exclusivamente dentro da plataforma</strong> até a aceitação formal do chamado;</li>
+        <li>Após aceitação, os dados de contato são liberados pela administração, conforme regras de privacidade;</li>
+        <li>A Conecta não se responsabiliza por acordos verbais ou pagamentos realizados fora da plataforma.</li>
+    </ul>
+
+    <div class="callout">
+        <strong>⚠️ Atenção</strong>
+        Comunicação direta entre usuários antes da aprovação do chamado pela administração não é permitida. Tentativas de burlar o sistema poderão resultar em suspensão da conta.
+    </div>
+
+    <h2 id="s7">7. Vagas e candidaturas</h2>
+    <p>Empresas podem publicar vagas que serão analisadas pela administração antes de ficarem visíveis publicamente. Candidaturas seguem o seguinte fluxo:</p>
+    <ul>
+        <li>O cidadão se candidata via Conecta;</li>
+        <li>A empresa recebe a candidatura no seu painel;</li>
+        <li>O contato com o candidato é mediado pela plataforma até o estágio de entrevista, quando dados são liberados mutuamente.</li>
+    </ul>
+    <p>A Conecta atua como intermediadora — <strong>não é empregadora</strong> nem responsável pelos vínculos trabalhistas firmados entre empresas e candidatos.</p>
+
+    <h2 id="s8">8. Serviços oferecidos por prestadores</h2>
+    <p>Autônomos e empresas podem publicar serviços. Cada serviço passa por aprovação prévia da administração. A Conecta:</p>
+    <ul>
+        <li>Não garante o resultado, qualidade ou conclusão dos serviços prestados;</li>
+        <li>Atua como ponto de encontro entre demanda e oferta;</li>
+        <li>Pode remover serviços que violem estes Termos ou recebam reclamações fundamentadas.</li>
+    </ul>
+
+    <h2 id="s9">9. Carteirinha e parceiros</h2>
+    <p>A Carteirinha Conecta é uma funcionalidade gratuita que dá acesso a vouchers de desconto em estabelecimentos parceiros. As condições de uso de cada voucher são definidas pelo parceiro emissor, não pela Conecta.</p>
+
+    <h2 id="s10">10. Avaliações e reclamações</h2>
+    <p>Após a conclusão de cada serviço ou chamado, o solicitante pode avaliar o prestador. Reclamações podem ser registradas na seção <a href="reclamacao.html" style="color:var(--cn-primary)">Reclamações</a> e serão analisadas pela administração em até 48 horas úteis.</p>
+    <p>A Conecta poderá, ao seu critério, advertir, suspender ou banir usuários que recebam reclamações reiteradas e fundamentadas.</p>
+
+    <h2 id="s11">11. Responsabilidades da Conecta</h2>
+    <p>A Conecta se compromete a:</p>
+    <ul>
+        <li>Manter a plataforma disponível com esforço razoável de continuidade;</li>
+        <li>Proteger os dados pessoais conforme a Política de Privacidade;</li>
+        <li>Mediar conflitos entre usuários de forma imparcial;</li>
+        <li>Aplicar suas regras de uso sem discriminação.</li>
+    </ul>
+    <p>A Conecta <strong>não se responsabiliza por:</strong></p>
+    <ul>
+        <li>Qualidade do trabalho realizado por prestadores;</li>
+        <li>Veracidade absoluta das informações publicadas por terceiros (apesar da triagem prévia);</li>
+        <li>Vínculos trabalhistas, contratuais ou comerciais firmados fora da plataforma;</li>
+        <li>Pagamentos realizados sem intermediação oficial da Conecta.</li>
+    </ul>
+
+    <h2 id="s12">12. Responsabilidades dos usuários</h2>
+    <p>Cada usuário é responsável:</p>
+    <ul>
+        <li>Pelo conteúdo que publica;</li>
+        <li>Pela veracidade das informações fornecidas no cadastro;</li>
+        <li>Pelas relações que estabelece com outros usuários após o contato ser mediado pela plataforma;</li>
+        <li>Pela segurança da sua conta (senha, e-mail vinculado).</li>
+    </ul>
+
+    <h2 id="s13">13. Suspensão e encerramento</h2>
+    <p>A Conecta pode suspender ou encerrar uma conta a qualquer momento se houver:</p>
+    <ul>
+        <li>Violação destes Termos;</li>
+        <li>Reclamações reiteradas e fundamentadas;</li>
+        <li>Tentativas de fraude ou uso abusivo;</li>
+        <li>Inatividade prolongada (acima de 24 meses);</li>
+        <li>Solicitação do próprio usuário.</li>
+    </ul>
+
+    <h2 id="s14">14. Propriedade intelectual</h2>
+    <p>A marca Conecta, seus logotipos, textos, código-fonte, layout e demais elementos visuais são propriedade exclusiva da plataforma e/ou da Prefeitura Municipal de Viana, conforme o caso, sendo vedada sua reprodução sem autorização.</p>
+    <p>Conteúdos publicados pelos usuários (textos, fotos de serviços, descrições de vagas) permanecem de propriedade dos próprios usuários, que concedem à Conecta licença não exclusiva para exibi-los na plataforma.</p>
+
+    <h2 id="s15">15. Alterações dos termos</h2>
+    <p>A Conecta poderá atualizar estes Termos a qualquer momento, mediante aviso aos usuários cadastrados com pelo menos 7 dias de antecedência. A continuidade do uso da plataforma após o prazo será considerada aceitação tácita.</p>
+
+    <h2 id="s16">16. Foro</h2>
+    <p>Fica eleito o foro da comarca de <strong>Viana, Estado do Maranhão</strong>, com renúncia de qualquer outro, por mais privilegiado que seja, para dirimir quaisquer questões oriundas destes Termos.</p>
+
+    <div class="footer-note">
+        Dúvidas? Acesse a <a href="ajuda.html" style="color:var(--cn-primary);font-weight:600">Central de Ajuda</a> ou abra uma <a href="reclamacao.html" style="color:var(--cn-primary);font-weight:600">Reclamação formal</a>.
+    </div>
+</div>
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serviços — Conecta Viana</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+    <style>
+        :root {
+            --cn-ink: #0B1F1A; --cn-primary: #0F5132; --cn-primary-d: #0A3D24;
+            --cn-primary-l: #E6F2EC; --cn-accent: #FFB81C; --cn-accent-l: #FFF8E1;
+            --cn-bone: #F8F5EE; --cn-paper: #FFFFFF; --cn-line: #E3DFD3; --cn-mute: #6B7280;
+            --cn-success: #10B981; --cn-font-display: 'Sora', sans-serif; --cn-font-body: 'Inter', sans-serif;
+            --cn-radius: 12px; --cn-shadow: 0 4px 16px rgba(10,22,40,.06);
+        }
+        body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+        nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(247,245,240,.96); border-bottom: 1px solid var(--cn-line); }
+        .logo-link { display: flex; align-items: center; gap: .5rem; text-decoration: none; }
+        .logo-link svg { width: 34px; height: 34px; }
+        .logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); }
+        .logo-txt span { color: var(--cn-primary); }
+        .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+        .nav-links a { font-size: .875rem; color: var(--cn-mute); text-decoration: none; }
+        .nav-links a:hover, .nav-links a.active { color: var(--cn-ink); font-weight: 600; }
+        .btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
+        .page-header { background: var(--cn-paper); padding: 2.5rem 2rem; border-bottom: 1px solid var(--cn-line); }
+        .page-header-inner { max-width: 1160px; margin: 0 auto; text-align: center; }
+        .ph-tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--cn-primary); margin-bottom: .6rem; }
+        .ph-title { font-family: var(--cn-font-display); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 600; letter-spacing: -.03em; margin: 0 0 .6rem; }
+        .ph-sub { font-size: .92rem; color: var(--cn-mute); max-width: 580px; margin: 0 auto; line-height: 1.7; }
+        .page-wrap { max-width: 1160px; margin: 0 auto; padding: 2rem; }
+        .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.1rem; }
+        .prod-card { background: var(--cn-paper); border: 1.5px solid var(--cn-line); border-radius: var(--cn-radius); overflow: hidden; transition: all .22s; cursor: pointer; }
+        .prod-card:hover { box-shadow: var(--cn-shadow); transform: translateY(-3px); }
+        .prod-img { height: 160px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 3rem; position: relative; background-color: var(--cn-primary-l); }
+        .prod-badge { position: absolute; top: .6rem; left: .6rem; font-size: .65rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
+        .pb-serv { background: #D1FAE5; color: #065F46; } .pb-fisico { background: #DBEAFE; color: #1E40AF; } .pb-digital { background: #EDE9FE; color: #5B21B6; }
+        .prod-body { padding: 1rem; } .prod-vendedor { font-size: .75rem; color: var(--cn-mute); margin-bottom: .3rem; }
+        .prod-nome { font-family: var(--cn-font-display); font-size: .95rem; font-weight: 700; margin-bottom: .35rem; }
+        .prod-desc { font-size: .78rem; color: var(--cn-mute); margin-bottom: .75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .prod-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--cn-line); padding-top: .75rem; }
+        .prod-preco { font-family: var(--cn-font-display); font-size: 1rem; font-weight: 700; }
+        @media (max-width: 900px) { .nav-links { display: none; } }
+        @media (max-width: 480px) { .prod-grid { grid-template-columns: 1fr 1fr; } }
+    </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="logo-link"><svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg><span class="logo-txt">Conecta</span></a>
+    <ul class="nav-links">
+        <li><a href="chamados.html">Chamados</a></li><li><a href="marketplace.html" class="active">Serviços</a></li>
+        <li><a href="vagas.html">Vagas</a></li>
+        <li><a href="capacitacao.html">Capacitação</a></li>
+        <li><a href="carteirinha.html">Carteirinha</a></li>
+    </ul>
+    <div class="nav-actions"><a href="login.html" class="btn-nav">Entrar ↗</a></div>
+</nav>
+<div class="page-header">
+    <div class="page-header-inner">
+        <div class="ph-tag">Serviços locais</div>
+        <h1 class="ph-title">Encontre quem resolve</h1>
+        <p class="ph-sub">Encanador, eletricista, diarista, manicure e muito mais — direto com profissionais autônomos e empresas da sua região.</p>
+    </div>
+</div>
+<div class="page-wrap"><div class="prod-grid" id="prodGrid"></div></div>
+
+<script>
+    const SUPABASE_URL = window.CONECTA_SUPABASE_URL;
+    const SUPABASE_KEY = window.CONECTA_SUPABASE_KEY;
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let servicos = [];
+
+    async function carregar() {
+        // Filtra apenas serviços — produtos físicos/digitais ficam ocultos do público
+        const { data } = await db.from('produtos')
+            .select('*')
+            .eq('aprovado', true)
+            .eq('ativo', true)
+            .eq('tipo', 'Serviço')
+            .order('criado_em', { ascending: false });
+
+        // FALLBACK DEMO — usa serviços de demonstração se o banco estiver vazio
+        servicos = (data && data.length) ? data : [
+            { id:'d1', vendedor:'João Encanador', nome:'Conserto de vazamentos e instalações hidráulicas', descricao:'Mais de 10 anos de experiência. Atendo Viana e região. Orçamento sem compromisso.', preco:'A partir de R$ 80', categoria:'Hidráulica', imagem_url:'https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=600&q=80' },
+            { id:'d2', vendedor:'Eletro Viana · Carlos Souza', nome:'Instalação elétrica residencial e comercial', descricao:'Eletricista certificado, NR-10. Instalações novas, manutenção, troca de quadro.', preco:'A partir de R$ 150', categoria:'Elétrica', imagem_url:'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&q=80' },
+            { id:'d3', vendedor:'Maria Lima', nome:'Costureira · Ajustes, reformas e sob medida', descricao:'Atelier no Centro de Viana. Roupas femininas, masculinas, infantis. Bainhas em 24h.', preco:'A combinar', categoria:'Confecção', imagem_url:'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=600&q=80' },
+            { id:'d4', vendedor:'Ana Diarista', nome:'Limpeza residencial completa', descricao:'Faxina geral, pós-obra e diárias semanais. Trago meus próprios produtos.', preco:'R$ 150/diária', categoria:'Limpeza', imagem_url:'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&q=80' },
+            { id:'d5', vendedor:'Studio Beleza Pura', nome:'Manicure, pedicure e design de sobrancelha', descricao:'Atendimento em domicílio. Produtos de qualidade. Atendo Viana, Matinha e Vitória.', preco:'A partir de R$ 35', categoria:'Beleza', imagem_url:'https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=600&q=80' },
+            { id:'d6', vendedor:'Prof. Rafael Mendes', nome:'Aulas particulares de matemática e física', descricao:'Reforço escolar do 6º ano ao ensino médio. Preparação para Enem.', preco:'R$ 50/hora', categoria:'Educação', imagem_url:'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&q=80' },
+            { id:'d7', vendedor:'Construtora Maracu', nome:'Reformas residenciais e pequenas obras', descricao:'Pedreiro, pintor, gesso e acabamento. Equipe completa. Garantia de 6 meses.', preco:'Orçamento personalizado', categoria:'Construção', imagem_url:'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=600&q=80' },
+            { id:'d8', vendedor:'Pet Vianense', nome:'Banho e tosa em domicílio', descricao:'Pet shop móvel. Carro equipado, sem stress para seu pet. Atendo todos os portes.', preco:'A partir de R$ 60', categoria:'Pet', imagem_url:'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=600&q=80' },
+            { id:'d9', vendedor:'Foto Memória', nome:'Fotografia de eventos e ensaios', descricao:'Aniversário, casamento, formatura, ensaio gestante e infantil.', preco:'Pacotes a partir de R$ 350', categoria:'Eventos', imagem_url:'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=600&q=80' },
+            { id:'d10', vendedor:'TechViana · Bruno', nome:'Conserto de celulares e notebooks', descricao:'Troca de tela, bateria, placa. Diagnóstico gratuito. Garantia de 90 dias.', preco:'A partir de R$ 50', categoria:'Tecnologia', imagem_url:'https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=600&q=80' },
+            { id:'d11', vendedor:'Dedetiza Viana', nome:'Dedetização e controle de pragas', descricao:'Cupim, barata, formiga, escorpião. Produtos liberados pela Anvisa.', preco:'A partir de R$ 120', categoria:'Dedetização', imagem_url:'https://images.unsplash.com/photo-1607626244605-f9b8b8b8a9bf?w=600&q=80' },
+            { id:'d12', vendedor:'MotoExpress · Lucas', nome:'Motoboy e entregas rápidas', descricao:'Documentos, medicamentos, encomendas. Toda Viana em até 30 minutos.', preco:'R$ 10 dentro da cidade', categoria:'Transporte', imagem_url:'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=600&q=80' }
+        ];
+        renderizar();
+    }
+    carregar();
+
+    function renderizar() {
+        const grid = document.getElementById('prodGrid');
+        if (!servicos.length) {
+            grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--cn-mute)">Nenhum serviço cadastrado ainda. Seja o primeiro a anunciar!</p>';
+            return;
+        }
+        grid.innerHTML = servicos.map(p => `
+            <div class="prod-card">
+                <div class="prod-img" style="background-image:url('${p.imagem_url || ''}')">${!p.imagem_url ? '🔧' : ''}<span class="prod-badge pb-serv">${p.categoria || 'Serviço'}</span></div>
+                <div class="prod-body">
+                    <div class="prod-vendedor">👤 ${p.vendedor}</div>
+                    <div class="prod-nome">${p.nome}</div>
+                    <div class="prod-desc">${p.descricao || ''}</div>
+                    <div class="prod-footer"><div class="prod-preco">${p.preco || 'A combinar'}</div></div>
+                </div>
+            </div>
+        `).join('');
+    }
+</script>
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script src="conecta-realtime.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>

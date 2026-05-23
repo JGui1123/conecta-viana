@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Painel — Conecta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bordo:#A0282E; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-danger:#EF4444; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; }
+* { box-sizing: border-box; }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+.layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+.sidebar { background: var(--cn-ink); padding: 1.5rem 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.sb-logo { display: flex; align-items: center; gap: 8px; padding: 0 1.5rem 1.2rem; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.06); margin-bottom: 1rem; }
+.sb-logo svg { width: 30px; height: 30px; }
+.sb-logo span { font-family: var(--cn-font-display); font-weight: 700; color: #fff; font-size: 1.1rem; }
+.sb-perfil { padding: 0 1.5rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,.06); margin-bottom: .8rem; display: flex; gap: 10px; align-items: center; }
+.sb-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--cn-primary), #1F8A56); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-family: var(--cn-font-display); overflow: hidden; }
+.sb-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.sb-perfil-nome { color: #fff; font-weight: 600; font-size: .88rem; }
+.sb-perfil-tipo { color: rgba(255,255,255,.5); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; }
+.nav-item { display: flex; align-items: center; gap: .7rem; padding: .6rem 1.5rem; color: rgba(255,255,255,.65); font-size: .85rem; text-decoration: none; transition: .2s; border: none; background: none; width: 100%; text-align: left; cursor: pointer; font-family: inherit; }
+.nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav-item.active { background: rgba(255,184,28,.08); color: var(--cn-accent); border-left: 3px solid var(--cn-accent); }
+.sb-divider { height: 1px; background: rgba(255,255,255,.06); margin: 1rem 0; }
+.sb-section-label { padding: 0 1.5rem; font-size: .65rem; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; margin-bottom: .4rem; }
+
+.main { padding: 2rem 2.5rem; max-width: 1200px; }
+.page-title { font-family: var(--cn-font-display); font-size: 1.7rem; font-weight: 600; margin-bottom: .3rem; letter-spacing: -.02em; }
+.page-sub { color: var(--cn-mute); margin-bottom: 2rem; }
+.tab { display: none; }
+.tab.active { display: block; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 1rem; margin-bottom: 2rem; }
+.stat-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 12px; padding: 1.25rem; }
+.stat-valor { font-family: var(--cn-font-display); font-size: 1.9rem; font-weight: 700; line-height: 1; }
+.stat-label { font-size: .78rem; color: var(--cn-mute); margin-top: .4rem; }
+
+.qa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 1rem; margin-bottom: 2rem; }
+.qa-card { background: var(--cn-paper); border: 1.5px solid var(--cn-line); border-radius: 12px; padding: 1.5rem; text-align: center; cursor: pointer; transition: .2s; text-decoration: none; color: var(--cn-ink); display: block; }
+.qa-card:hover { border-color: var(--cn-primary); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(11,31,26,.08); }
+.qa-icon { font-size: 2rem; margin-bottom: .5rem; }
+.qa-label { font-weight: 600; font-size: .88rem; }
+
+.section-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.25rem; }
+.section-title { font-family: var(--cn-font-display); font-weight: 700; font-size: 1.05rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+
+.item-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 12px; padding: 1.1rem 1.3rem; margin-bottom: .8rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.item-card .ic-titulo { font-weight: 700; font-size: .95rem; margin-bottom: 4px; }
+.item-card .ic-meta { font-size: .8rem; color: var(--cn-mute); }
+.badge { font-size: .68rem; padding: 3px 9px; border-radius: 20px; font-weight: 700; }
+.badge-ok { background: #D1FAE5; color: #065F46; }
+.badge-pend { background: #FEF3C7; color: #92400E; }
+.badge-fim { background: #DBEAFE; color: #1E40AF; }
+
+.form-control { width: 100%; padding: .7rem .9rem; border: 1.5px solid var(--cn-line); border-radius: 10px; font-family: inherit; font-size: .88rem; outline: none; background: var(--cn-paper); }
+.form-control:focus { border-color: var(--cn-primary); box-shadow: 0 0 0 3px var(--cn-primary-l); }
+textarea.form-control { resize: vertical; min-height: 90px; }
+label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: 5px; margin-top: .8rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+.btn { padding: .75rem 1.4rem; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; font-family: var(--cn-font-body); font-size: .85rem; transition: .2s; }
+.btn-primary { background: var(--cn-primary); color: #fff; }
+.btn-primary:hover { background: var(--cn-primary-d); }
+.btn-ghost { background: transparent; color: var(--cn-mute); border: 1px solid var(--cn-line); }
+
+.section-divider { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--cn-mute); margin: 1.5rem 0 .5rem; padding-bottom: .5rem; border-bottom: 1px solid var(--cn-line); }
+
+.empty-state { text-align: center; padding: 2.5rem; color: var(--cn-mute); }
+.empty-state h3 { color: var(--cn-ink); margin-bottom: .4rem; }
+
+.alert { padding: 1rem 1.3rem; border-radius: 10px; margin-bottom: 1.5rem; font-size: .87rem; line-height: 1.55; }
+.alert-info { background: var(--cn-primary-l); color: var(--cn-primary-d); border: 1px solid #BFE4D0; }
+
+.gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; background: linear-gradient(135deg, #0B1F1A, #0A3D24); }
+.gate-box { background: #fff; padding: 3rem; border-radius: 16px; max-width: 420px; text-align: center; }
+.gate-box h2 { font-family: var(--cn-font-display); }
+
+@media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; }
+    .main { padding: 1.5rem; }
+    .form-row, .form-row-3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" style="display:none">
+    <div class="gate-box">
+        <div style="font-size:2.5rem;margin-bottom:1rem">🔒</div>
+        <h2>Faça login</h2>
+        <p style="color:#6B7280;margin-bottom:1.5rem">Você precisa estar logado para acessar seu painel.</p>
+        <a href="login.html" class="btn btn-primary" style="text-decoration:none;display:inline-block">Entrar</a>
+    </div>
+</div>
+
+<div class="layout" id="layout" style="display:none">
+    <aside class="sidebar">
+        <a href="index.html" class="sb-logo">
+            <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+            <span>Conecta</span>
+        </a>
+
+        <div class="sb-perfil">
+            <div class="sb-avatar" id="sbAvatar">?</div>
+            <div>
+                <div class="sb-perfil-nome" id="sbNome">Carregando…</div>
+                <div class="sb-perfil-tipo" id="sbTipo"></div>
+            </div>
+        </div>
+
+        <div id="navMenu"></div>
+
+        <div class="sb-divider"></div>
+        <a href="index.html" class="nav-item">🏠 Voltar ao site</a>
+        <a href="#" class="nav-item" onclick="logout(event)" style="color:#fca5a5">🚪 Sair</a>
+    </aside>
+
+    <main class="main">
+
+        <!-- DASHBOARD -->
+        <div class="tab active" id="tab-dashboard">
+            <h1 class="page-title" id="dashTitle">Bem-vindo!</h1>
+            <p class="page-sub" id="dashSub">Aqui está o resumo da sua conta.</p>
+            <div class="stats-grid" id="statsUser"></div>
+            <div class="qa-grid" id="quickActions"></div>
+            <div class="section-card">
+                <div class="section-title">👁️ Veja como outros usuários veem você</div>
+                <p style="color:var(--cn-mute);font-size:.88rem;margin-bottom:1rem">Sua página pública mostra apenas as informações que você escolheu compartilhar.</p>
+                <a id="verPerfilPublico" href="#" class="btn btn-primary" style="text-decoration:none;display:inline-block">Ver meu perfil público →</a>
+            </div>
+        </div>
+
+        <!-- PERFIL COMPLETO -->
+        <div class="tab" id="tab-perfil">
+            <h1 class="page-title">⚙️ Meu Perfil</h1>
+            <p class="page-sub">Mantenha seus dados atualizados.</p>
+
+            <form onsubmit="salvarPerfil(event)">
+                <div class="section-card">
+                    <div class="section-divider" style="margin-top:0">Identificação</div>
+                    <div class="form-row">
+                        <div><label id="lblNome">Nome completo</label><input type="text" id="pNome" class="form-control"></div>
+                        <div><label>E-mail</label><input type="email" id="pEmail" class="form-control" readonly></div>
+                    </div>
+                    <div class="form-row" id="rowCpfCnpj">
+                        <div id="wrapCpf"><label>CPF</label><input type="text" id="pCpf" class="form-control"></div>
+                        <div id="wrapCnpj" style="display:none"><label>CNPJ</label><input type="text" id="pCnpj" class="form-control"></div>
+                    </div>
+                    <div id="wrapRazao" style="display:none"><label>Razão Social</label><input type="text" id="pRazao" class="form-control"></div>
+                    <div id="wrapArea" style="display:none"><label>Área de atuação</label><input type="text" id="pArea" class="form-control" placeholder="Ex: Hidráulica, Beleza..."></div>
+
+                    <div class="section-divider">Contato</div>
+                    <div class="form-row">
+                        <div><label>WhatsApp</label><input type="tel" id="pWpp" class="form-control"></div>
+                        <div><label>Telefone fixo</label><input type="tel" id="pTel" class="form-control"></div>
+                    </div>
+
+                    <div class="section-divider">Endereço</div>
+                    <div class="form-row-3">
+                        <div><label>CEP</label><input type="text" id="pCep" class="form-control"></div>
+                        <div><label>Estado</label><input type="text" id="pEstado" class="form-control" maxlength="2"></div>
+                        <div><label>Cidade</label><input type="text" id="pCidade" class="form-control"></div>
+                    </div>
+                    <div class="form-row">
+                        <div><label>Bairro</label><input type="text" id="pBairro" class="form-control"></div>
+                        <div><label>Endereço</label><input type="text" id="pEndereco" class="form-control"></div>
+                    </div>
+
+                    <div class="section-divider">Apresentação <span style="text-transform:none;letter-spacing:normal;color:var(--cn-mute);font-weight:400">(aparece no seu perfil público)</span></div>
+                    <div><label>URL da foto de perfil</label><input type="text" id="pFoto" class="form-control" placeholder="https://..."></div>
+                    <div><label>Mini-bio <span style="color:var(--cn-mute);font-weight:400;font-size:.72rem">(1-2 linhas)</span></label><textarea id="pBio" class="form-control" maxlength="200" placeholder="Ex: Eletricista há 15 anos, especialista em instalações residenciais."></textarea></div>
+                    <div><label>Carta de apresentação <span style="color:var(--cn-mute);font-weight:400;font-size:.72rem">(seu texto completo de apresentação)</span></label><textarea id="pCarta" class="form-control" rows="6" maxlength="2000" placeholder="Conte sua história, experiências, valores, diferenciais..."></textarea></div>
+                    <div class="form-row">
+                        <div><label>Instagram</label><input type="text" id="pInsta" class="form-control" placeholder="seu_user (sem @)"></div>
+                        <div><label>Site / Portfólio</label><input type="text" id="pSite" class="form-control" placeholder="meusite.com"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-right:1rem">💾 Salvar alterações</button>
+                <a id="linkPerfilPublico2" href="#" class="btn btn-ghost" style="text-decoration:none;display:inline-block">👁️ Visualizar perfil público</a>
+            </form>
+        </div>
+
+        <!-- CHAMADOS -->
+        <div class="tab" id="tab-chamados">
+            <h1 class="page-title" id="chamadosTitle">Meus Chamados</h1>
+            <p class="page-sub" id="chamadosSub">Chamados que você abriu.</p>
+            <div id="userChamados"></div>
+        </div>
+
+        <!-- VAGAS (empresa) -->
+        <div class="tab" id="tab-vagas">
+            <h1 class="page-title">Minhas Vagas</h1>
+            <p class="page-sub">Vagas publicadas pela sua empresa.</p>
+            <a href="publicar-vaga.html" class="btn btn-primary" style="margin-bottom:1rem;text-decoration:none;display:inline-block">+ Publicar nova vaga</a>
+            <div id="userVagas"></div>
+        </div>
+
+        <!-- SERVIÇOS -->
+        <div class="tab" id="tab-servicos">
+            <h1 class="page-title">Meus Serviços</h1>
+            <p class="page-sub">Serviços que você oferece publicamente.</p>
+            <button class="btn btn-primary" onclick="document.getElementById('formServico').style.display='block'" style="margin-bottom:1rem">+ Publicar serviço</button>
+            <div class="section-card" id="formServico" style="display:none">
+                <div class="section-title">Novo Serviço</div>
+                <form onsubmit="salvarServico(event)">
+                    <label>Nome do serviço</label>
+                    <input type="text" id="srvNome" class="form-control" placeholder="Ex: Conserto de vazamentos" required>
+                    <div class="form-row">
+                        <div><label>Categoria</label><select id="srvCat" class="form-control" required><option value="">Selecione…</option><option>Hidráulica</option><option>Elétrica</option><option>Limpeza</option><option>Construção</option><option>Beleza</option><option>Educação</option><option>Tecnologia</option><option>Pet</option><option>Outros</option></select></div>
+                        <div><label>Preço</label><input type="text" id="srvPreco" class="form-control" placeholder="Ex: R$ 80 ou A combinar"></div>
+                    </div>
+                    <label>Descrição</label>
+                    <textarea id="srvDesc" class="form-control" rows="3" required></textarea>
+                    <label>URL da imagem (opcional)</label>
+                    <input type="text" id="srvImg" class="form-control">
+                    <div style="display:flex;gap:.6rem;margin-top:1.2rem">
+                        <button type="submit" class="btn btn-primary">Publicar</button>
+                        <button type="button" class="btn btn-ghost" onclick="document.getElementById('formServico').style.display='none'">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+            <div id="userServicos"></div>
+        </div>
+
+        <!-- CANDIDATURAS -->
+        <div class="tab" id="tab-candidaturas">
+            <h1 class="page-title" id="candTitle">Candidaturas</h1>
+            <p class="page-sub" id="candSub"></p>
+            <div id="userCandidaturas"></div>
+        </div>
+
+        <!-- CURSOS -->
+        <div class="tab" id="tab-cursos">
+            <h1 class="page-title">Meus Cursos</h1>
+            <p class="page-sub">Cursos em que você está matriculado.</p>
+            <a href="capacitacao.html" class="btn btn-primary" style="margin-bottom:1rem;text-decoration:none;display:inline-block">Explorar mais cursos</a>
+            <div id="userCursos"></div>
+        </div>
+
+        <!-- RECLAMAÇÕES -->
+        <div class="tab" id="tab-reclamacoes">
+            <h1 class="page-title">Reclamações</h1>
+            <p class="page-sub">Acompanhe suas reclamações.</p>
+            <a href="reclamacao.html" class="btn btn-primary" style="margin-bottom:1rem;text-decoration:none;display:inline-block">+ Abrir reclamação</a>
+            <div id="userReclamacoes"></div>
+        </div>
+    </main>
+</div>
+
+<script>
+const db = window.criarSupabaseClient();
+let user = null;
+let tipoPerfil = 'pessoa_fisica';
+let perfilCompleto = null;
+
+const PERFIL_CONFIG = {
+    pessoa_fisica: {
+        label: 'Cidadão',
+        boas: 'Bem-vindo(a)',
+        sub: 'Procure prestadores, abra chamados, faça cursos.',
+        tabs: ['dashboard', 'perfil', 'chamados', 'candidaturas', 'cursos', 'reclamacoes'],
+        nav: [
+            { id: 'dashboard', label: '📊 Dashboard', sec: 'principal' },
+            { id: 'perfil', label: '⚙️ Meu Perfil', sec: 'principal' },
+            { id: 'chamados', label: '🛎️ Meus Chamados', sec: 'atividade' },
+            { id: 'candidaturas', label: '📋 Candidaturas', sec: 'atividade' },
+            { id: 'cursos', label: '🎓 Cursos', sec: 'atividade' },
+            { id: 'reclamacoes', label: '⚠️ Reclamações', sec: 'atividade' }
+        ],
+        qa: [
+            { href: 'abrir-chamado.html', icon: '🛎️', label: 'Abrir Chamado' },
+            { href: 'marketplace.html', icon: '🔧', label: 'Buscar Serviço' },
+            { href: 'vagas.html', icon: '💼', label: 'Buscar Vagas' },
+            { href: 'capacitacao.html', icon: '🎓', label: 'Fazer Curso' }
+        ]
+    },
+    autonomo: {
+        label: 'Autônomo',
+        boas: 'Bem-vindo, prestador',
+        sub: 'Receba chamados, publique serviços, candidate-se a vagas.',
+        tabs: ['dashboard', 'perfil', 'chamados', 'servicos', 'candidaturas', 'cursos', 'reclamacoes'],
+        nav: [
+            { id: 'dashboard', label: '📊 Dashboard', sec: 'principal' },
+            { id: 'perfil', label: '⚙️ Meu Perfil', sec: 'principal' },
+            { id: 'servicos', label: '🔧 Meus Serviços', sec: 'trabalho' },
+            { id: 'chamados', label: '🛎️ Chamados Atribuídos', sec: 'trabalho' },
+            { id: 'candidaturas', label: '📋 Candidaturas', sec: 'trabalho' },
+            { id: 'cursos', label: '🎓 Cursos', sec: 'atividade' },
+            { id: 'reclamacoes', label: '⚠️ Reclamações', sec: 'atividade' }
+        ],
+        qa: [
+            { onclick: "showTab('servicos')", icon: '➕', label: 'Publicar Serviço' },
+            { href: 'chamados.html', icon: '🛎️', label: 'Ver Chamados' },
+            { href: 'vagas.html', icon: '💼', label: 'Buscar Vagas' },
+            { href: 'capacitacao.html', icon: '🎓', label: 'Capacitar-se' }
+        ]
+    },
+    empresa: {
+        label: 'Empresa',
+        boas: 'Bem-vindo, Empresa',
+        sub: 'Publique vagas, gerencie candidaturas, ofereça serviços.',
+        tabs: ['dashboard', 'perfil', 'vagas', 'servicos', 'candidaturas', 'reclamacoes'],
+        nav: [
+            { id: 'dashboard', label: '📊 Dashboard', sec: 'principal' },
+            { id: 'perfil', label: '🏢 Dados da Empresa', sec: 'principal' },
+            { id: 'vagas', label: '💼 Minhas Vagas', sec: 'gestao' },
+            { id: 'servicos', label: '🔧 Meus Serviços', sec: 'gestao' },
+            { id: 'candidaturas', label: '📋 Candidaturas Recebidas', sec: 'gestao' },
+            { id: 'reclamacoes', label: '⚠️ Reclamações', sec: 'gestao' }
+        ],
+        qa: [
+            { href: 'publicar-vaga.html', icon: '➕', label: 'Publicar Vaga' },
+            { onclick: "showTab('servicos')", icon: '🔧', label: 'Publicar Serviço' },
+            { onclick: "showTab('candidaturas')", icon: '📋', label: 'Ver Candidatos' },
+            { href: 'capacitacao.html', icon: '🎓', label: 'Capacitar Equipe' }
+        ]
+    }
+};
+const SEC_LBL = { principal: 'Conta', atividade: 'Atividade', trabalho: 'Trabalho', gestao: 'Gestão' };
+
+async function init() {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) {
+        document.getElementById('gate').style.display = 'flex';
+        return;
+    }
+    user = session.user;
+    document.getElementById('layout').style.display = 'grid';
+
+    try {
+        const { data: perfil } = await db.from('perfis').select('*').eq('id', user.id).single();
+        if (perfil) { perfilCompleto = perfil; tipoPerfil = perfil.tipo_perfil || 'pessoa_fisica'; }
+    } catch (_) {}
+
+    if (!perfilCompleto) {
+        perfilCompleto = { nome: user.user_metadata?.nome || user.email?.split('@')[0] || 'Usuário', email: user.email, tipo_perfil: 'pessoa_fisica' };
+    }
+
+    document.getElementById('verPerfilPublico').href = `usuario.html?id=${user.id}`;
+    document.getElementById('linkPerfilPublico2').href = `usuario.html?id=${user.id}`;
+
+    carregarUI();
+}
+init();
+
+function carregarUI() {
+    const conf = PERFIL_CONFIG[tipoPerfil] || PERFIL_CONFIG.pessoa_fisica;
+    const nome = perfilCompleto.nome;
+    const primeiro = nome.split(' ')[0];
+
+    // Sidebar
+    const av = document.getElementById('sbAvatar');
+    if (perfilCompleto.foto_url) av.innerHTML = `<img src="${perfilCompleto.foto_url}">`;
+    else av.textContent = avatarLetra(nome);
+    document.getElementById('sbNome').textContent = nome;
+    document.getElementById('sbTipo').textContent = conf.label;
+
+    // Nav agrupado
+    const grouped = {};
+    conf.nav.forEach(i => { if (!grouped[i.sec]) grouped[i.sec] = []; grouped[i.sec].push(i); });
+    let html = '';
+    Object.keys(grouped).forEach(sec => {
+        html += `<div class="sb-section-label">${SEC_LBL[sec]}</div>`;
+        grouped[sec].forEach((item, idx) => {
+            const active = (sec === 'principal' && idx === 0) ? ' active' : '';
+            html += `<button class="nav-item${active}" onclick="showTab('${item.id}', this)">${item.label}</button>`;
+        });
+        html += '<div class="sb-divider"></div>';
+    });
+    document.getElementById('navMenu').innerHTML = html;
+
+    // Dashboard
+    document.getElementById('dashTitle').textContent = `${conf.boas}, ${primeiro}!`;
+    document.getElementById('dashSub').textContent = conf.sub;
+    renderQA(conf.qa);
+    renderStats();
+
+    // Esconde tabs não pertinentes
+    document.querySelectorAll('.tab').forEach(t => {
+        const id = t.id.replace('tab-', '');
+        if (!conf.tabs.includes(id)) t.dataset.hidden = '1';
+    });
+
+    // Preenche perfil
+    document.getElementById('pNome').value = perfilCompleto.nome || '';
+    document.getElementById('pEmail').value = perfilCompleto.email || '';
+    document.getElementById('pCpf').value = perfilCompleto.cpf || '';
+    document.getElementById('pCnpj').value = perfilCompleto.cnpj || '';
+    document.getElementById('pRazao').value = perfilCompleto.razao_social || '';
+    document.getElementById('pWpp').value = perfilCompleto.whatsapp || '';
+    document.getElementById('pTel').value = perfilCompleto.telefone || '';
+    document.getElementById('pCep').value = perfilCompleto.cep || '';
+    document.getElementById('pEstado').value = perfilCompleto.estado || 'MA';
+    document.getElementById('pCidade').value = perfilCompleto.cidade || 'Viana';
+    document.getElementById('pBairro').value = perfilCompleto.bairro || '';
+    document.getElementById('pEndereco').value = perfilCompleto.endereco || '';
+    document.getElementById('pArea').value = perfilCompleto.area || '';
+    document.getElementById('pFoto').value = perfilCompleto.foto_url || '';
+    document.getElementById('pBio').value = perfilCompleto.bio || '';
+    document.getElementById('pCarta').value = perfilCompleto.carta_apresentacao || '';
+    document.getElementById('pInsta').value = perfilCompleto.instagram || '';
+    document.getElementById('pSite').value = perfilCompleto.site_pessoal || '';
+
+    // Mostra/esconde CPF vs CNPJ
+    if (tipoPerfil === 'empresa') {
+        document.getElementById('wrapCpf').style.display = 'none';
+        document.getElementById('wrapCnpj').style.display = 'block';
+        document.getElementById('wrapRazao').style.display = 'block';
+        document.getElementById('lblNome').textContent = 'Nome fantasia';
+    }
+    if (tipoPerfil === 'autonomo' || tipoPerfil === 'empresa') {
+        document.getElementById('wrapArea').style.display = 'block';
+    }
+
+    // Customiza títulos
+    if (tipoPerfil === 'autonomo') {
+        document.getElementById('chamadosTitle').textContent = 'Chamados Atribuídos a Mim';
+        document.getElementById('chamadosSub').textContent = 'Chamados que o Admin direcionou para você atender.';
+    }
+    if (tipoPerfil === 'empresa') {
+        document.getElementById('candTitle').textContent = 'Candidaturas Recebidas';
+        document.getElementById('candSub').textContent = 'Pessoas que se candidataram às suas vagas.';
+    } else {
+        document.getElementById('candTitle').textContent = 'Minhas Candidaturas';
+        document.getElementById('candSub').textContent = 'Vagas para as quais você se candidatou.';
+    }
+
+    // Hash nav
+    if (window.location.hash) {
+        const t = window.location.hash.substring(1);
+        const btn = document.querySelector(`[onclick*="showTab('${t}'"]`);
+        if (btn) showTab(t, btn);
+    }
+
+    // Carrega dados das tabs
+    carregarChamados();
+    carregarVagas();
+    carregarServicos();
+    carregarCandidaturas();
+    carregarCursos();
+    carregarReclamacoes();
+}
+
+function avatarLetra(nome) {
+    if (!nome) return '?';
+    const p = nome.trim().split(/\s+/);
+    return p.length === 1 ? p[0][0].toUpperCase() : (p[0][0] + p[p.length-1][0]).toUpperCase();
+}
+
+function showTab(id, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    const t = document.getElementById('tab-' + id);
+    if (t && t.dataset.hidden !== '1') t.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+function renderStats() {
+    const map = {
+        pessoa_fisica: ['chamados', 'candidaturas', 'cursos'],
+        autonomo: ['servicos', 'chamados', 'cursos'],
+        empresa: ['vagas', 'servicos', 'candidaturas']
+    };
+    const ids = map[tipoPerfil] || map.pessoa_fisica;
+    document.getElementById('statsUser').innerHTML = ids.map(id => `<div class="stat-card"><div class="stat-valor" id="kpi-${id}">0</div><div class="stat-label">${({chamados:'Chamados',candidaturas:'Candidaturas',cursos:'Cursos',servicos:'Serviços',vagas:'Vagas'})[id]}</div></div>`).join('');
+}
+
+function renderQA(actions) {
+    document.getElementById('quickActions').innerHTML = actions.map(a =>
+        a.onclick ? `<div class="qa-card" onclick="${a.onclick}"><div class="qa-icon">${a.icon}</div><div class="qa-label">${a.label}</div></div>`
+        : `<a class="qa-card" href="${a.href}"><div class="qa-icon">${a.icon}</div><div class="qa-label">${a.label}</div></a>`
+    ).join('');
+}
+
+function item(t, m, b, s) {
+    return `<div class="item-card"><div><div class="ic-titulo">${t}</div><div class="ic-meta">${m}</div></div><span class="badge ${b}">${s}</span></div>`;
+}
+
+async function carregarChamados() {
+    const el = document.getElementById('userChamados');
+    try {
+        let q = db.from('chamados').select('*').order('criado_em', { ascending: false });
+        if (tipoPerfil === 'autonomo') q = q.eq('atribuido_a', user.id);
+        else q = q.eq('user_id', user.id);
+        const { data } = await q;
+
+        const kpi = document.getElementById('kpi-chamados');
+        if (kpi) kpi.textContent = (data || []).length;
+
+        if (!data?.length) {
+            el.innerHTML = `<div class="empty-state"><h3>Nenhum chamado</h3><p>${tipoPerfil === 'autonomo' ? 'Quando o Admin atribuir um chamado a você, aparecerá aqui.' : 'Abra um chamado quando precisar.'}</p>${tipoPerfil !== 'autonomo' ? '<a href="abrir-chamado.html" class="btn btn-primary" style="text-decoration:none;display:inline-block;margin-top:1rem">+ Abrir chamado</a>' : ''}</div>`;
+            return;
+        }
+        el.innerHTML = data.map(c => item(c.titulo, `${c.categoria || ''} · ${c.bairro || ''}, ${c.cidade || ''}${c.atribuido_nome ? ' · 👤 ' + c.atribuido_nome : ''}`, c.status === 'aberto' ? 'badge-pend' : c.status === 'concluido' ? 'badge-fim' : 'badge-ok', c.status === 'aberto' ? 'Aguardando' : c.status === 'em_atendimento' ? 'Em andamento' : c.status === 'concluido' ? 'Concluído' : c.status)).join('');
+    } catch (_) {}
+}
+
+async function carregarVagas() {
+    if (tipoPerfil !== 'empresa') return;
+    const el = document.getElementById('userVagas');
+    try {
+        const { data } = await db.from('vagas').select('*').eq('user_id', user.id).order('criado_em', { ascending: false });
+        const kpi = document.getElementById('kpi-vagas'); if (kpi) kpi.textContent = (data || []).length;
+        if (!data?.length) { el.innerHTML = '<div class="empty-state"><h3>Nenhuma vaga publicada</h3><p>Publique sua primeira vaga.</p><a href="publicar-vaga.html" class="btn btn-primary" style="text-decoration:none;display:inline-block;margin-top:1rem">+ Publicar vaga</a></div>'; return; }
+        el.innerHTML = data.map(v => item(v.titulo, `${v.cidade || ''} · ${v.tipo_contrato || ''} · ${v.salario || 'A combinar'}`, v.aprovada ? 'badge-ok' : 'badge-pend', v.aprovada ? 'Aprovada' : 'Em análise')).join('');
+    } catch (_) {}
+}
+
+async function carregarServicos() {
+    if (tipoPerfil === 'pessoa_fisica') return;
+    const el = document.getElementById('userServicos');
+    try {
+        const { data } = await db.from('produtos').select('*').eq('user_id', user.id).eq('tipo', 'Serviço').order('criado_em', { ascending: false });
+        const kpi = document.getElementById('kpi-servicos'); if (kpi) kpi.textContent = (data || []).length;
+        if (!data?.length) { el.innerHTML = '<div class="empty-state"><h3>Nenhum serviço publicado</h3><p>Publique serviços para receber clientes.</p></div>'; return; }
+        el.innerHTML = data.map(s => item(s.nome, `${s.categoria || ''} · ${s.preco || 'A combinar'}`, s.aprovado ? 'badge-ok' : 'badge-pend', s.aprovado ? 'Aprovado' : 'Em análise')).join('');
+    } catch (_) {}
+}
+
+async function carregarCandidaturas() {
+    const el = document.getElementById('userCandidaturas');
+    try {
+        let data;
+        if (tipoPerfil === 'empresa') {
+            const { data: vs } = await db.from('vagas').select('id').eq('user_id', user.id);
+            const ids = (vs || []).map(v => v.id);
+            if (!ids.length) { el.innerHTML = '<div class="empty-state"><h3>Nenhuma candidatura</h3><p>Publique vagas primeiro.</p></div>'; return; }
+            ({ data } = await db.from('candidaturas').select('*, vagas(titulo)').in('vaga_id', ids));
+        } else {
+            ({ data } = await db.from('candidaturas').select('*, vagas(titulo, empresa)').eq('user_id', user.id));
+        }
+        const kpi = document.getElementById('kpi-candidaturas'); if (kpi) kpi.textContent = (data || []).length;
+        if (!data?.length) { el.innerHTML = '<div class="empty-state"><h3>Nenhuma candidatura</h3><p>Explore as vagas.</p><a href="vagas.html" class="btn btn-primary" style="text-decoration:none;display:inline-block;margin-top:1rem">Ver vagas</a></div>'; return; }
+        el.innerHTML = data.map(c => item(
+            tipoPerfil === 'empresa' ? `${c.nome_candidato || 'Candidato'} → ${c.vagas?.titulo || ''}` : `${c.vagas?.titulo} · ${c.vagas?.empresa || ''}`,
+            'Candidatura via Conecta',
+            c.status === 'aprovado' ? 'badge-ok' : 'badge-pend',
+            c.status || 'Em análise'
+        )).join('');
+    } catch (_) {}
+}
+
+async function carregarCursos() {
+    const el = document.getElementById('userCursos');
+    try {
+        const { data } = await db.from('matriculas').select('*, cursos(nome, categoria)').eq('user_id', user.id);
+        const kpi = document.getElementById('kpi-cursos'); if (kpi) kpi.textContent = (data || []).length;
+        if (!data?.length) { el.innerHTML = '<div class="empty-state"><h3>Nenhum curso</h3><p>Explore cursos gratuitos.</p><a href="capacitacao.html" class="btn btn-primary" style="text-decoration:none;display:inline-block;margin-top:1rem">Explorar</a></div>'; return; }
+        el.innerHTML = data.map(m => item(m.cursos?.nome || 'Curso', `${m.cursos?.categoria || ''} · ${m.progresso || 0}% concluído`, m.progresso === 100 ? 'badge-fim' : 'badge-ok', m.progresso === 100 ? 'Concluído' : 'Em andamento')).join('');
+    } catch (_) {}
+}
+
+async function carregarReclamacoes() {
+    const el = document.getElementById('userReclamacoes');
+    try {
+        const { data } = await db.from('reclamacoes').select('*').eq('user_id', user.id).order('criado_em', { ascending: false });
+        if (!data?.length) { el.innerHTML = '<div class="empty-state"><h3>Nenhuma reclamação</h3><p>Você não abriu reclamações.</p></div>'; return; }
+        el.innerHTML = data.map(r => item(r.titulo, `${r.categoria || ''} · ${new Date(r.criado_em).toLocaleDateString('pt-BR')}`, r.status === 'resolvido' ? 'badge-fim' : 'badge-pend', r.status === 'em_analise' ? 'Em análise' : r.status === 'resolvido' ? 'Resolvido' : r.status)).join('');
+    } catch (_) {}
+}
+
+async function salvarPerfil(e) {
+    e.preventDefault();
+    const updates = {
+        nome: document.getElementById('pNome').value,
+        whatsapp: document.getElementById('pWpp').value,
+        telefone: document.getElementById('pTel').value || null,
+        cidade: document.getElementById('pCidade').value,
+        bairro: document.getElementById('pBairro').value || null,
+        endereco: document.getElementById('pEndereco').value || null,
+        cep: document.getElementById('pCep').value || null,
+        estado: document.getElementById('pEstado').value || 'MA',
+        area: document.getElementById('pArea').value || null,
+        foto_url: document.getElementById('pFoto').value || null,
+        bio: document.getElementById('pBio').value || null,
+        carta_apresentacao: document.getElementById('pCarta').value || null,
+        instagram: document.getElementById('pInsta').value || null,
+        site_pessoal: document.getElementById('pSite').value || null
+    };
+    if (tipoPerfil === 'empresa') {
+        updates.cnpj = document.getElementById('pCnpj').value;
+        updates.razao_social = document.getElementById('pRazao').value || null;
+    } else {
+        updates.cpf = document.getElementById('pCpf').value;
+    }
+    try {
+        await db.from('perfis').update(updates).eq('id', user.id);
+        localStorage.setItem('conecta_user_nome', updates.nome);
+        alert('✅ Perfil atualizado!');
+        location.reload();
+    } catch (err) {
+        alert('Erro: ' + err.message);
+    }
+}
+
+async function salvarServico(e) {
+    e.preventDefault();
+    try {
+        await db.from('produtos').insert([{
+            user_id: user.id,
+            nome: document.getElementById('srvNome').value,
+            vendedor: perfilCompleto.nome,
+            categoria: document.getElementById('srvCat').value,
+            tipo: 'Serviço',
+            preco: document.getElementById('srvPreco').value || 'A combinar',
+            descricao: document.getElementById('srvDesc').value,
+            imagem_url: document.getElementById('srvImg').value || null,
+            aprovado: false,
+            ativo: true
+        }]);
+        alert('✅ Serviço publicado! Aguardando aprovação do Admin.');
+        document.getElementById('formServico').style.display = 'none';
+        carregarServicos();
+    } catch (err) { alert('Erro: ' + err.message); }
+}
+
+async function logout(e) {
+    e.preventDefault();
+    await db.auth.signOut();
+    localStorage.clear();
+    window.location.href = 'index.html';
+}
+</script>
+</body>
+</html>

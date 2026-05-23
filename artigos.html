@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artigos — Conecta Viana</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root {
+    --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC;
+    --cn-accent:#FFB81C; --cn-accent-l:#FFF8E1; --cn-bordo:#A0282E;
+    --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280;
+    --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif;
+}
+* { box-sizing: border-box; }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; line-height: 1.6; }
+
+nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(248,245,238,.96); border-bottom: 1px solid var(--cn-line); backdrop-filter: blur(8px); }
+.logo-link { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+.logo-link svg { width: 34px; height: 34px; }
+.logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); }
+.nav-links { display: flex; gap: 1.75rem; list-style: none; padding: 0; margin: 0; }
+.nav-links a { font-size: .875rem; color: var(--cn-mute); text-decoration: none; }
+.nav-links a:hover, .nav-links a.active { color: var(--cn-primary); font-weight: 600; }
+.btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
+
+.hero-art { background: linear-gradient(135deg, var(--cn-primary), #1F8A56); color: #fff; padding: 3rem 2rem; }
+.hero-art-inner { max-width: 1160px; margin: 0 auto; }
+.h-tag { display: inline-block; background: rgba(255,184,28,.18); color: var(--cn-accent); border: 1px solid rgba(255,184,28,.3); padding: 5px 13px; border-radius: 20px; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1rem; }
+.h-titulo { font-family: var(--cn-font-display); font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-weight: 600; line-height: 1.1; margin: 0 0 .6rem; letter-spacing: -.02em; }
+.h-sub { color: rgba(255,255,255,.85); max-width: 640px; line-height: 1.7; font-size: .95rem; }
+
+.filtro-bar { background: var(--cn-paper); border-bottom: 1px solid var(--cn-line); padding: 1rem 2rem; position: sticky; top: 64px; z-index: 50; }
+.filtro-inner { max-width: 1160px; margin: 0 auto; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.filtro-chip { padding: .5rem 1.1rem; border: 1.5px solid var(--cn-line); border-radius: 20px; background: var(--cn-paper); cursor: pointer; font-family: inherit; font-size: .82rem; font-weight: 600; color: var(--cn-mute); transition: .2s; text-decoration: none; }
+.filtro-chip:hover { border-color: var(--cn-primary); color: var(--cn-primary); }
+.filtro-chip.active { background: var(--cn-primary); color: #fff; border-color: var(--cn-primary); }
+.filtro-busca { margin-left: auto; padding: .55rem 1rem; border: 1.5px solid var(--cn-line); border-radius: 20px; outline: none; font-family: inherit; font-size: .85rem; min-width: 220px; }
+.filtro-busca:focus { border-color: var(--cn-primary); }
+
+.layout { max-width: 1160px; margin: 2.5rem auto; padding: 0 2rem; }
+
+.artigos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+.artigo-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 16px; overflow: hidden; text-decoration: none; color: var(--cn-ink); transition: .25s; display: flex; flex-direction: column; }
+.artigo-card:hover { border-color: var(--cn-primary); transform: translateY(-3px); box-shadow: 0 16px 40px rgba(11,31,26,.12); }
+.artigo-img { width: 100%; height: 200px; object-fit: cover; background: linear-gradient(135deg, var(--cn-primary), #1F8A56); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.7); font-size: 2.5rem; }
+.artigo-body { padding: 1.4rem 1.5rem; flex: 1; display: flex; flex-direction: column; }
+.artigo-cat { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; margin-bottom: .8rem; align-self: flex-start; }
+.artigo-cat.dicas { background: var(--cn-accent-l); color: #92400E; }
+.artigo-cat.noticias { background: #DBEAFE; color: #1E40AF; }
+.artigo-cat.oportunidades { background: var(--cn-primary-l); color: var(--cn-primary); }
+.artigo-titulo { font-family: var(--cn-font-display); font-size: 1.1rem; font-weight: 700; margin: 0 0 .6rem; line-height: 1.3; }
+.artigo-resumo { color: var(--cn-mute); font-size: .85rem; line-height: 1.6; flex: 1; }
+.artigo-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--cn-line); font-size: .78rem; color: var(--cn-mute); }
+
+.empty-state { text-align: center; padding: 4rem 2rem; color: var(--cn-mute); }
+.empty-state h3 { color: var(--cn-ink); font-family: var(--cn-font-display); margin-bottom: .5rem; font-size: 1.3rem; }
+
+/* DETALHE DO ARTIGO */
+.detail-layout { max-width: 760px; margin: 2.5rem auto; padding: 0 2rem; }
+.detail-back { color: var(--cn-mute); font-size: .85rem; text-decoration: none; display: inline-block; margin-bottom: 1rem; font-weight: 600; }
+.detail-back:hover { color: var(--cn-primary); }
+.detail-img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 16px; margin-bottom: 2rem; }
+.detail-cat { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: 1rem; }
+.detail-cat.dicas { background: var(--cn-accent-l); color: #92400E; }
+.detail-cat.noticias { background: #DBEAFE; color: #1E40AF; }
+.detail-cat.oportunidades { background: var(--cn-primary-l); color: var(--cn-primary); }
+.detail-titulo { font-family: var(--cn-font-display); font-size: clamp(1.6rem, 3.5vw, 2.2rem); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 1rem; }
+.detail-meta { color: var(--cn-mute); font-size: .87rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--cn-line); }
+.detail-content { font-size: 1.05rem; line-height: 1.8; color: var(--cn-ink); }
+.detail-content p { margin: 0 0 1.4rem; }
+.detail-content h2 { font-family: var(--cn-font-display); font-size: 1.5rem; font-weight: 700; margin-top: 2.5rem; }
+.detail-content h3 { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; margin-top: 2rem; }
+.detail-content ul, .detail-content ol { padding-left: 1.5rem; }
+.detail-content li { margin-bottom: .5rem; }
+.detail-content a { color: var(--cn-primary); }
+.detail-content blockquote { border-left: 3px solid var(--cn-primary); padding-left: 1.2rem; color: var(--cn-mute); font-style: italic; margin: 1.5rem 0; }
+.detail-content img { max-width: 100%; border-radius: 12px; margin: 1.5rem 0; }
+
+@media (max-width: 768px) {
+    .nav-links { display: none; }
+    .filtro-busca { width: 100%; margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="logo-link">
+        <svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+        <span class="logo-txt">Conecta</span>
+    </a>
+    <ul class="nav-links">
+        <li><a href="chamados.html">Chamados</a></li>
+        <li><a href="marketplace.html">Serviços</a></li>
+        <li><a href="vagas.html">Vagas</a></li>
+        <li><a href="capacitacao.html">Capacitação</a></li>
+        <li><a href="artigos.html" class="active">Artigos</a></li>
+        <li><a href="carteirinha.html">Carteirinha</a></li>
+    </ul>
+    <div class="nav-actions">
+        <a href="login.html" class="btn-nav">Entrar ↗</a>
+    </div>
+</nav>
+
+<!-- MODO LISTAGEM -->
+<div id="modoListagem">
+    <section class="hero-art">
+        <div class="hero-art-inner">
+            <span class="h-tag">📰 Conteúdo Editorial</span>
+            <h1 class="h-titulo">Artigos, dicas e notícias para Viana</h1>
+            <p class="h-sub">Conteúdo sobre trabalho, empreendedorismo, capacitação e oportunidades para a comunidade vianense.</p>
+        </div>
+    </section>
+
+    <div class="filtro-bar">
+        <div class="filtro-inner">
+            <a href="#" class="filtro-chip active" data-cat="" onclick="filtrarCategoria('', this); return false">Todos</a>
+            <a href="#" class="filtro-chip" data-cat="dicas" onclick="filtrarCategoria('dicas', this); return false">💡 Dicas</a>
+            <a href="#" class="filtro-chip" data-cat="noticias" onclick="filtrarCategoria('noticias', this); return false">📰 Notícias</a>
+            <a href="#" class="filtro-chip" data-cat="oportunidades" onclick="filtrarCategoria('oportunidades', this); return false">🎯 Oportunidades</a>
+            <input type="text" class="filtro-busca" id="filtroBusca" placeholder="Buscar artigo..." oninput="aplicarFiltros()">
+        </div>
+    </div>
+
+    <div class="layout">
+        <div id="listaArtigos"></div>
+    </div>
+</div>
+
+<!-- MODO DETALHE -->
+<div id="modoDetalhe" style="display:none">
+    <div class="detail-layout">
+        <a href="artigos.html" class="detail-back">← Voltar aos artigos</a>
+        <img id="detImg" class="detail-img" style="display:none">
+        <span class="detail-cat" id="detCat"></span>
+        <h1 class="detail-titulo" id="detTitulo"></h1>
+        <div class="detail-meta" id="detMeta"></div>
+        <div class="detail-content" id="detContent"></div>
+    </div>
+</div>
+
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script>
+const db = window.criarSupabaseClient();
+let todosArtigos = [];
+let catAtual = '';
+
+const params = new URLSearchParams(window.location.search);
+const slug = params.get('slug');
+
+if (slug) {
+    abrirDetalhe(slug);
+} else {
+    carregarLista();
+}
+
+async function carregarLista() {
+    document.getElementById('modoListagem').style.display = 'block';
+    document.getElementById('modoDetalhe').style.display = 'none';
+
+    try {
+        const { data } = await db.from('artigos').select('*').eq('publicado', true).order('publicado_em', { ascending: false });
+        todosArtigos = data || [];
+    } catch (_) {
+        todosArtigos = [];
+    }
+    aplicarFiltros();
+}
+
+function filtrarCategoria(cat, btn) {
+    catAtual = cat;
+    document.querySelectorAll('.filtro-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    aplicarFiltros();
+}
+
+function aplicarFiltros() {
+    const busca = (document.getElementById('filtroBusca')?.value || '').toLowerCase().trim();
+    let filtrados = todosArtigos;
+    if (catAtual) filtrados = filtrados.filter(a => a.categoria === catAtual);
+    if (busca) filtrados = filtrados.filter(a =>
+        (a.titulo || '').toLowerCase().includes(busca) ||
+        (a.resumo || '').toLowerCase().includes(busca)
+    );
+
+    const el = document.getElementById('listaArtigos');
+    if (!filtrados.length) {
+        el.innerHTML = `<div class="empty-state">
+            <h3>${todosArtigos.length ? 'Nenhum artigo encontrado' : 'Em breve — conteúdo editorial'}</h3>
+            <p>${todosArtigos.length ? 'Tente outra categoria ou termo de busca.' : 'Os primeiros artigos serão publicados aqui em breve.'}</p>
+        </div>`;
+        return;
+    }
+
+    el.innerHTML = '<div class="artigos-grid">' + filtrados.map(a => `
+        <a href="artigos.html?slug=${a.slug}" class="artigo-card">
+            ${a.imagem_url
+                ? `<img class="artigo-img" src="${a.imagem_url}" alt="${a.titulo}" loading="lazy" style="object-fit:cover">`
+                : `<div class="artigo-img">📰</div>`}
+            <div class="artigo-body">
+                <span class="artigo-cat ${a.categoria || ''}">${(a.categoria || 'Artigo').toUpperCase()}</span>
+                <h3 class="artigo-titulo">${a.titulo}</h3>
+                <p class="artigo-resumo">${a.resumo || ''}</p>
+                <div class="artigo-foot">
+                    <span>${a.autor_nome || 'Conecta'}</span>
+                    <span>${a.publicado_em ? new Date(a.publicado_em).toLocaleDateString('pt-BR') : ''}</span>
+                </div>
+            </div>
+        </a>
+    `).join('') + '</div>';
+}
+
+async function abrirDetalhe(slug) {
+    document.getElementById('modoListagem').style.display = 'none';
+    document.getElementById('modoDetalhe').style.display = 'block';
+
+    try {
+        const { data } = await db.from('artigos').select('*').eq('slug', slug).eq('publicado', true).single();
+        if (!data) {
+            document.getElementById('detTitulo').textContent = 'Artigo não encontrado';
+            document.getElementById('detContent').innerHTML = '<p>O artigo que você buscou não existe ou foi removido.</p>';
+            return;
+        }
+
+        if (data.imagem_url) {
+            const img = document.getElementById('detImg');
+            img.src = data.imagem_url;
+            img.style.display = 'block';
+        }
+        const catEl = document.getElementById('detCat');
+        catEl.textContent = (data.categoria || 'Artigo').toUpperCase();
+        catEl.className = 'detail-cat ' + (data.categoria || '');
+        document.getElementById('detTitulo').textContent = data.titulo;
+        document.getElementById('detMeta').textContent =
+            `${data.autor_nome || 'Conecta'} · ${data.publicado_em ? new Date(data.publicado_em).toLocaleDateString('pt-BR') : ''}`;
+        document.getElementById('detContent').innerHTML = formatarConteudo(data.conteudo || '');
+        document.title = `${data.titulo} — Conecta Viana`;
+
+        // Incrementa visualizações
+        try { await db.from('artigos').update({ visualizacoes: (data.visualizacoes || 0) + 1 }).eq('id', data.id); } catch (_) {}
+    } catch (err) {
+        document.getElementById('detTitulo').textContent = 'Erro ao carregar artigo';
+        document.getElementById('detContent').innerHTML = '<p>Tente novamente mais tarde.</p>';
+    }
+}
+
+function formatarConteudo(texto) {
+    // Aceita texto simples com quebras de linha duplas ou HTML
+    if (/<\w+/.test(texto)) return texto; // já é HTML
+    return texto.split(/\n\n+/).map(p => `<p>${p.trim().replace(/\n/g, '<br>')}</p>`).join('');
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(() => {}));
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel do Parceiro — Conecta</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; --cn-radius:12px; }
+body { font-family:var(--cn-font-body); background:var(--cn-bone); color:var(--cn-ink); margin:0; }
+.layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+.sidebar { background:var(--cn-ink); padding:1.5rem 0; position:sticky; top:0; height:100vh; overflow-y:auto; }
+.sb-logo { display:flex; align-items:center; gap:8px; padding:0 1.5rem 1.5rem; text-decoration:none; border-bottom:1px solid rgba(255,255,255,.06); margin-bottom:1rem; }
+.sb-logo svg { width:30px; height:30px; }
+.sb-logo span { font-family:var(--cn-font-display); font-weight:700; color:#fff; font-size:1.1rem; }
+.nav-item { display:flex; align-items:center; gap:.7rem; padding:.7rem 1.5rem; color:rgba(255,255,255,.65); font-size:.85rem; text-decoration:none; transition:.2s; cursor:pointer; background:none; border:none; width:100%; text-align:left; font-family:inherit; }
+.nav-item:hover, .nav-item.active { background:rgba(255,255,255,.08); color:#fff; }
+.sb-divider { height:1px; background:rgba(255,255,255,.06); margin:1rem 0; }
+.sb-perfil { padding:1rem 1.5rem; }
+.sb-perfil-nome { color:#fff; font-weight:700; font-size:.9rem; margin-bottom:.2rem; }
+.sb-perfil-tipo { color:rgba(255,255,255,.45); font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; }
+
+.main { padding: 2rem 2.5rem; }
+.page-title { font-family:var(--cn-font-display); font-size:1.6rem; font-weight:700; margin-bottom:.4rem; }
+.page-sub { color:var(--cn-mute); margin-bottom:2rem; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.stat-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: var(--cn-radius); padding: 1.25rem; }
+.stat-valor { font-family: var(--cn-font-display); font-size: 1.9rem; font-weight: 700; color: var(--cn-ink); line-height: 1; }
+.stat-label { font-size: .8rem; color: var(--cn-mute); margin-top: .4rem; }
+.stat-trend { font-size: .7rem; color: var(--cn-success); margin-top: .3rem; font-weight: 600; }
+
+.tab { display: none; }
+.tab.active { display: block; }
+
+.qa-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1rem; margin-bottom:2rem; }
+.qa-card { background:var(--cn-paper); border:1.5px solid var(--cn-line); border-radius:var(--cn-radius); padding:1.5rem; text-align:center; cursor:pointer; transition:.2s; text-decoration:none; color:var(--cn-ink); }
+.qa-card:hover { border-color:var(--cn-primary); transform:translateY(-2px); }
+.qa-card .qa-icon { font-size:2rem; margin-bottom:.5rem; }
+.qa-card .qa-label { font-weight:600; font-size:.88rem; }
+
+.section-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: var(--cn-radius); padding: 1.5rem; margin-bottom: 1.25rem; }
+.section-title { font-family: var(--cn-font-display); font-weight: 700; font-size: 1.1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+
+form input, form select, form textarea { width:100%; padding:.7rem; border:1.5px solid var(--cn-line); border-radius:8px; font-family:var(--cn-font-body); font-size:.88rem; outline:none; }
+form input:focus, form select:focus, form textarea:focus { border-color:var(--cn-primary); box-shadow:0 0 0 3px var(--cn-primary-l); }
+form label { display:block; font-size:.78rem; font-weight:600; margin-bottom:5px; margin-top:.7rem; }
+.btn { padding:.75rem 1.5rem; border-radius:8px; font-weight:700; cursor:pointer; border:none; font-family:var(--cn-font-body); font-size:.85rem; }
+.btn-primary { background:var(--cn-primary); color:#fff; }
+.btn-primary:hover { background:var(--cn-primary-d); }
+.btn-ghost { background:transparent; color:var(--cn-mute); border:1px solid var(--cn-line); }
+.btn-danger { background:#FEE2E2; color:#991B1B; border:none; padding:.4rem .8rem; border-radius:6px; font-size:.75rem; cursor:pointer; }
+
+.voucher-row { display:grid; grid-template-columns: 60px 1fr auto auto; gap:1rem; align-items:center; padding:1rem; background:var(--cn-bone); border-radius:10px; margin-bottom:.6rem; }
+.vr-desc { font-family:var(--cn-font-display); font-weight:700; font-size:1.3rem; color:var(--cn-primary); text-align:center; }
+.vr-info-titulo { font-weight:600; }
+.vr-info-meta { font-size:.78rem; color:var(--cn-mute); margin-top:3px; }
+.vr-codigo { background:#fff; padding:.5rem .8rem; border-radius:6px; font-family:monospace; font-weight:700; font-size:.85rem; border:1px dashed var(--cn-line); }
+
+.empty-state { text-align:center; padding:2.5rem; color:var(--cn-mute); }
+.empty-state h3 { margin-bottom:.4rem; color:var(--cn-ink); }
+
+@media(max-width:768px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { height: auto; position: relative; }
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <a href="index.html" class="sb-logo">
+            <svg width="30" height="30" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+            <span>Conecta</span>
+        </a>
+
+        <div class="sb-perfil">
+            <div class="sb-perfil-nome" id="parceiroNome">Mercadinho Bom Preço</div>
+            <div class="sb-perfil-tipo">🤝 Parceiro Carteirinha</div>
+        </div>
+
+        <div class="sb-divider"></div>
+
+        <button class="nav-item active" onclick="showTab('dashboard', this)">📊 Dashboard</button>
+        <button class="nav-item" onclick="showTab('vouchers', this)">🎟️ Meus Vouchers</button>
+        <button class="nav-item" onclick="showTab('uso', this)">📈 Histórico de Uso</button>
+        <button class="nav-item" onclick="showTab('perfil', this)">🏪 Perfil da Empresa</button>
+
+        <div class="sb-divider"></div>
+        <a href="carteirinha.html" class="nav-item">🌐 Ver no site</a>
+        <a href="index.html" class="nav-item">🏠 Voltar ao site</a>
+        <a href="login.html" class="nav-item" style="color:#fca5a5">🚪 Sair</a>
+    </aside>
+
+    <main class="main">
+        <!-- DASHBOARD -->
+        <div class="tab active" id="tab-dashboard">
+            <h1 class="page-title">Olá, Bom Preço! 👋</h1>
+            <p class="page-sub">Bem-vindo ao seu painel de parceiro Conecta.</p>
+
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-valor">3</div><div class="stat-label">Vouchers ativos</div></div>
+                <div class="stat-card"><div class="stat-valor">147</div><div class="stat-label">Resgates este mês</div><div class="stat-trend">↑ 23% vs mês anterior</div></div>
+                <div class="stat-card"><div class="stat-valor">R$ 8.452</div><div class="stat-label">Movimentado via Conecta</div></div>
+                <div class="stat-card"><div class="stat-valor">4.8 ⭐</div><div class="stat-label">Avaliação média</div></div>
+            </div>
+
+            <div class="qa-grid">
+                <div class="qa-card" onclick="showTab('vouchers', document.querySelectorAll('.nav-item')[1])">
+                    <div class="qa-icon">➕</div>
+                    <div class="qa-label">Criar novo voucher</div>
+                </div>
+                <div class="qa-card" onclick="showTab('uso', document.querySelectorAll('.nav-item')[2])">
+                    <div class="qa-icon">📊</div>
+                    <div class="qa-label">Ver histórico</div>
+                </div>
+                <div class="qa-card" onclick="showTab('perfil', document.querySelectorAll('.nav-item')[3])">
+                    <div class="qa-icon">📝</div>
+                    <div class="qa-label">Editar perfil</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">📅 Atividade recente</div>
+                <div style="display:flex;flex-direction:column;gap:.8rem">
+                    <div style="display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--cn-line)"><div>Voucher <strong>BOMPRECO10</strong> resgatado por Maria S.</div><div style="color:var(--cn-mute);font-size:.78rem">há 2h</div></div>
+                    <div style="display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--cn-line)"><div>Voucher <strong>BOMPRECO10</strong> resgatado por João P.</div><div style="color:var(--cn-mute);font-size:.78rem">há 5h</div></div>
+                    <div style="display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--cn-line)"><div>Voucher <strong>BEMVINDO5</strong> resgatado por Ana L.</div><div style="color:var(--cn-mute);font-size:.78rem">ontem</div></div>
+                    <div style="display:flex;justify-content:space-between;padding:.6rem 0"><div>Nova avaliação 5⭐ recebida</div><div style="color:var(--cn-mute);font-size:.78rem">2 dias</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VOUCHERS -->
+        <div class="tab" id="tab-vouchers">
+            <h1 class="page-title">Meus Vouchers</h1>
+            <p class="page-sub">Crie e gerencie as ofertas exclusivas para usuários da Conecta.</p>
+
+            <div class="section-card">
+                <div class="section-title">
+                    Vouchers ativos
+                    <button class="btn btn-primary" onclick="document.getElementById('formVoucher').style.display='block'">+ Novo voucher</button>
+                </div>
+                <div id="listaVouchers"></div>
+            </div>
+
+            <!-- Form -->
+            <div class="section-card" id="formVoucher" style="display:none">
+                <div class="section-title">Criar novo voucher</div>
+                <form onsubmit="criarVoucher(event)">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                        <div>
+                            <label>Desconto / Oferta *</label>
+                            <input type="text" id="vDesconto" placeholder="Ex: 10% OFF" required>
+                        </div>
+                        <div>
+                            <label>Tipo *</label>
+                            <select id="vTipo" required>
+                                <option>Desconto</option>
+                                <option>Brinde</option>
+                                <option>Crédito</option>
+                                <option>Frete grátis</option>
+                            </select>
+                        </div>
+                    </div>
+                    <label>Código do voucher *</label>
+                    <input type="text" id="vCodigo" placeholder="Ex: BOMPRECO10" required style="text-transform:uppercase">
+                    <label>Categoria</label>
+                    <select id="vCategoria">
+                        <option>Mercearia</option><option>Alimentação</option><option>Beleza</option><option>Saúde</option><option>Vestuário</option><option>Educação</option><option>Automotivo</option><option>Outros</option>
+                    </select>
+                    <label>Válido até</label>
+                    <input type="date" id="vValidade">
+                    <label>Regras / Observações</label>
+                    <textarea id="vRegras" rows="3" placeholder="Ex: Não cumulativo com outras promoções. Mínimo R$ 50."></textarea>
+                    <div style="display:flex;gap:.6rem;margin-top:1.2rem">
+                        <button type="submit" class="btn btn-primary">Publicar voucher</button>
+                        <button type="button" class="btn btn-ghost" onclick="document.getElementById('formVoucher').style.display='none'">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- HISTÓRICO -->
+        <div class="tab" id="tab-uso">
+            <h1 class="page-title">Histórico de Uso</h1>
+            <p class="page-sub">Resgates dos seus vouchers nos últimos 90 dias.</p>
+            <div class="section-card" id="historicoLista"></div>
+        </div>
+
+        <!-- PERFIL -->
+        <div class="tab" id="tab-perfil">
+            <h1 class="page-title">Perfil da Empresa</h1>
+            <p class="page-sub">As informações abaixo aparecem para todos os usuários da Conecta.</p>
+            <div class="section-card">
+                <form>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                        <div>
+                            <label>Nome fantasia *</label>
+                            <input type="text" value="Mercadinho Bom Preço">
+                        </div>
+                        <div>
+                            <label>CNPJ</label>
+                            <input type="text" value="12.345.678/0001-90">
+                        </div>
+                    </div>
+                    <label>Ramo *</label>
+                    <select>
+                        <option>Comércio · Mercearia</option><option>Alimentação</option><option>Beleza</option><option>Saúde</option>
+                    </select>
+                    <label>Endereço completo</label>
+                    <input type="text" value="Rua Coronel Manuel Pereira, 217 · Centro · Viana, MA">
+                    <label>WhatsApp comercial</label>
+                    <input type="tel" value="(98) 9 9876-5432">
+                    <label>Descrição (até 200 caracteres)</label>
+                    <textarea rows="3">Tradição vianense desde 1998. Mercearia completa com produtos frescos da região.</textarea>
+                    <div style="margin-top:1.2rem">
+                        <button type="button" class="btn btn-primary" onclick="alert('Perfil salvo com sucesso!')">Salvar alterações</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+const VOUCHERS_DEMO = [
+    { codigo:'BOMPRECO10', desconto:'10% OFF', tipo:'Desconto', categoria:'Mercearia', validade:'2026-12-31', ativo:true, resgates:84 },
+    { codigo:'BEMVINDO5', desconto:'R$ 5 OFF', tipo:'Crédito', categoria:'Mercearia', validade:'2026-12-31', ativo:true, resgates:42 },
+    { codigo:'FRETEGRATIS', desconto:'Frete grátis', tipo:'Brinde', categoria:'Mercearia', validade:'2026-09-30', ativo:true, resgates:21 }
+];
+const HISTORICO_DEMO = [
+    { data:'20/05/2026 14:32', codigo:'BOMPRECO10', usuario:'Maria S.', valor:'R$ 87,50' },
+    { data:'20/05/2026 11:15', codigo:'BOMPRECO10', usuario:'João P.', valor:'R$ 124,00' },
+    { data:'19/05/2026 18:42', codigo:'BEMVINDO5', usuario:'Ana L.', valor:'R$ 56,30' },
+    { data:'19/05/2026 16:10', codigo:'BOMPRECO10', usuario:'Carlos R.', valor:'R$ 215,80' },
+    { data:'19/05/2026 09:25', codigo:'FRETEGRATIS', usuario:'Beatriz N.', valor:'R$ 145,00' },
+    { data:'18/05/2026 19:00', codigo:'BOMPRECO10', usuario:'Roberto F.', valor:'R$ 92,40' },
+    { data:'18/05/2026 15:30', codigo:'BEMVINDO5', usuario:'Sueli C.', valor:'R$ 65,90' },
+    { data:'18/05/2026 11:00', codigo:'BOMPRECO10', usuario:'Marcos T.', valor:'R$ 178,20' }
+];
+
+function showTab(name, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+    if (name === 'vouchers') renderVouchers();
+    if (name === 'uso') renderHistorico();
+}
+
+function renderVouchers() {
+    const el = document.getElementById('listaVouchers');
+    if (!VOUCHERS_DEMO.length) {
+        el.innerHTML = '<div class="empty-state"><h3>Nenhum voucher</h3><p>Crie seu primeiro voucher para aparecer na carteirinha dos vianenses.</p></div>';
+        return;
+    }
+    el.innerHTML = VOUCHERS_DEMO.map(v => `
+        <div class="voucher-row">
+            <div class="vr-desc">${v.desconto}</div>
+            <div>
+                <div class="vr-info-titulo">${v.tipo} · ${v.categoria}</div>
+                <div class="vr-info-meta">Válido até ${new Date(v.validade).toLocaleDateString('pt-BR')} · ${v.resgates} resgates</div>
+            </div>
+            <div class="vr-codigo">${v.codigo}</div>
+            <button class="btn-danger" onclick="alert('Voucher pausado')">Pausar</button>
+        </div>
+    `).join('');
+}
+renderVouchers();
+
+function renderHistorico() {
+    const el = document.getElementById('historicoLista');
+    el.innerHTML = `<table style="width:100%;border-collapse:collapse"><thead><tr style="border-bottom:2px solid var(--cn-line);text-align:left;font-size:.78rem;color:var(--cn-mute);text-transform:uppercase"><th style="padding:.7rem 0">Data</th><th>Voucher</th><th>Usuário</th><th style="text-align:right">Valor</th></tr></thead><tbody>${HISTORICO_DEMO.map(h => `<tr style="border-bottom:1px solid var(--cn-line)"><td style="padding:.85rem 0;font-size:.85rem">${h.data}</td><td><span class="vr-codigo" style="font-size:.78rem">${h.codigo}</span></td><td>${h.usuario}</td><td style="text-align:right;font-weight:700">${h.valor}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function criarVoucher(e) {
+    e.preventDefault();
+    alert('✅ Voucher publicado! Aguarda aprovação rápida do admin Conecta.');
+    document.getElementById('formVoucher').style.display = 'none';
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+</body>
+</html>

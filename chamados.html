@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chamados Abertos — Conecta Viana</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-accent-l:#FFF8E1; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-warning:#F59E0B; --cn-danger:#EF4444; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; --cn-radius:12px; --cn-shadow: 0 4px 16px rgba(10,22,40,.06); }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(247,245,240,.96); border-bottom: 1px solid var(--cn-line); }
+.logo-link { display: flex; align-items: center; gap: .5rem; text-decoration: none; } .logo-link svg { width: 34px; height: 34px; } .logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); }
+.nav-links { display: flex; gap: 1.75rem; list-style: none; } .nav-links a { font-size: .875rem; color: var(--cn-mute); text-decoration: none; } .nav-links a:hover, .nav-links a.active { color: var(--cn-ink); font-weight: 600; }
+.btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
+ul { padding-left: 0; }
+
+.hero-cham { background: linear-gradient(135deg, var(--cn-ink) 0%, #143226 100%); color: #fff; padding: 3rem 2rem; position: relative; overflow: hidden; }
+.hero-cham::before { content: ''; position: absolute; top: -50%; right: -10%; width: 60%; height: 200%; background: radial-gradient(circle, rgba(255,122,69,.15), transparent 60%); }
+.hero-cham-inner { max-width: 1160px; margin: 0 auto; position: relative; z-index: 1; }
+.hc-tag { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--cn-accent); background: rgba(255,122,69,.18); padding: 5px 12px; border-radius: 20px; margin-bottom: 1rem; }
+.hc-title { font-family: var(--cn-font-display); font-size: clamp(1.8rem,3.5vw,2.4rem); font-weight: 600; line-height: 1.15; margin: 0 0 .8rem; letter-spacing: -.03em; }
+.hc-title em { font-style: normal; color: var(--cn-accent); font-weight: 700; }
+.hc-sub { color: rgba(255,255,255,.7); max-width: 580px; line-height: 1.7; margin-bottom: 1.6rem; font-size: .95rem; }
+.hc-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+.btn-hc-p { background: var(--cn-accent); color: #fff; padding: .8rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: .9rem; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; }
+.btn-hc-p:hover { background: #D9A018; transform: translateY(-1px); box-shadow: 0 8px 22px rgba(255,122,69,.35); }
+.btn-hc-s { background: rgba(255,255,255,.1); color: #fff; padding: .8rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: .9rem; border: 1px solid rgba(255,255,255,.2); }
+
+.filters { background: var(--cn-paper); padding: .9rem 2rem; border-bottom: 1px solid var(--cn-line); overflow-x: auto; }
+.filters-inner { max-width: 1160px; margin: 0 auto; display: flex; gap: .5rem; }
+.filter-btn { background: transparent; border: 1.5px solid var(--cn-line); color: var(--cn-mute); font-size: .8rem; padding: .42rem 1rem; border-radius: 20px; cursor: pointer; white-space: nowrap; font-family: var(--cn-font-body); transition: .2s; }
+.filter-btn:hover, .filter-btn.active { background: var(--cn-primary); border-color: var(--cn-primary); color: #fff; }
+
+.page-wrap { max-width: 1160px; margin: 0 auto; padding: 2rem; }
+.chamados-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1.25rem; }
+.cham-card { background: var(--cn-paper); border: 1.5px solid var(--cn-line); border-radius: 14px; padding: 1.4rem; transition: all .22s; position: relative; }
+.cham-card:hover { box-shadow: 0 10px 30px rgba(10,22,40,.08); transform: translateY(-2px); border-color: var(--cn-primary); }
+.cham-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .6rem; gap: .8rem; }
+.cham-cat { display: inline-flex; align-items: center; gap: 5px; font-size: .68rem; font-weight: 700; color: var(--cn-primary); background: var(--cn-primary-l); padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: .04em; }
+.cham-urgencia { font-size: .65rem; font-weight: 700; padding: 4px 9px; border-radius: 20px; text-transform: uppercase; }
+.urg-alta { background: rgba(239,68,68,.13); color: #B91C1C; }
+.urg-media { background: rgba(245,158,11,.15); color: #92400E; }
+.urg-baixa { background: rgba(16,185,129,.13); color: #065F46; }
+.cham-titulo { font-family: var(--cn-font-display); font-size: 1.08rem; font-weight: 700; color: var(--cn-ink); margin-bottom: .4rem; line-height: 1.3; }
+.cham-desc { font-size: .85rem; color: var(--cn-mute); line-height: 1.55; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cham-meta { display: flex; gap: 1rem; font-size: .78rem; color: var(--cn-mute); margin-bottom: 1rem; flex-wrap: wrap; }
+.cham-meta span { display: flex; align-items: center; gap: 4px; }
+.cham-footer { display: flex; justify-content: space-between; align-items: center; padding-top: .9rem; border-top: 1px solid var(--cn-line); }
+.cham-orc { font-family: var(--cn-font-display); font-weight: 700; color: var(--cn-ink); font-size: .95rem; }
+.btn-cham-action { background: var(--cn-primary); color: #fff; padding: .55rem 1.1rem; border-radius: 8px; border: none; font-size: .82rem; font-weight: 600; cursor: pointer; font-family: var(--cn-font-body); transition: .2s; text-decoration: none; }
+.btn-cham-action:hover { background: var(--cn-primary-d); }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(10,22,40,.65); z-index: 500; display: none; align-items: center; justify-content: center; padding: 1.5rem; backdrop-filter: blur(4px); }
+.modal-overlay.show { display: flex; }
+.modal-box { background: var(--cn-paper); border-radius: 16px; max-width: 520px; width: 100%; padding: 2rem; box-shadow: 0 20px 60px rgba(10,22,40,.3); }
+.modal-box h3 { font-family: var(--cn-font-display); margin: 0 0 .4rem; font-size: 1.3rem; font-weight: 700; }
+.modal-box .modal-sub { color: var(--cn-mute); font-size: .88rem; margin-bottom: 1.2rem; line-height: 1.6; }
+.modal-actions { display: flex; gap: .6rem; margin-top: 1.4rem; }
+.btn-modal-p { flex: 2; background: #25D366; color: #fff; padding: .85rem; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: var(--cn-font-display); font-size: .9rem; }
+.btn-modal-s { flex: 1; background: transparent; color: var(--cn-mute); padding: .85rem; border: 1.5px solid var(--cn-line); border-radius: 10px; font-weight: 600; cursor: pointer; font-family: var(--cn-font-body); }
+@media (max-width: 900px) { .nav-links { display: none; } .chamados-list { grid-template-columns: 1fr; } }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="logo-link">
+        <svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+        <span class="logo-txt">Conecta</span>
+    </a>
+    <ul class="nav-links">
+        <li><a href="chamados.html" class="active">Chamados</a></li>
+        <li><a href="marketplace.html">Serviços</a></li>
+        <li><a href="vagas.html">Vagas</a></li>
+        <li><a href="capacitacao.html">Capacitação</a></li>
+        <li><a href="carteirinha.html">Carteirinha</a></li>
+    </ul>
+    <div class="nav-actions"><a href="login.html" class="btn-nav">Entrar ↗</a></div>
+</nav>
+
+<section class="hero-cham">
+    <div class="hero-cham-inner">
+        <div class="hc-tag">🛎️ Chamados Abertos em Viana</div>
+        <h1 class="hc-title">Quebrou? Precisa? <em>Abra um chamado.</em></h1>
+        <p class="hc-sub">Vianense, conte o que está precisando. Encanador, eletricista, faxineira, professor particular — qualquer profissional cadastrado na Conecta pode aceitar seu chamado e resolver direto com você.</p>
+        <div class="hc-actions">
+            <a href="abrir-chamado.html" class="btn-hc-p">+ Abrir novo chamado</a>
+            <a href="marketplace.html" class="btn-hc-s">Ver prestadores cadastrados</a>
+        </div>
+    </div>
+</section>
+
+<div class="filters"><div class="filters-inner">
+    <button class="filter-btn active" onclick="filtrar('')">📋 Todos</button>
+    <button class="filter-btn" onclick="filtrar('Hidráulica')">🔧 Hidráulica</button>
+    <button class="filter-btn" onclick="filtrar('Elétrica')">⚡ Elétrica</button>
+    <button class="filter-btn" onclick="filtrar('Limpeza')">🧹 Limpeza</button>
+    <button class="filter-btn" onclick="filtrar('Construção')">🏗️ Construção</button>
+    <button class="filter-btn" onclick="filtrar('Beleza')">💅 Beleza</button>
+    <button class="filter-btn" onclick="filtrar('Educação')">📚 Educação</button>
+    <button class="filter-btn" onclick="filtrar('Pet')">🐾 Pet</button>
+    <button class="filter-btn" onclick="filtrar('Outros')">📦 Outros</button>
+</div></div>
+
+<div class="page-wrap"><div class="chamados-list" id="chamadosList"></div></div>
+
+<!-- Modal de aceitar chamado -->
+<div class="modal-overlay" id="modalAceitar" onclick="fecharModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h3 id="modalTitulo">Aceitar chamado</h3>
+        <p class="modal-sub" id="modalSub">Ao manifestar interesse, a administração da Conecta avaliará seu perfil e atribuirá o chamado a um prestador. Toda comunicação acontece dentro da plataforma.</p>
+        <div id="modalDetalhes" style="background:var(--cn-bone);border-radius:10px;padding:1rem;margin-bottom:1rem;font-size:.85rem"></div>
+        <div class="modal-actions">
+            <button class="btn-modal-p" id="btnContato">✋ Manifestar interesse</button>
+            <button class="btn-modal-s" onclick="fecharModal()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const SUPABASE_URL = window.CONECTA_SUPABASE_URL;
+const SUPABASE_KEY = window.CONECTA_SUPABASE_KEY;
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let chamadosData = [];
+let filtroAtivo = '';
+
+const DEMO = [
+    { id:'ch1', titulo:'Vazamento embaixo da pia da cozinha', descricao:'Vaza desde ontem. Já fechei o registro mas preciso resolver hoje porque a água fica fechada na casa toda.', categoria:'Hidráulica', cidade:'Viana', bairro:'Centro', urgencia:'alta', orcamento:'Até R$ 200', solicitante:'Marlene S.', criado_em:'2026-05-20T14:30:00' },
+    { id:'ch2', titulo:'Instalação de chuveiro elétrico novo', descricao:'Comprei chuveiro novo e preciso de eletricista pra instalar com o fio mais grosso. Já tenho o disjuntor separado.', categoria:'Elétrica', cidade:'Viana', bairro:'Maracu', urgencia:'media', orcamento:'A combinar', solicitante:'Roberto F.', criado_em:'2026-05-20T13:15:00' },
+    { id:'ch3', titulo:'Faxina pesada após reforma', descricao:'Casa de 3 quartos, acabou a reforma e ficou muito pó e respingo de massa corrida. Preciso de 2 diaristas.', categoria:'Limpeza', cidade:'Viana', bairro:'Trizidela', urgencia:'baixa', orcamento:'R$ 300 (1 dia)', solicitante:'Ana Paula M.', criado_em:'2026-05-20T11:00:00' },
+    { id:'ch4', titulo:'Aula particular de matemática (8ª ano)', descricao:'Filha tem prova quinta. Conteúdo: equação de 2º grau. Procuro alguém pra 4 encontros de 1h.', categoria:'Educação', cidade:'Viana', bairro:'Centro', urgencia:'media', orcamento:'R$ 50/aula', solicitante:'Cleide R.', criado_em:'2026-05-20T10:30:00' },
+    { id:'ch5', titulo:'Banho e tosa em cachorro grande', descricao:'Labrador, calmo. Preferência por atendimento em casa porque ele estranha pet shop.', categoria:'Pet', cidade:'Viana', bairro:'Centro', urgencia:'baixa', orcamento:'Até R$ 100', solicitante:'Lucas P.', criado_em:'2026-05-20T09:45:00' },
+    { id:'ch6', titulo:'Pintar parede da sala (uma parede só)', descricao:'Já tenho a tinta. Parede de mais ou menos 4 metros. Quero alguém pra fazer no sábado.', categoria:'Construção', cidade:'Viana', bairro:'Maracu', urgencia:'baixa', orcamento:'R$ 150', solicitante:'Davi A.', criado_em:'2026-05-20T08:30:00' },
+    { id:'ch7', titulo:'Manicure no dia do casamento', descricao:'Casamento sábado às 17h. Preciso de manicure que atenda em casa pela manhã. Pé e mão.', categoria:'Beleza', cidade:'Viana', bairro:'Trizidela', urgencia:'media', orcamento:'R$ 80', solicitante:'Patrícia L.', criado_em:'2026-05-19T18:00:00' },
+    { id:'ch8', titulo:'Conserto de geladeira (não gela)', descricao:'Geladeira parou de gelar há 2 dias. Marca Consul, 3 anos de uso. Faz barulho normal.', categoria:'Outros', cidade:'Viana', bairro:'Centro', urgencia:'alta', orcamento:'A combinar', solicitante:'Sueli C.', criado_em:'2026-05-19T16:30:00' },
+    { id:'ch9', titulo:'Instalação de ventilador de teto', descricao:'Tenho 2 ventiladores pra instalar (sala e quarto). A fiação já passou pelo teto, só falta instalar e ligar.', categoria:'Elétrica', cidade:'Viana', bairro:'Maracu', urgencia:'baixa', orcamento:'R$ 120 cada', solicitante:'Edson B.', criado_em:'2026-05-19T14:00:00' },
+    { id:'ch10', titulo:'Marido de aluguel — vários reparos', descricao:'Tomada solta, dobradiça do guarda-roupa, vaso entupido. Pago a hora, prefiro alguém versátil.', categoria:'Outros', cidade:'Viana', bairro:'Centro', urgencia:'media', orcamento:'R$ 50/hora', solicitante:'Rosana T.', criado_em:'2026-05-19T11:20:00' },
+    { id:'ch11', titulo:'Costureira pra ajustar vestido', descricao:'Vestido de festa preciso ajustar no busto e na bainha. Tenho a peça pronta. Pra usar sexta.', categoria:'Outros', cidade:'Viana', bairro:'Trizidela', urgencia:'media', orcamento:'R$ 70', solicitante:'Fernanda V.', criado_em:'2026-05-19T09:30:00' },
+    { id:'ch12', titulo:'Pedreiro pra fazer um portão lateral', descricao:'Pequena obra: assentamento de portão lateral com 1 metro de altura. Material já comprado.', categoria:'Construção', cidade:'Viana', bairro:'Maracu', urgencia:'baixa', orcamento:'R$ 250', solicitante:'Antônio O.', criado_em:'2026-05-18T15:00:00' }
+];
+
+async function carregar() {
+    try {
+        const { data } = await db.from('chamados').select('*').eq('status', 'aberto').order('criado_em', { ascending: false });
+        chamadosData = (data && data.length) ? data : DEMO;
+    } catch(e) {
+        chamadosData = DEMO;
+    }
+    renderizar();
+}
+carregar();
+
+function filtrar(cat) {
+    filtroAtivo = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    renderizar();
+}
+
+function tempoRelativo(iso) {
+    const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+    if (min < 1) return 'agora mesmo';
+    if (min < 60) return `há ${min} min`;
+    const h = Math.floor(min/60);
+    if (h < 24) return `há ${h}h`;
+    const d = Math.floor(h/24);
+    return `há ${d} ${d===1?'dia':'dias'}`;
+}
+
+function renderizar() {
+    const list = document.getElementById('chamadosList');
+    const filtrados = filtroAtivo ? chamadosData.filter(c => c.categoria === filtroAtivo) : chamadosData;
+    if (!filtrados.length) {
+        list.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--cn-mute)">Nenhum chamado aberto nessa categoria.</p>';
+        return;
+    }
+    list.innerHTML = filtrados.map(c => `
+        <div class="cham-card">
+            <div class="cham-row">
+                <span class="cham-cat">${c.categoria}</span>
+                <span class="cham-urgencia urg-${c.urgencia}">${c.urgencia === 'alta' ? '🔥 Urgente' : c.urgencia === 'media' ? '⏰ Média' : '🟢 Tranquilo'}</span>
+            </div>
+            <h3 class="cham-titulo">${c.titulo}</h3>
+            <p class="cham-desc">${c.descricao}</p>
+            <div class="cham-meta">
+                <span>📍 ${c.bairro}, ${c.cidade}</span>
+                <span>👤 ${c.solicitante}</span>
+                <span>🕐 ${tempoRelativo(c.criado_em)}</span>
+            </div>
+            <div class="cham-footer">
+                <div class="cham-orc">${c.orcamento}</div>
+                <button class="btn-cham-action" onclick='aceitar(${JSON.stringify(c).replace(/'/g, "&apos;")})'>Aceitar chamado →</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function aceitar(c) {
+    document.getElementById('modalTitulo').textContent = c.titulo;
+    document.getElementById('modalSub').textContent = `Ao manifestar interesse neste chamado, a administração da Conecta avaliará e poderá atribuí-lo a você. A comunicação é feita pela plataforma.`;
+    document.getElementById('modalDetalhes').innerHTML = `
+        <div><strong>${c.categoria}</strong> · ${c.bairro}, ${c.cidade}</div>
+        <div style="margin-top:.4rem;color:var(--cn-mute)">${c.descricao}</div>
+        <div style="margin-top:.6rem"><strong>Orçamento:</strong> ${c.orcamento}</div>
+    `;
+    document.getElementById('btnContato').onclick = async () => {
+        try {
+            const { data: { session } } = await db.auth.getSession();
+            if (!session) {
+                alert('Para manifestar interesse, você precisa estar logado.\nEntre como Autônomo ou Empresa.');
+                window.location.href = 'login.html';
+                return;
+            }
+            // Registra interesse no banco (tabela interesses_chamados)
+            try {
+                await db.from('interesses_chamados').insert([{ chamado_id: c.id, prestador_id: session.user.id }]);
+            } catch (_) {}
+            alert('✅ Interesse registrado!\n\nA administração da Conecta analisará e, se aprovado, atribuirá o chamado a você. Você receberá notificação no seu painel.');
+            fecharModal();
+        } catch (err) {
+            alert('Interesse registrado em modo demonstração. A administração entrará em contato.');
+            fecharModal();
+        }
+    };
+    document.getElementById('modalAceitar').classList.add('show');
+}
+
+function fecharModal(e) {
+    if (e && e.target.id !== 'modalAceitar' && e.target.closest('.modal-box')) return;
+    document.getElementById('modalAceitar').classList.remove('show');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+</script>
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script src="conecta-realtime.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>

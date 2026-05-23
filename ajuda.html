@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajuda — Conecta Viana</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cn-ink:#0B1F1A;--cn-primary:#0F5132;--cn-bone:#F8F5EE;--cn-paper:#FFFFFF;--cn-mute:#6B7280;--cn-line:#E3DFD3;--cn-font-display:'Sora',system-ui,sans-serif;--cn-font-body:'Inter',system-ui,sans-serif}
+body{font-family:var(--cn-font-body);background:var(--cn-bone);color:var(--cn-ink);margin:0}
+nav{position:sticky;top:0;z-index:100;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;background:rgba(247,245,240,.96);border-bottom:1px solid var(--cn-line)}
+.logo-link{display:flex;align-items:center;gap:.5rem;text-decoration:none}.logo-txt{font-family:var(--cn-font-display);font-weight:700;color:var(--cn-ink)}
+.btn-nav{background:var(--cn-primary);color:#fff;font-size:.85rem;font-weight:600;padding:.55rem 1.25rem;border-radius:8px;text-decoration:none}
+.container{max-width:860px;margin:0 auto;padding:3rem 2rem}
+h1{font-family:var(--cn-font-display);font-size:2.2rem;font-weight:600;margin-bottom:1.5rem}
+h2{font-family:var(--cn-font-display);font-size:1.15rem;margin-top:1.8rem;margin-bottom:.5rem}
+p{color:var(--cn-mute);margin-bottom:1rem;line-height:1.7}
+.faq-item{background:var(--cn-paper);border:1px solid var(--cn-line);border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.faq-item h2{margin-top:0}
+strong{color:var(--cn-ink)}
+.contato-card{background:linear-gradient(135deg,var(--cn-primary),#0A3D24);color:#fff;padding:2rem;border-radius:12px;margin-top:2rem}
+.contato-card h2{color:#fff;margin-top:0}.contato-card p{color:rgba(255,255,255,.85)}
+.contato-card a{color:#fff;font-weight:600;text-decoration:underline}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo-link">
+    <svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+    <span class="logo-txt">Conecta</span>
+  </a>
+  <div class="nav-actions"><a href="login.html" class="btn-nav">Entrar ↗</a></div>
+</nav>
+<div class="container">
+  <h1>Central de Ajuda</h1>
+  <p>Tudo o que você precisa saber para usar a Conecta Viana.</p>
+
+  <div class="faq-item">
+    <h2>🛎️ Como abrir um chamado?</h2>
+    <p>Clique em <strong>"Abrir Chamado"</strong> na página inicial. Descreva o que você precisa (ex: "encanador para vazamento"), informe a urgência, o bairro e seu WhatsApp. Profissionais cadastrados verão seu chamado e entrarão em contato.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>🔧 Como cadastrar meu serviço como prestador?</h2>
+    <p>Crie uma conta como <strong>Autônomo</strong> ou <strong>Empresa</strong> na página de Login. No painel, clique em "Publicar Serviço" e descreva o que você oferece. Após aprovação rápida, seu serviço aparece na busca pública.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>💼 Como publicar uma vaga?</h2>
+    <p>Crie sua conta como <strong>Empresa</strong>, acesse o painel e clique em "Publicar Vaga". A vaga passa por aprovação rápida e fica visível na seção Vagas.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>🎫 Como funciona a Carteirinha Conecta?</h2>
+    <p>Cadastre-se gratuitamente e tenha acesso a vouchers de desconto em empresas parceiras de Viana (farmácias, mercearias, padarias, salões e mais). Basta apresentar o código no momento da compra.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>🎓 Os cursos têm certificado?</h2>
+    <p>Sim. Cursos com 100% de conclusão geram certificado digital no painel do aluno.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>💰 Quanto a Conecta cobra?</h2>
+    <p>Para cidadãos e prestadores autônomos, a plataforma é <strong>100% gratuita</strong>. Empresas e parceiros institucionais têm planos comerciais — entre em contato para saber mais.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>🔒 Meus dados estão seguros?</h2>
+    <p>Sim. A Conecta segue a LGPD. Seu contato pessoal fica restrito à administração e só é liberado mediante mediação da plataforma. Veja nossa <a href="privacidade.html" style="color:var(--cn-primary)">Política de Privacidade</a>.</p>
+  </div>
+
+  <div class="contato-card">
+    <h2>Não encontrou sua resposta?</h2>
+    <p>Use nossos canais internos para falar com a administração:</p>
+    <p>
+        <a href="reclamacao.html" style="display:inline-block;margin:.5rem .3rem;padding:.7rem 1.3rem;background:var(--cn-primary);color:#fff;border-radius:8px;text-decoration:none;font-weight:600">📋 Abrir solicitação</a>
+        <a href="login.html" style="display:inline-block;margin:.5rem .3rem;padding:.7rem 1.3rem;background:#fff;color:var(--cn-primary);border:1.5px solid var(--cn-primary);border-radius:8px;text-decoration:none;font-weight:600">🚪 Entrar na conta</a>
+    </p>
+  </div>
+</div>
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>

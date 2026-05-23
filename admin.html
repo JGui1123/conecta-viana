@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Conecta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bordo:#A0282E; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-danger:#EF4444; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; }
+* { box-sizing: border-box; }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+.layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+.sidebar { background: var(--cn-ink); color: #fff; padding: 1.5rem 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.sb-logo { display: flex; align-items: center; gap: 10px; padding: 0 1.5rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 1rem; text-decoration: none; color: #fff; }
+.sb-logo svg { width: 30px; height: 30px; }
+.sb-logo-txt { font-family: var(--cn-font-display); font-weight: 700; font-size: 1.05rem; }
+.sb-section { margin-bottom: 1rem; }
+.sb-section-title { font-size: .65rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 0 1.5rem; color: rgba(255,255,255,.35); margin-bottom: .4rem; margin-top: 1rem; }
+.nav-item { display: flex; align-items: center; gap: .65rem; padding: .6rem 1.5rem; color: rgba(255,255,255,.7); background: none; border: none; width: 100%; text-align: left; cursor: pointer; font-family: inherit; font-size: .85rem; transition: .15s; }
+.nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+.nav-item.active { background: rgba(255,184,28,.1); color: var(--cn-accent); border-left: 3px solid var(--cn-accent); }
+.badge-count { margin-left: auto; background: var(--cn-bordo); color: #fff; font-size: .68rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; min-width: 18px; text-align: center; }
+.badge-count:empty, .badge-count[data-c="0"] { display: none; }
+.sb-user { display: flex; align-items: center; gap: 10px; padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,.08); margin-top: 1rem; }
+.sb-user-av { width: 36px; height: 36px; border-radius: 50%; background: var(--cn-accent); color: var(--cn-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: var(--cn-font-display); }
+.sb-user-info { flex: 1; min-width: 0; }
+.sb-user-nome { font-size: .85rem; font-weight: 600; }
+.sb-user-role { font-size: .68rem; color: var(--cn-accent); text-transform: uppercase; letter-spacing: .08em; }
+.sb-logout { background: none; border: none; color: rgba(255,255,255,.5); cursor: pointer; font-size: 1.1rem; padding: 6px; }
+
+.main { padding: 2rem 2.5rem; max-width: 1400px; }
+.section { display: none; }
+.section.active { display: block; }
+h1.page-title { font-family: var(--cn-font-display); font-size: 1.8rem; font-weight: 600; margin: 0 0 .4rem; letter-spacing: -.02em; }
+.page-sub { color: var(--cn-mute); margin-bottom: 2rem; line-height: 1.5; }
+
+.card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.25rem; }
+.card-title { font-family: var(--cn-font-display); font-weight: 700; font-size: 1.05rem; margin: 0 0 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 1rem; margin-bottom: 2rem; }
+.kpi { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 12px; padding: 1.3rem; }
+.kpi-num { font-family: var(--cn-font-display); font-size: 1.9rem; font-weight: 700; }
+.kpi-lbl { font-size: .78rem; color: var(--cn-mute); margin-top: .3rem; }
+
+label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: 5px; color: var(--cn-ink); }
+label .opt { color: var(--cn-mute); font-weight: 400; font-size: .72rem; }
+input, select, textarea { width: 100%; padding: .65rem .85rem; border: 1.5px solid var(--cn-line); border-radius: 8px; font-family: inherit; font-size: .87rem; outline: none; background: var(--cn-paper); }
+input:focus, select:focus, textarea:focus { border-color: var(--cn-primary); }
+textarea { resize: vertical; min-height: 80px; }
+.form-group { margin-bottom: .9rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+
+.btn { padding: .7rem 1.4rem; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; font-family: var(--cn-font-display); font-size: .85rem; transition: .2s; text-decoration: none; display: inline-block; text-align: center; }
+.btn-primary { background: var(--cn-primary); color: #fff; }
+.btn-primary:hover { background: var(--cn-primary-d); }
+.btn-ghost { background: transparent; color: var(--cn-mute); border: 1.5px solid var(--cn-line); }
+.btn-ghost:hover { background: var(--cn-bone); }
+.btn-danger { background: var(--cn-bordo); color: #fff; }
+.btn-success { background: var(--cn-success); color: #fff; }
+.btn-sm { padding: .4rem .9rem; font-size: .72rem; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--cn-bone); padding: .7rem .9rem; text-align: left; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--cn-mute); border-bottom: 1px solid var(--cn-line); }
+td { padding: .8rem .9rem; border-bottom: 1px solid var(--cn-line); font-size: .85rem; vertical-align: top; }
+tr:hover td { background: var(--cn-bone); }
+.status { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.status-pendente { background: #FEF3C7; color: #92400E; }
+.status-aprovado { background: #D1FAE5; color: #065F46; }
+.status-rejeitado { background: #FEE2E2; color: #991B1B; }
+.status-ativo { background: #DBEAFE; color: #1E40AF; }
+.empty { text-align: center; padding: 2.5rem; color: var(--cn-mute); }
+.empty h3 { color: var(--cn-ink); font-family: var(--cn-font-display); margin-bottom: .3rem; }
+
+.toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--cn-ink); color: #fff; padding: 1rem 1.2rem; border-radius: 10px; box-shadow: 0 12px 30px rgba(11,31,26,.3); animation: tin .3s; z-index: 9000; max-width: 380px; }
+.toast.success { border-left: 4px solid var(--cn-success); }
+.toast.error { border-left: 4px solid var(--cn-danger); }
+@keyframes tin { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+.tab-pills { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--cn-line); }
+.pill { padding: .5rem 1rem; border: 1.5px solid var(--cn-line); border-radius: 20px; background: var(--cn-paper); cursor: pointer; font-size: .82rem; font-weight: 600; color: var(--cn-mute); font-family: inherit; }
+.pill.active { background: var(--cn-primary); border-color: var(--cn-primary); color: #fff; }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(11,31,26,.75); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 1rem; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: #fff; border-radius: 16px; max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 2rem; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+.modal-head h3 { font-family: var(--cn-font-display); margin: 0; font-size: 1.2rem; }
+.modal-close { background: none; border: none; cursor: pointer; font-size: 1.4rem; color: var(--cn-mute); }
+.modal-actions { display: flex; gap: .6rem; justify-content: flex-end; margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--cn-line); }
+
+.access-gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; background: linear-gradient(135deg, #0B1F1A, #0A3D24); }
+.gate-box { background: #fff; border-radius: 16px; padding: 3rem; max-width: 460px; text-align: center; }
+.gate-box h2 { font-family: var(--cn-font-display); margin: 0 0 .8rem; }
+
+@media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; }
+    .main { padding: 1.5rem; }
+    .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="access-gate" id="accessGate" style="display:none">
+    <div class="gate-box">
+        <div style="font-size:3rem;margin-bottom:1rem">🔒</div>
+        <h2>Acesso restrito</h2>
+        <p style="color:var(--cn-mute);line-height:1.6">Esta área é exclusiva para administradores. Faça login com sua conta de admin.</p>
+        <div style="display:flex;gap:.6rem;justify-content:center;margin-top:1.5rem">
+            <a href="login.html" class="btn btn-primary">Fazer login</a>
+            <a href="index.html" class="btn btn-ghost">Voltar ao site</a>
+        </div>
+    </div>
+</div>
+
+<div class="layout" id="adminLayout" style="display:none">
+    <aside class="sidebar">
+        <a href="index.html" class="sb-logo">
+            <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+            <span class="sb-logo-txt">Admin</span>
+        </a>
+
+        <div class="sb-section">
+            <div class="sb-section-title">Visão Geral</div>
+            <button class="nav-item active" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+        </div>
+        <div class="sb-section">
+            <div class="sb-section-title">Site (textos públicos)</div>
+            <button class="nav-item" onclick="showTab('config-site',this)">⚙️ Configurações do site</button>
+            <button class="nav-item" onclick="showTab('config-apoio',this)">🏛️ Apoio institucional</button>
+            <button class="nav-item" onclick="showTab('config-contato',this)">📞 Contato & redes</button>
+            <button class="nav-item" onclick="showTab('faq',this)">🤖 Assistente / FAQ</button>
+        </div>
+        <div class="sb-section">
+            <div class="sb-section-title">Aprovações</div>
+            <button class="nav-item" onclick="showTab('aprov-vagas',this)">💼 Vagas <span class="badge-count" id="bcVagas">0</span></button>
+            <button class="nav-item" onclick="showTab('aprov-produtos',this)">🔧 Serviços <span class="badge-count" id="bcProdutos">0</span></button>
+            <button class="nav-item" onclick="showTab('aprov-parceiros',this)">🏢 Parceiros <span class="badge-count" id="bcParceiros">0</span></button>
+            <button class="nav-item" onclick="showTab('aprov-comentarios',this)">💬 Comentários <span class="badge-count" id="bcComentarios">0</span></button>
+            <button class="nav-item" onclick="showTab('chamados',this)">🛎️ Chamados</button>
+            <button class="nav-item" onclick="showTab('reclamacoes',this)">⚠️ Reclamações <span class="badge-count" id="bcReclam">0</span></button>
+        </div>
+        <div class="sb-section">
+            <div class="sb-section-title">Conteúdo</div>
+            <button class="nav-item" onclick="showTab('artigos',this)">📰 Artigos</button>
+            <button class="nav-item" onclick="showTab('parceiros',this)">🏢 Parceiros</button>
+            <button class="nav-item" onclick="showTab('cursos',this)">🎓 Cursos</button>
+            <button class="nav-item" onclick="showTab('vouchers',this)">🎫 Vouchers</button>
+        </div>
+        <div class="sb-section">
+            <div class="sb-section-title">Gestão</div>
+            <button class="nav-item" onclick="showTab('usuarios',this)">👥 Usuários</button>
+        </div>
+
+        <div class="sb-user">
+            <div class="sb-user-av" id="userAv">A</div>
+            <div class="sb-user-info">
+                <div class="sb-user-nome" id="userName">Admin</div>
+                <div class="sb-user-role">👑 Administrador</div>
+            </div>
+            <button class="sb-logout" onclick="logout()" title="Sair">🚪</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <!-- DASHBOARD -->
+        <section class="section active" id="section-dashboard">
+            <h1 class="page-title">📊 Dashboard</h1>
+            <p class="page-sub">Visão geral da plataforma. Tudo é gerenciado por aqui — sem precisar acessar o banco de dados.</p>
+            <div class="kpi-grid" id="kpiGrid"></div>
+            <div class="card">
+                <div class="card-title">📋 Atividade recente</div>
+                <div id="atividade"></div>
+            </div>
+        </section>
+
+        <!-- CONFIG SITE -->
+        <section class="section" id="section-config-site">
+            <h1 class="page-title">⚙️ Configurações do site</h1>
+            <p class="page-sub">Edite os textos públicos. As mudanças aparecem em tempo real para os visitantes.</p>
+
+            <div class="card">
+                <div class="card-title">Hero (cabeçalho da home)</div>
+                <div class="form-group"><label>Tag (badge acima do título) <span class="opt">— ex: "Plataforma Oficial"</span></label><input type="text" data-config="hero_tag"></div>
+                <div class="form-group"><label>Título principal <span class="opt">— use &lt;em&gt;texto&lt;/em&gt; para destacar em amarelo</span></label><input type="text" data-config="hero_titulo" placeholder='Ex: O que você está &lt;em&gt;procurando&lt;/em&gt; hoje?'></div>
+                <div class="form-group"><label>Subtítulo</label><textarea data-config="hero_subtitulo" rows="2"></textarea></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Estatísticas (barra escura)
+                    <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:.78rem;cursor:pointer"><input type="checkbox" data-config-bool="show_stats_block" style="width:auto"> Mostrar bloco</label>
+                </div>
+                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">Preencha valor e rótulo. Deixe tudo vazio para esconder.</p>
+                <div class="form-row"><div><label>Valor 1</label><input type="text" data-config="stat_1_valor"></div><div><label>Rótulo 1</label><input type="text" data-config="stat_1_label"></div></div>
+                <div class="form-row"><div><label>Valor 2</label><input type="text" data-config="stat_2_valor"></div><div><label>Rótulo 2</label><input type="text" data-config="stat_2_label"></div></div>
+                <div class="form-row"><div><label>Valor 3</label><input type="text" data-config="stat_3_valor"></div><div><label>Rótulo 3</label><input type="text" data-config="stat_3_label"></div></div>
+                <div class="form-row"><div><label>Valor 4</label><input type="text" data-config="stat_4_valor"></div><div><label>Rótulo 4</label><input type="text" data-config="stat_4_label"></div></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Rodapé</div>
+                <div class="form-group"><label>Descrição da plataforma</label><textarea data-config="rodape_descricao" rows="3"></textarea></div>
+            </div>
+
+            <button class="btn btn-primary" onclick="salvarConfig()">💾 Salvar configurações</button>
+        </section>
+
+        <!-- CONFIG APOIO -->
+        <section class="section" id="section-config-apoio">
+            <h1 class="page-title">🏛️ Apoio institucional</h1>
+            <p class="page-sub">Quando preenchido, aparece o bloco "Apoio Institucional" na home.</p>
+            <div class="card">
+                <div class="card-title">Mostrar bloco?
+                    <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:.78rem;cursor:pointer"><input type="checkbox" data-config-bool="show_apoio_block" style="width:auto"> Visível na home</label>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">🏛️ Prefeitura / Município</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Nome do município</label><input type="text" data-config="apoio_prefeitura_nome" placeholder="Ex: Prefeitura Municipal de Viana"></div>
+                    <div class="form-group"><label>Site oficial</label><input type="text" data-config="apoio_prefeitura_site" placeholder="ex: viana.ma.gov.br"></div>
+                </div>
+                <div class="form-group"><label>Descrição da parceria</label><textarea data-config="apoio_prefeitura_descricao" rows="3"></textarea></div>
+                <div class="form-group"><label>URL do brasão</label><input type="text" data-config="apoio_prefeitura_brasao_url" placeholder="https://..."></div>
+            </div>
+            <div class="card">
+                <div class="card-title">👤 Prefeito</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Nome</label><input type="text" data-config="apoio_prefeito_nome"></div>
+                    <div class="form-group"><label>Cargo</label><input type="text" data-config="apoio_prefeito_cargo" placeholder="Ex: Prefeito Municipal"></div>
+                </div>
+                <div class="form-group"><label>URL da foto</label><input type="text" data-config="apoio_prefeito_foto_url"></div>
+                <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_prefeito_quote" rows="2"></textarea></div>
+            </div>
+            <div class="card">
+                <div class="card-title">👤 Vereador parceiro</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Nome</label><input type="text" data-config="apoio_vereador_nome"></div>
+                    <div class="form-group"><label>Cargo</label><input type="text" data-config="apoio_vereador_cargo"></div>
+                </div>
+                <div class="form-group"><label>URL da foto</label><input type="text" data-config="apoio_vereador_foto_url"></div>
+                <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_vereador_quote" rows="2"></textarea></div>
+            </div>
+            <button class="btn btn-primary" onclick="salvarConfig()">💾 Salvar</button>
+        </section>
+
+        <!-- CONFIG CONTATO -->
+        <section class="section" id="section-config-contato">
+            <h1 class="page-title">📞 Contato e redes sociais</h1>
+            <p class="page-sub">Aparece no rodapé. Deixe vazio para esconder o ícone.</p>
+            <div class="card">
+                <div class="form-row">
+                    <div class="form-group"><label>E-mail institucional</label><input type="email" data-config="contato_email"></div>
+                    <div class="form-group"><label>WhatsApp <span class="opt">(só números, com DDI 55)</span></label><input type="text" data-config="contato_whatsapp" placeholder="5598999999999"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Instagram <span class="opt">(handle, sem @)</span></label><input type="text" data-config="contato_instagram" placeholder="conectaviana"></div>
+                    <div class="form-group"><label>Facebook <span class="opt">(URL)</span></label><input type="text" data-config="contato_facebook"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Telefone fixo</label><input type="text" data-config="contato_telefone"></div>
+                    <div class="form-group"><label>Endereço físico</label><input type="text" data-config="contato_endereco"></div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="salvarConfig()">💾 Salvar</button>
+        </section>
+
+        <!-- FAQ -->
+        <section class="section" id="section-faq">
+            <h1 class="page-title">🤖 Assistente / FAQ</h1>
+            <p class="page-sub">Configure as perguntas e respostas do assistente automático.</p>
+            <div class="card">
+                <div class="card-title">Configurações do bot
+                    <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:.78rem;cursor:pointer"><input type="checkbox" data-config-bool="show_chatbot" style="width:auto"> Mostrar assistente</label>
+                </div>
+                <div class="form-group"><label>Saudação inicial</label><textarea data-config="chatbot_saudacao" rows="2"></textarea></div>
+                <button class="btn btn-primary btn-sm" onclick="salvarConfig()">💾 Salvar</button>
+            </div>
+            <div class="card">
+                <div class="card-title">Perguntas cadastradas
+                    <button class="btn btn-primary btn-sm" onclick="abrirNovaFaq()">+ Nova pergunta</button>
+                </div>
+                <div id="listaFaq"></div>
+            </div>
+        </section>
+
+        <!-- APROVAÇÕES -->
+        <section class="section" id="section-aprov-vagas"><h1 class="page-title">💼 Vagas pendentes</h1><p class="page-sub">Vagas aguardando aprovação.</p><div id="lista-aprov-vagas"></div></section>
+        <section class="section" id="section-aprov-produtos"><h1 class="page-title">🔧 Serviços pendentes</h1><p class="page-sub">Serviços aguardando aprovação.</p><div id="lista-aprov-produtos"></div></section>
+        <section class="section" id="section-aprov-parceiros"><h1 class="page-title">🏢 Parceiros pendentes</h1><p class="page-sub">Estabelecimentos aguardando aprovação.</p><div id="lista-aprov-parceiros"></div></section>
+        <section class="section" id="section-aprov-comentarios"><h1 class="page-title">💬 Comentários para moderar</h1><p class="page-sub">Comentários em perfis aguardando aprovação.</p><div id="lista-comentarios"></div></section>
+
+        <!-- CHAMADOS -->
+        <section class="section" id="section-chamados">
+            <h1 class="page-title">🛎️ Chamados</h1>
+            <p class="page-sub">Solicitações de serviço. Use ⚡ Atribuir para designar um prestador.</p>
+            <div id="lista-chamados"></div>
+        </section>
+
+        <!-- RECLAMAÇÕES -->
+        <section class="section" id="section-reclamacoes"><h1 class="page-title">⚠️ Reclamações</h1><p class="page-sub">Ouvidoria interna.</p><div id="lista-reclamacoes"></div></section>
+
+        <!-- ARTIGOS -->
+        <section class="section" id="section-artigos">
+            <h1 class="page-title">📰 Artigos</h1>
+            <p class="page-sub">Crie, edite e publique artigos (dicas, notícias, oportunidades).</p>
+            <button class="btn btn-primary" onclick="abrirNovoArtigo()" style="margin-bottom:1.5rem">+ Novo artigo</button>
+            <div id="lista-artigos"></div>
+        </section>
+
+        <!-- PARCEIROS GESTÃO -->
+        <section class="section" id="section-parceiros">
+            <h1 class="page-title">🏢 Parceiros / Estabelecimentos</h1>
+            <p class="page-sub">Lista completa de parceiros da carteirinha.</p>
+            <button class="btn btn-primary" onclick="abrirNovoParceiro()" style="margin-bottom:1.5rem">+ Novo parceiro</button>
+            <div id="lista-parceiros-gestao"></div>
+        </section>
+
+        <!-- CURSOS -->
+        <section class="section" id="section-cursos">
+            <h1 class="page-title">🎓 Cursos</h1>
+            <p class="page-sub">Catálogo de cursos de capacitação.</p>
+            <button class="btn btn-primary" onclick="abrirNovoCurso()" style="margin-bottom:1.5rem">+ Novo curso</button>
+            <div id="lista-cursos"></div>
+        </section>
+
+        <!-- VOUCHERS -->
+        <section class="section" id="section-vouchers">
+            <h1 class="page-title">🎫 Vouchers</h1>
+            <p class="page-sub">Descontos oferecidos pelos parceiros.</p>
+            <button class="btn btn-primary" onclick="abrirNovoVoucher()" style="margin-bottom:1.5rem">+ Novo voucher</button>
+            <div id="lista-vouchers"></div>
+        </section>
+
+        <!-- USUÁRIOS -->
+        <section class="section" id="section-usuarios">
+            <h1 class="page-title">👥 Usuários</h1>
+            <p class="page-sub">Todos os usuários cadastrados. Clique em editar para alterar qualquer informação ou bloquear o acesso.</p>
+            <div class="tab-pills">
+                <button class="pill active" onclick="filtrarUsuarios('',this)">Todos</button>
+                <button class="pill" onclick="filtrarUsuarios('pessoa_fisica',this)">Cidadãos</button>
+                <button class="pill" onclick="filtrarUsuarios('autonomo',this)">Autônomos</button>
+                <button class="pill" onclick="filtrarUsuarios('empresa',this)">Empresas</button>
+            </div>
+            <div id="lista-usuarios"></div>
+        </section>
+    </main>
+</div>
+
+<!-- MODAL GENÉRICO -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 id="modalTitle">Modal</h3>
+            <button class="modal-close" onclick="fecharModal()">✕</button>
+        </div>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+const db = window.criarSupabaseClient();
+let currentUser = null;
+let configChanges = {};
+let usuariosCache = [];
+
+// ═══ AUTENTICAÇÃO ═══
+async function checarAcesso() {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) {
+        document.getElementById('accessGate').style.display = 'flex';
+        return false;
+    }
+    currentUser = session.user;
+    try {
+        const { data: ad } = await db.from('admins').select('role').eq('user_id', currentUser.id).single();
+        if (!ad) {
+            document.getElementById('accessGate').style.display = 'flex';
+            return false;
+        }
+    } catch (_) {
+        document.getElementById('accessGate').style.display = 'flex';
+        return false;
+    }
+    document.getElementById('adminLayout').style.display = 'grid';
+
+    try {
+        const { data: pf } = await db.from('perfis').select('nome').eq('id', currentUser.id).single();
+        if (pf?.nome) {
+            document.getElementById('userName').textContent = pf.nome;
+            document.getElementById('userAv').textContent = pf.nome[0].toUpperCase();
+        }
+    } catch (_) {}
+
+    return true;
+}
+
+async function logout() {
+    await db.auth.signOut();
+    window.location.href = 'index.html';
+}
+
+// ═══ NAVEGAÇÃO ═══
+function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    window.scrollTo(0, 0);
+    if (loaders[id]) loaders[id]();
+}
+
+const loaders = {
+    'dashboard': carregarDashboard,
+    'config-site': () => carregarConfig(),
+    'config-apoio': () => carregarConfig(),
+    'config-contato': () => carregarConfig(),
+    'faq': carregarFAQ,
+    'aprov-vagas': carregarAprovVagas,
+    'aprov-produtos': carregarAprovProdutos,
+    'aprov-parceiros': carregarAprovParceiros,
+    'aprov-comentarios': carregarAprovComentarios,
+    'chamados': carregarChamados,
+    'reclamacoes': carregarReclamacoes,
+    'artigos': carregarArtigos,
+    'parceiros': carregarParceirosGestao,
+    'cursos': carregarCursos,
+    'vouchers': carregarVouchers,
+    'usuarios': carregarUsuarios
+};
+
+// ═══ TOAST ═══
+function toast(msg, tipo = 'success') {
+    const old = document.querySelector('.toast'); if (old) old.remove();
+    const t = document.createElement('div');
+    t.className = 'toast ' + tipo;
+    t.innerHTML = msg;
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = '.3s'; setTimeout(() => t.remove(), 300); }, 4000);
+}
+
+// ═══ MODAL ═══
+function abrirModal(titulo, html) {
+    document.getElementById('modalTitle').textContent = titulo;
+    document.getElementById('modalBody').innerHTML = html;
+    document.getElementById('modalOverlay').classList.add('open');
+}
+function fecharModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+// ═══ DASHBOARD ═══
+async function carregarDashboard() {
+    const kpis = [
+        { l: 'Total de usuários', q: db.from('perfis').select('*', { count: 'exact', head: true }) },
+        { l: 'Chamados abertos', q: db.from('chamados').select('*', { count: 'exact', head: true }).eq('status', 'aberto') },
+        { l: 'Vagas ativas', q: db.from('vagas').select('*', { count: 'exact', head: true }).eq('aprovada', true).eq('ativa', true) },
+        { l: 'Serviços ativos', q: db.from('produtos').select('*', { count: 'exact', head: true }).eq('aprovado', true).eq('ativo', true) },
+        { l: 'Artigos publicados', q: db.from('artigos').select('*', { count: 'exact', head: true }).eq('publicado', true) },
+        { l: 'Parceiros ativos', q: db.from('parceiros').select('*', { count: 'exact', head: true }).eq('aprovado', true) }
+    ];
+    const results = await Promise.allSettled(kpis.map(k => k.q));
+    document.getElementById('kpiGrid').innerHTML = kpis.map((k, i) => {
+        const count = results[i].status === 'fulfilled' ? (results[i].value.count || 0) : 0;
+        return `<div class="kpi"><div class="kpi-num">${count}</div><div class="kpi-lbl">${k.l}</div></div>`;
+    }).join('');
+
+    // Badges
+    atualizarBadges();
+
+    // Atividade recente
+    try {
+        const { data } = await db.from('chamados').select('titulo, status, criado_em').order('criado_em', { ascending: false }).limit(10);
+        const el = document.getElementById('atividade');
+        if (!data?.length) {
+            el.innerHTML = '<div class="empty"><h3>Sem atividade ainda</h3><p>Quando usuários abrirem chamados, eles aparecerão aqui.</p></div>';
+            return;
+        }
+        el.innerHTML = data.map(c =>
+            `<div style="display:flex;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--cn-line);font-size:.88rem">
+                <div>${c.titulo}</div>
+                <div style="color:var(--cn-mute);font-size:.78rem">${new Date(c.criado_em).toLocaleString('pt-BR')}</div>
+            </div>`
+        ).join('');
+    } catch (_) {}
+}
+
+async function atualizarBadges() {
+    const queries = [
+        { id: 'bcVagas', q: db.from('vagas').select('*', { count: 'exact', head: true }).eq('aprovada', false).eq('ativa', true) },
+        { id: 'bcProdutos', q: db.from('produtos').select('*', { count: 'exact', head: true }).eq('aprovado', false).eq('ativo', true) },
+        { id: 'bcParceiros', q: db.from('parceiros').select('*', { count: 'exact', head: true }).eq('aprovado', false).eq('ativo', true) },
+        { id: 'bcComentarios', q: db.from('comentarios_perfil').select('*', { count: 'exact', head: true }).eq('aprovado', false).eq('rejeitado', false) },
+        { id: 'bcReclam', q: db.from('reclamacoes').select('*', { count: 'exact', head: true }).eq('status', 'em_analise') }
+    ];
+    const r = await Promise.allSettled(queries.map(q => q.q));
+    queries.forEach((q, i) => {
+        const c = r[i].status === 'fulfilled' ? (r[i].value.count || 0) : 0;
+        const el = document.getElementById(q.id);
+        el.textContent = c;
+        el.dataset.c = c;
+    });
+}
+
+// ═══ CONFIG SITE ═══
+async function carregarConfig() {
+    try {
+        const { data } = await db.from('site_config').select('chave, valor');
+        if (data) {
+            data.forEach(r => {
+                const inp = document.querySelector(`[data-config="${r.chave}"]`);
+                if (inp) inp.value = r.valor || '';
+                const chk = document.querySelector(`[data-config-bool="${r.chave}"]`);
+                if (chk) chk.checked = (r.valor === 'true');
+            });
+        }
+    } catch (e) { toast('Erro ao carregar configurações: ' + e.message, 'error'); }
+}
+
+async function salvarConfig() {
+    const updates = [];
+    document.querySelectorAll('[data-config]').forEach(inp => {
+        updates.push({ chave: inp.dataset.config, valor: inp.value });
+    });
+    document.querySelectorAll('[data-config-bool]').forEach(inp => {
+        updates.push({ chave: inp.dataset.configBool, valor: inp.checked ? 'true' : 'false' });
+    });
+    try {
+        for (const u of updates) {
+            await db.from('site_config').upsert({ chave: u.chave, valor: u.valor, atualizado_em: new Date().toISOString() }, { onConflict: 'chave' });
+        }
+        toast('✅ Configurações salvas com sucesso!', 'success');
+    } catch (e) { toast('Erro ao salvar: ' + e.message, 'error'); }
+}
+
+// ═══ FAQ ═══
+async function carregarFAQ() {
+    await carregarConfig();
+    try {
+        const { data } = await db.from('faq').select('*').order('ordem');
+        const el = document.getElementById('listaFaq');
+        if (!data?.length) {
+            el.innerHTML = '<div class="empty"><h3>Sem perguntas cadastradas</h3><p>Adicione perguntas frequentes para o assistente automático.</p></div>';
+            return;
+        }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Ordem</th><th>Pergunta</th><th>Categoria</th><th>Ativo</th><th></th></tr></thead><tbody>${data.map(f => `
+            <tr>
+                <td>${f.ordem}</td>
+                <td><strong>${escapeHtml(f.pergunta)}</strong><div style="color:var(--cn-mute);font-size:.78rem;margin-top:4px">${escapeHtml((f.resposta||'').slice(0,80))}${(f.resposta||'').length>80?'…':''}</div></td>
+                <td>${f.categoria || '—'}</td>
+                <td><span class="status ${f.ativo ? 'status-aprovado' : 'status-rejeitado'}">${f.ativo ? 'Ativo' : 'Inativo'}</span></td>
+                <td><button class="btn btn-ghost btn-sm" onclick="editarFaq('${f.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="excluirFaq('${f.id}')">🗑️</button></td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovaFaq(faq) {
+    const f = faq || { pergunta: '', resposta: '', palavras_chave: '', categoria: 'geral', ordem: 0, ativo: true };
+    const html = `
+        <div class="form-group"><label>Pergunta *</label><input type="text" id="faqPerg" value="${escapeHtml(f.pergunta)}"></div>
+        <div class="form-group"><label>Resposta *</label><textarea id="faqResp" rows="5">${escapeHtml(f.resposta)}</textarea></div>
+        <div class="form-row">
+            <div class="form-group"><label>Categoria</label><input type="text" id="faqCat" value="${escapeHtml(f.categoria || '')}" placeholder="ex: geral, cadastro"></div>
+            <div class="form-group"><label>Ordem (menor = primeiro)</label><input type="number" id="faqOrd" value="${f.ordem || 0}"></div>
+        </div>
+        <div class="form-group"><label>Palavras-chave <span class="opt">(separadas por espaço)</span></label><input type="text" id="faqPal" value="${escapeHtml(f.palavras_chave || '')}" placeholder="ex: senha esqueci recuperar"></div>
+        <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="faqAtv" ${f.ativo ? 'checked' : ''} style="width:auto"> Ativo</label></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarFaq('${f.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(f.id ? 'Editar pergunta' : 'Nova pergunta', html);
+}
+
+async function editarFaq(id) {
+    const { data } = await db.from('faq').select('*').eq('id', id).single();
+    if (data) abrirNovaFaq(data);
+}
+
+async function salvarFaq(id) {
+    const dados = {
+        pergunta: document.getElementById('faqPerg').value,
+        resposta: document.getElementById('faqResp').value,
+        categoria: document.getElementById('faqCat').value || null,
+        ordem: parseInt(document.getElementById('faqOrd').value) || 0,
+        palavras_chave: document.getElementById('faqPal').value || null,
+        ativo: document.getElementById('faqAtv').checked
+    };
+    if (!dados.pergunta || !dados.resposta) { toast('Pergunta e resposta são obrigatórias', 'error'); return; }
+    try {
+        if (id) await db.from('faq').update(dados).eq('id', id);
+        else await db.from('faq').insert([dados]);
+        fecharModal();
+        toast('✅ Salvo!', 'success');
+        carregarFAQ();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirFaq(id) {
+    if (!confirm('Excluir esta pergunta?')) return;
+    try { await db.from('faq').delete().eq('id', id); toast('Excluído', 'success'); carregarFAQ(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ APROVAÇÕES ═══
+async function carregarAprovVagas() {
+    try {
+        const { data } = await db.from('vagas').select('*').eq('aprovada', false).eq('ativa', true).order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-aprov-vagas');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhuma vaga pendente</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Vaga</th><th>Empresa</th><th>Cidade</th><th>Salário</th><th>Ações</th></tr></thead><tbody>${data.map(v => `
+            <tr>
+                <td><strong>${escapeHtml(v.titulo)}</strong><div style="color:var(--cn-mute);font-size:.78rem;margin-top:2px">${escapeHtml((v.descricao || '').slice(0,80))}…</div></td>
+                <td>${escapeHtml(v.empresa || '—')}</td>
+                <td>${escapeHtml(v.cidade || '—')}</td>
+                <td>${escapeHtml(v.salario || '—')}</td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="aprovarVaga('${v.id}', true)">✅ Aprovar</button>
+                    <button class="btn btn-danger btn-sm" onclick="aprovarVaga('${v.id}', false)">❌ Recusar</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function aprovarVaga(id, aprovar) {
+    try {
+        if (aprovar) await db.from('vagas').update({ aprovada: true }).eq('id', id);
+        else await db.from('vagas').update({ ativa: false }).eq('id', id);
+        toast(aprovar ? '✅ Vaga aprovada' : '❌ Vaga recusada', 'success');
+        carregarAprovVagas();
+        atualizarBadges();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function carregarAprovProdutos() {
+    try {
+        const { data } = await db.from('produtos').select('*').eq('aprovado', false).eq('ativo', true).order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-aprov-produtos');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum serviço pendente</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Serviço</th><th>Vendedor</th><th>Categoria</th><th>Preço</th><th>Ações</th></tr></thead><tbody>${data.map(p => `
+            <tr>
+                <td><strong>${escapeHtml(p.nome)}</strong></td>
+                <td>${escapeHtml(p.vendedor || '—')}</td>
+                <td>${escapeHtml(p.categoria || '—')}</td>
+                <td>${escapeHtml(p.preco || '—')}</td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="aprovarProduto('${p.id}', true)">✅ Aprovar</button>
+                    <button class="btn btn-danger btn-sm" onclick="aprovarProduto('${p.id}', false)">❌ Recusar</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function aprovarProduto(id, aprovar) {
+    try {
+        if (aprovar) await db.from('produtos').update({ aprovado: true }).eq('id', id);
+        else await db.from('produtos').update({ ativo: false }).eq('id', id);
+        toast(aprovar ? '✅ Aprovado' : '❌ Recusado', 'success');
+        carregarAprovProdutos();
+        atualizarBadges();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function carregarAprovParceiros() {
+    try {
+        const { data } = await db.from('parceiros').select('*').eq('aprovado', false).eq('ativo', true).order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-aprov-parceiros');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum parceiro pendente</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Parceiro</th><th>Ramo</th><th>Endereço</th><th>Ações</th></tr></thead><tbody>${data.map(p => `
+            <tr>
+                <td><strong>${escapeHtml(p.nome)}</strong></td>
+                <td>${escapeHtml(p.ramo || '—')}</td>
+                <td>${escapeHtml(p.endereco || '—')}, ${escapeHtml(p.cidade || '')}</td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="aprovarParceiro('${p.id}', true)">✅ Aprovar</button>
+                    <button class="btn btn-danger btn-sm" onclick="aprovarParceiro('${p.id}', false)">❌ Recusar</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function aprovarParceiro(id, aprovar) {
+    try {
+        if (aprovar) await db.from('parceiros').update({ aprovado: true }).eq('id', id);
+        else await db.from('parceiros').update({ ativo: false }).eq('id', id);
+        toast(aprovar ? '✅ Aprovado' : '❌ Recusado', 'success');
+        carregarAprovParceiros();
+        atualizarBadges();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function carregarAprovComentarios() {
+    try {
+        const { data } = await db.from('comentarios_perfil').select('*, perfil:perfil_id(nome)').eq('aprovado', false).eq('rejeitado', false).order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-comentarios');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum comentário pendente</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Autor</th><th>Perfil avaliado</th><th>Comentário</th><th>Data</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
+            <tr>
+                <td>${escapeHtml(c.autor_nome || '—')}</td>
+                <td>${escapeHtml(c.perfil?.nome || '—')}</td>
+                <td style="max-width:400px">${escapeHtml(c.conteudo)}</td>
+                <td style="font-size:.78rem">${new Date(c.criado_em).toLocaleDateString('pt-BR')}</td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="aprovarComentario('${c.id}', true)">✅</button>
+                    <button class="btn btn-danger btn-sm" onclick="aprovarComentario('${c.id}', false)">❌</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function aprovarComentario(id, aprovar) {
+    try {
+        await db.from('comentarios_perfil').update(aprovar ? { aprovado: true } : { rejeitado: true }).eq('id', id);
+        toast(aprovar ? '✅ Aprovado' : '❌ Rejeitado', 'success');
+        carregarAprovComentarios();
+        atualizarBadges();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ CHAMADOS ═══
+async function carregarChamados() {
+    try {
+        const { data } = await db.from('chamados').select('*').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-chamados');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum chamado</h3></div>'; return; }
+        const statusLbl = { aberto: 'Aguardando atribuição', em_atendimento: 'Em atendimento', concluido: 'Concluído', cancelado: 'Cancelado' };
+        const statusCls = { aberto: 'status-pendente', em_atendimento: 'status-ativo', concluido: 'status-aprovado', cancelado: 'status-rejeitado' };
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Chamado</th><th>Categoria</th><th>Solicitante</th><th>Local</th><th>Status</th><th>Atribuído a</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
+            <tr>
+                <td><strong>${escapeHtml(c.titulo)}</strong><div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml((c.descricao || '').slice(0,80))}…</div></td>
+                <td>${escapeHtml(c.categoria || '—')}</td>
+                <td>${escapeHtml(c.solicitante || '—')}<br><small style="color:var(--cn-mute)">${escapeHtml(c.whatsapp || '')}</small></td>
+                <td>${escapeHtml(c.bairro || '')}, ${escapeHtml(c.cidade || '')}</td>
+                <td><span class="status ${statusCls[c.status]}">${statusLbl[c.status]}</span></td>
+                <td style="font-size:.78rem">${escapeHtml(c.atribuido_nome || '—')}</td>
+                <td>
+                    ${c.status === 'aberto' ? `<button class="btn btn-primary btn-sm" onclick="atribuirChamado('${c.id}','${escapeHtml(c.titulo).replace(/'/g,'')}','${escapeHtml(c.categoria||'')}')">⚡ Atribuir</button>` : ''}
+                    ${c.status === 'em_atendimento' ? `<button class="btn btn-success btn-sm" onclick="concluirChamado('${c.id}')">✅</button>` : ''}
+                    <button class="btn btn-danger btn-sm" onclick="excluirChamado('${c.id}')">🗑️</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function atribuirChamado(chamadoId, titulo, categoria) {
+    let prestadores = [];
+    try {
+        const { data } = await db.from('perfis').select('id, nome, area, cidade, bairro').in('tipo_perfil', ['autonomo', 'empresa']).eq('bloqueado', false).order('nome');
+        prestadores = data || [];
+    } catch (_) {}
+
+    if (!prestadores.length) {
+        toast('Nenhum prestador cadastrado ainda. Cadastre prestadores primeiro.', 'error');
+        return;
+    }
+
+    prestadores.sort((a, b) => {
+        const aM = (a.area || '').toLowerCase().includes(categoria.toLowerCase()) ? 0 : 1;
+        const bM = (b.area || '').toLowerCase().includes(categoria.toLowerCase()) ? 0 : 1;
+        return aM - bM;
+    });
+
+    const html = `
+        <p style="color:var(--cn-mute);font-size:.88rem;margin-bottom:1rem">Chamado: <strong>${titulo}</strong><br>Categoria: ${categoria}</p>
+        <label>Buscar prestador:</label>
+        <input type="text" id="buscaPrest" oninput="filtrarPrest()" placeholder="Nome ou área...">
+        <div id="listaPrest" style="margin-top:1rem;max-height:360px;overflow-y:auto">
+            ${prestadores.map(p => {
+                const compat = (p.area || '').toLowerCase().includes(categoria.toLowerCase());
+                return `<div class="prest-row" data-busca="${escapeHtml((p.nome + ' ' + (p.area||'')).toLowerCase())}" style="display:flex;justify-content:space-between;align-items:center;padding:.7rem .9rem;border:1.5px solid transparent;border-radius:8px;cursor:pointer" onclick="confirmarAtribuicao('${chamadoId}','${p.id}','${escapeHtml(p.nome).replace(/'/g,'')}')" onmouseover="this.style.background='var(--cn-primary-l)';this.style.borderColor='var(--cn-primary)'" onmouseout="this.style.background='';this.style.borderColor='transparent'">
+                    <div>
+                        <div style="font-weight:600;font-size:.92rem">${escapeHtml(p.nome)} ${compat ? '<span style="color:var(--cn-success);font-size:.7rem;background:#D1FAE5;padding:2px 7px;border-radius:10px;margin-left:6px">✓ Mesma área</span>' : ''}</div>
+                        <div style="font-size:.78rem;color:var(--cn-mute)">${escapeHtml(p.area || 'Área não informada')} · ${escapeHtml(p.bairro || '')} ${escapeHtml(p.cidade || '')}</div>
+                    </div>
+                    <div style="color:var(--cn-primary);font-weight:700;font-size:.8rem">Atribuir →</div>
+                </div>`;
+            }).join('')}
+        </div>
+        <div class="modal-actions"><button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button></div>`;
+    abrirModal('⚡ Atribuir chamado', html);
+}
+
+window.filtrarPrest = function() {
+    const q = document.getElementById('buscaPrest').value.toLowerCase();
+    document.querySelectorAll('.prest-row').forEach(r => {
+        r.style.display = r.dataset.busca.includes(q) ? 'flex' : 'none';
+    });
+};
+
+async function confirmarAtribuicao(chamadoId, prestadorId, prestadorNome) {
+    if (!confirm(`Atribuir este chamado a "${prestadorNome}"?`)) return;
+    try {
+        await db.from('chamados').update({
+            atribuido_a: prestadorId,
+            atribuido_nome: prestadorNome,
+            status: 'em_atendimento',
+            atribuido_em: new Date().toISOString()
+        }).eq('id', chamadoId);
+        toast(`✅ Atribuído a ${prestadorNome}`, 'success');
+        fecharModal();
+        carregarChamados();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function concluirChamado(id) {
+    if (!confirm('Marcar como concluído?')) return;
+    try { await db.from('chamados').update({ status: 'concluido', concluido_em: new Date().toISOString() }).eq('id', id); toast('✅ Concluído', 'success'); carregarChamados(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirChamado(id) {
+    if (!confirm('Excluir chamado?')) return;
+    try { await db.from('chamados').delete().eq('id', id); toast('Excluído', 'success'); carregarChamados(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ RECLAMAÇÕES ═══
+async function carregarReclamacoes() {
+    try {
+        const { data } = await db.from('reclamacoes').select('*').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-reclamacoes');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhuma reclamação</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Reclamação</th><th>Categoria</th><th>Gravidade</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead><tbody>${data.map(r => `
+            <tr>
+                <td><strong>${escapeHtml(r.titulo)}</strong><div style="font-size:.78rem;color:var(--cn-mute);margin-top:4px">${escapeHtml((r.descricao || '').slice(0,100))}…</div></td>
+                <td>${escapeHtml(r.categoria || '—')}</td>
+                <td>${escapeHtml(r.gravidade || '—')}</td>
+                <td><span class="status ${r.status === 'resolvido' ? 'status-aprovado' : r.status === 'recusado' ? 'status-rejeitado' : 'status-pendente'}">${r.status === 'em_analise' ? 'Em análise' : r.status === 'resolvido' ? 'Resolvido' : 'Recusado'}</span></td>
+                <td style="font-size:.78rem">${new Date(r.criado_em).toLocaleDateString('pt-BR')}</td>
+                <td>${r.status === 'em_analise' ? `<button class="btn btn-success btn-sm" onclick="resolverReclamacao('${r.id}')">✓ Resolver</button>` : ''}</td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function resolverReclamacao(id) {
+    if (!confirm('Marcar como resolvida?')) return;
+    try { await db.from('reclamacoes').update({ status: 'resolvido', resolvido_em: new Date().toISOString() }).eq('id', id); toast('✅ Resolvida', 'success'); carregarReclamacoes(); atualizarBadges(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ ARTIGOS ═══
+async function carregarArtigos() {
+    try {
+        const { data } = await db.from('artigos').select('*').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-artigos');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum artigo</h3><p>Crie o primeiro artigo da plataforma.</p></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Título</th><th>Categoria</th><th>Status</th><th>Visualizações</th><th>Data</th><th>Ações</th></tr></thead><tbody>${data.map(a => `
+            <tr>
+                <td><strong>${escapeHtml(a.titulo)}</strong><div style="font-size:.72rem;color:var(--cn-mute)">/${a.slug}</div></td>
+                <td>${escapeHtml(a.categoria || '—')}</td>
+                <td><span class="status ${a.publicado ? 'status-aprovado' : 'status-pendente'}">${a.publicado ? 'Publicado' : 'Rascunho'}</span></td>
+                <td>${a.visualizacoes || 0}</td>
+                <td style="font-size:.78rem">${new Date(a.criado_em).toLocaleDateString('pt-BR')}</td>
+                <td>
+                    <button class="btn btn-ghost btn-sm" onclick="editarArtigo('${a.id}')">✏️</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirArtigo('${a.id}')">🗑️</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovoArtigo(art) {
+    const a = art || { titulo: '', slug: '', resumo: '', conteudo: '', categoria: 'dicas', imagem_url: '', publicado: false };
+    const html = `
+        <div class="form-group"><label>Título *</label><input type="text" id="artTit" value="${escapeHtml(a.titulo)}" oninput="if(!document.getElementById('artSlug').value)document.getElementById('artSlug').value=this.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')"></div>
+        <div class="form-row">
+            <div class="form-group"><label>Slug (URL) *</label><input type="text" id="artSlug" value="${escapeHtml(a.slug)}"></div>
+            <div class="form-group"><label>Categoria *</label><select id="artCat"><option value="dicas" ${a.categoria==='dicas'?'selected':''}>Dicas</option><option value="noticias" ${a.categoria==='noticias'?'selected':''}>Notícias</option><option value="oportunidades" ${a.categoria==='oportunidades'?'selected':''}>Oportunidades</option></select></div>
+        </div>
+        <div class="form-group"><label>URL da imagem de capa</label><input type="text" id="artImg" value="${escapeHtml(a.imagem_url || '')}"></div>
+        <div class="form-group"><label>Resumo (1-2 linhas)</label><textarea id="artRes" rows="2">${escapeHtml(a.resumo || '')}</textarea></div>
+        <div class="form-group"><label>Conteúdo completo *</label><textarea id="artCont" rows="10" placeholder="Suporta parágrafos separados por linha em branco, ou HTML.">${escapeHtml(a.conteudo || '')}</textarea></div>
+        <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="artPub" ${a.publicado ? 'checked' : ''} style="width:auto"> Publicar agora</label></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarArtigo('${a.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(a.id ? 'Editar artigo' : 'Novo artigo', html);
+}
+
+async function editarArtigo(id) {
+    const { data } = await db.from('artigos').select('*').eq('id', id).single();
+    if (data) abrirNovoArtigo(data);
+}
+
+async function salvarArtigo(id) {
+    const dados = {
+        titulo: document.getElementById('artTit').value,
+        slug: document.getElementById('artSlug').value,
+        resumo: document.getElementById('artRes').value || null,
+        conteudo: document.getElementById('artCont').value,
+        categoria: document.getElementById('artCat').value,
+        imagem_url: document.getElementById('artImg').value || null,
+        publicado: document.getElementById('artPub').checked,
+        autor_id: currentUser.id,
+        autor_nome: document.getElementById('userName').textContent
+    };
+    if (!dados.titulo || !dados.slug || !dados.conteudo) { toast('Título, slug e conteúdo são obrigatórios', 'error'); return; }
+    if (dados.publicado) dados.publicado_em = new Date().toISOString();
+    try {
+        if (id) await db.from('artigos').update(dados).eq('id', id);
+        else await db.from('artigos').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarArtigos();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirArtigo(id) {
+    if (!confirm('Excluir este artigo?')) return;
+    try { await db.from('artigos').delete().eq('id', id); toast('Excluído', 'success'); carregarArtigos(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ PARCEIROS GESTÃO ═══
+async function carregarParceirosGestao() {
+    try {
+        const { data } = await db.from('parceiros').select('*').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-parceiros-gestao');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum parceiro cadastrado</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Ramo</th><th>Endereço</th><th>Status</th><th>Ações</th></tr></thead><tbody>${data.map(p => `
+            <tr>
+                <td><strong>${escapeHtml(p.nome)}</strong></td>
+                <td>${escapeHtml(p.ramo || '—')}</td>
+                <td>${escapeHtml(p.endereco || '—')}</td>
+                <td><span class="status ${p.aprovado ? 'status-aprovado' : 'status-pendente'}">${p.aprovado ? 'Aprovado' : 'Pendente'}</span></td>
+                <td>
+                    <button class="btn btn-ghost btn-sm" onclick="editarParceiro('${p.id}')">✏️</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirParceiro('${p.id}')">🗑️</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovoParceiro(par) {
+    const p = par || { nome: '', ramo: '', descricao: '', endereco: '', cidade: 'Viana', bairro: '', imagem_url: '', aprovado: true, ativo: true };
+    const html = `
+        <div class="form-row">
+            <div class="form-group"><label>Nome *</label><input type="text" id="parNome" value="${escapeHtml(p.nome)}"></div>
+            <div class="form-group"><label>Ramo</label><input type="text" id="parRamo" value="${escapeHtml(p.ramo || '')}" placeholder="ex: Padaria, Farmácia"></div>
+        </div>
+        <div class="form-group"><label>Descrição</label><textarea id="parDesc" rows="2">${escapeHtml(p.descricao || '')}</textarea></div>
+        <div class="form-group"><label>Endereço completo</label><input type="text" id="parEnd" value="${escapeHtml(p.endereco || '')}"></div>
+        <div class="form-row">
+            <div class="form-group"><label>Bairro</label><input type="text" id="parBairro" value="${escapeHtml(p.bairro || '')}"></div>
+            <div class="form-group"><label>Cidade</label><input type="text" id="parCid" value="${escapeHtml(p.cidade || 'Viana')}"></div>
+        </div>
+        <div class="form-group"><label>URL da imagem</label><input type="text" id="parImg" value="${escapeHtml(p.imagem_url || '')}"></div>
+        <div class="form-row">
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="parApr" ${p.aprovado ? 'checked' : ''} style="width:auto"> Aprovado (visível)</label></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="parAtv" ${p.ativo !== false ? 'checked' : ''} style="width:auto"> Ativo</label></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarParceiro('${p.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(p.id ? 'Editar parceiro' : 'Novo parceiro', html);
+}
+
+async function editarParceiro(id) {
+    const { data } = await db.from('parceiros').select('*').eq('id', id).single();
+    if (data) abrirNovoParceiro(data);
+}
+
+async function salvarParceiro(id) {
+    const dados = {
+        nome: document.getElementById('parNome').value,
+        ramo: document.getElementById('parRamo').value || null,
+        descricao: document.getElementById('parDesc').value || null,
+        endereco: document.getElementById('parEnd').value || null,
+        cidade: document.getElementById('parCid').value || 'Viana',
+        bairro: document.getElementById('parBairro').value || null,
+        imagem_url: document.getElementById('parImg').value || null,
+        aprovado: document.getElementById('parApr').checked,
+        ativo: document.getElementById('parAtv').checked
+    };
+    if (!dados.nome) { toast('Nome é obrigatório', 'error'); return; }
+    try {
+        if (id) await db.from('parceiros').update(dados).eq('id', id);
+        else await db.from('parceiros').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarParceirosGestao();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirParceiro(id) {
+    if (!confirm('Excluir este parceiro?')) return;
+    try { await db.from('parceiros').delete().eq('id', id); toast('Excluído', 'success'); carregarParceirosGestao(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ CURSOS ═══
+async function carregarCursos() {
+    try {
+        const { data } = await db.from('cursos').select('*').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-cursos');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum curso</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Categoria</th><th>Carga</th><th>Status</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
+            <tr>
+                <td><strong>${escapeHtml(c.nome)}</strong></td>
+                <td>${escapeHtml(c.categoria || '—')}</td>
+                <td>${c.carga_horaria ? c.carga_horaria + 'h' : '—'}</td>
+                <td><span class="status ${c.publicado ? 'status-aprovado' : 'status-pendente'}">${c.publicado ? 'Publicado' : 'Rascunho'}</span></td>
+                <td>
+                    <button class="btn btn-ghost btn-sm" onclick="editarCurso('${c.id}')">✏️</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirCurso('${c.id}')">🗑️</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovoCurso(c) {
+    const cur = c || { nome: '', descricao: '', categoria: '', carga_horaria: 0, gratis: true, publicado: false };
+    const html = `
+        <div class="form-group"><label>Nome do curso *</label><input type="text" id="curNome" value="${escapeHtml(cur.nome)}"></div>
+        <div class="form-row">
+            <div class="form-group"><label>Categoria</label><input type="text" id="curCat" value="${escapeHtml(cur.categoria || '')}" placeholder="ex: Empreendedorismo"></div>
+            <div class="form-group"><label>Carga horária (horas)</label><input type="number" id="curCH" value="${cur.carga_horaria || 0}"></div>
+        </div>
+        <div class="form-group"><label>Descrição</label><textarea id="curDesc" rows="3">${escapeHtml(cur.descricao || '')}</textarea></div>
+        <div class="form-row">
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="curGratis" ${cur.gratis !== false ? 'checked' : ''} style="width:auto"> Gratuito</label></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="curPub" ${cur.publicado ? 'checked' : ''} style="width:auto"> Publicar</label></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarCurso('${cur.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(cur.id ? 'Editar curso' : 'Novo curso', html);
+}
+
+async function editarCurso(id) { const { data } = await db.from('cursos').select('*').eq('id', id).single(); if (data) abrirNovoCurso(data); }
+
+async function salvarCurso(id) {
+    const dados = {
+        nome: document.getElementById('curNome').value,
+        descricao: document.getElementById('curDesc').value || null,
+        categoria: document.getElementById('curCat').value || null,
+        carga_horaria: parseInt(document.getElementById('curCH').value) || null,
+        gratis: document.getElementById('curGratis').checked,
+        publicado: document.getElementById('curPub').checked
+    };
+    if (!dados.nome) { toast('Nome é obrigatório', 'error'); return; }
+    try {
+        if (id) await db.from('cursos').update(dados).eq('id', id);
+        else await db.from('cursos').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarCursos();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirCurso(id) {
+    if (!confirm('Excluir este curso?')) return;
+    try { await db.from('cursos').delete().eq('id', id); toast('Excluído', 'success'); carregarCursos(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ VOUCHERS ═══
+async function carregarVouchers() {
+    try {
+        const { data } = await db.from('vouchers').select('*, parceiros(nome)').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-vouchers');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum voucher</h3><p>Cadastre vouchers de parceiros para a carteirinha.</p></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Código</th><th>Título</th><th>Parceiro</th><th>Desconto</th><th>Validade</th><th>Usos</th><th>Ações</th></tr></thead><tbody>${data.map(v => `
+            <tr>
+                <td><code>${escapeHtml(v.codigo)}</code></td>
+                <td>${escapeHtml(v.titulo)}</td>
+                <td>${escapeHtml(v.parceiros?.nome || '—')}</td>
+                <td>${escapeHtml(v.desconto || '—')}</td>
+                <td style="font-size:.78rem">${v.validade ? new Date(v.validade).toLocaleDateString('pt-BR') : '—'}</td>
+                <td>${v.usos || 0}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="excluirVoucher('${v.id}')">🗑️</button></td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function abrirNovoVoucher() {
+    const { data: parceiros } = await db.from('parceiros').select('id, nome').eq('aprovado', true).eq('ativo', true);
+    if (!parceiros?.length) { toast('Cadastre parceiros antes de criar vouchers.', 'error'); return; }
+    const html = `
+        <div class="form-group"><label>Parceiro *</label><select id="vchPar"><option value="">Selecione…</option>${parceiros.map(p => `<option value="${p.id}">${escapeHtml(p.nome)}</option>`).join('')}</select></div>
+        <div class="form-row">
+            <div class="form-group"><label>Código *</label><input type="text" id="vchCod" placeholder="CONECTA10"></div>
+            <div class="form-group"><label>Desconto</label><input type="text" id="vchDesc" placeholder="10% OFF"></div>
+        </div>
+        <div class="form-group"><label>Título *</label><input type="text" id="vchTit" placeholder="10% de desconto em padaria"></div>
+        <div class="form-group"><label>Descrição</label><textarea id="vchD" rows="2"></textarea></div>
+        <div class="form-group"><label>Validade</label><input type="date" id="vchVal"></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarVoucher()">💾 Salvar</button>
+        </div>`;
+    abrirModal('Novo voucher', html);
+}
+
+async function salvarVoucher() {
+    const dados = {
+        parceiro_id: document.getElementById('vchPar').value,
+        codigo: document.getElementById('vchCod').value,
+        titulo: document.getElementById('vchTit').value,
+        descricao: document.getElementById('vchD').value || null,
+        desconto: document.getElementById('vchDesc').value || null,
+        validade: document.getElementById('vchVal').value || null,
+        ativo: true
+    };
+    if (!dados.parceiro_id || !dados.codigo || !dados.titulo) { toast('Parceiro, código e título são obrigatórios', 'error'); return; }
+    try {
+        await db.from('vouchers').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarVouchers();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirVoucher(id) {
+    if (!confirm('Excluir voucher?')) return;
+    try { await db.from('vouchers').delete().eq('id', id); toast('Excluído', 'success'); carregarVouchers(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ USUÁRIOS ═══
+let filtroTipo = '';
+async function carregarUsuarios() {
+    try {
+        const { data } = await db.from('perfis').select('*').order('criado_em', { ascending: false });
+        usuariosCache = data || [];
+        renderUsuarios();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function filtrarUsuarios(t, btn) {
+    filtroTipo = t;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderUsuarios();
+}
+
+function renderUsuarios() {
+    const data = filtroTipo ? usuariosCache.filter(u => u.tipo_perfil === filtroTipo) : usuariosCache;
+    const el = document.getElementById('lista-usuarios');
+    if (!data.length) { el.innerHTML = '<div class="empty"><h3>Nenhum usuário</h3></div>'; return; }
+    const tipoLbl = { pessoa_fisica: 'Cidadão', autonomo: 'Autônomo', empresa: 'Empresa', parceiro: 'Parceiro' };
+    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>CPF/CNPJ</th><th>Contato</th><th>Cidade</th><th>Status</th><th>Ações</th></tr></thead><tbody>${data.map(u => `
+        <tr>
+            <td><strong>${escapeHtml(u.nome)}</strong><div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml(u.email || '')}</div></td>
+            <td>${tipoLbl[u.tipo_perfil] || '—'}</td>
+            <td style="font-size:.78rem">${escapeHtml(u.cpf || u.cnpj || '—')}</td>
+            <td style="font-size:.78rem">${escapeHtml(u.whatsapp || '—')}</td>
+            <td>${escapeHtml(u.bairro || '')}, ${escapeHtml(u.cidade || '')}</td>
+            <td><span class="status ${u.bloqueado ? 'status-rejeitado' : 'status-aprovado'}">${u.bloqueado ? 'Bloqueado' : 'Ativo'}</span></td>
+            <td>
+                <a href="usuario.html?id=${u.id}" target="_blank" class="btn btn-ghost btn-sm">👁️</a>
+                <button class="btn btn-ghost btn-sm" onclick="editarUsuario('${u.id}')">✏️</button>
+                <button class="btn btn-${u.bloqueado ? 'success' : 'danger'} btn-sm" onclick="toggleBloqueio('${u.id}', ${!u.bloqueado})">${u.bloqueado ? '✓ Desbloquear' : '🚫 Bloquear'}</button>
+            </td>
+        </tr>`).join('')}</tbody></table></div>`;
+}
+
+async function editarUsuario(id) {
+    const { data: u } = await db.from('perfis').select('*').eq('id', id).single();
+    if (!u) return;
+    const html = `
+        <div class="form-row">
+            <div class="form-group"><label>Nome</label><input type="text" id="uNome" value="${escapeHtml(u.nome || '')}"></div>
+            <div class="form-group"><label>E-mail</label><input type="email" id="uEmail" value="${escapeHtml(u.email || '')}" readonly></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>WhatsApp</label><input type="text" id="uWpp" value="${escapeHtml(u.whatsapp || '')}"></div>
+            <div class="form-group"><label>Telefone</label><input type="text" id="uTel" value="${escapeHtml(u.telefone || '')}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>CPF</label><input type="text" id="uCpf" value="${escapeHtml(u.cpf || '')}"></div>
+            <div class="form-group"><label>CNPJ</label><input type="text" id="uCnpj" value="${escapeHtml(u.cnpj || '')}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Cidade</label><input type="text" id="uCid" value="${escapeHtml(u.cidade || '')}"></div>
+            <div class="form-group"><label>Bairro</label><input type="text" id="uBai" value="${escapeHtml(u.bairro || '')}"></div>
+        </div>
+        <div class="form-group"><label>Endereço</label><input type="text" id="uEnd" value="${escapeHtml(u.endereco || '')}"></div>
+        <div class="form-group"><label>Área de atuação</label><input type="text" id="uArea" value="${escapeHtml(u.area || '')}"></div>
+        <div class="form-group"><label>Tipo de perfil</label><select id="uTipo">
+            <option value="pessoa_fisica" ${u.tipo_perfil==='pessoa_fisica'?'selected':''}>Cidadão</option>
+            <option value="autonomo" ${u.tipo_perfil==='autonomo'?'selected':''}>Autônomo</option>
+            <option value="empresa" ${u.tipo_perfil==='empresa'?'selected':''}>Empresa</option>
+            <option value="parceiro" ${u.tipo_perfil==='parceiro'?'selected':''}>Parceiro</option>
+        </select></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarUsuario('${id}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(`Editar: ${u.nome}`, html);
+}
+
+async function salvarUsuario(id) {
+    const dados = {
+        nome: document.getElementById('uNome').value,
+        whatsapp: document.getElementById('uWpp').value,
+        telefone: document.getElementById('uTel').value || null,
+        cpf: document.getElementById('uCpf').value || null,
+        cnpj: document.getElementById('uCnpj').value || null,
+        cidade: document.getElementById('uCid').value,
+        bairro: document.getElementById('uBai').value || null,
+        endereco: document.getElementById('uEnd').value || null,
+        area: document.getElementById('uArea').value || null,
+        tipo_perfil: document.getElementById('uTipo').value
+    };
+    try {
+        await db.from('perfis').update(dados).eq('id', id);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarUsuarios();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function toggleBloqueio(id, bloquear) {
+    if (!confirm(bloquear ? 'Bloquear este usuário?' : 'Desbloquear este usuário?')) return;
+    try {
+        await db.from('perfis').update({ bloqueado: bloquear }).eq('id', id);
+        toast(bloquear ? '🚫 Bloqueado' : '✓ Desbloqueado', 'success');
+        carregarUsuarios();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ UTILS ═══
+function escapeHtml(s) {
+    return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ═══ INIT ═══
+(async () => {
+    const ok = await checarAcesso();
+    if (ok) {
+        carregarDashboard();
+    }
+})();
+</script>
+</body>
+</html>

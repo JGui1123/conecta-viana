@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vagas — Conecta Viana</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+    <style>
+        :root { --cn-ink: #0B1F1A; --cn-primary: #0F5132; --cn-primary-d: #0A3D24; --cn-primary-l: #E6F2EC; --cn-accent: #FFB81C; --cn-bone: #F8F5EE; --cn-paper: #FFFFFF; --cn-line: #E3DFD3; --cn-mute: #6B7280; --cn-success: #10B981; --cn-font-display: 'Sora', sans-serif; --cn-font-body: 'Inter', sans-serif; --cn-radius: 12px; --cn-shadow: 0 4px 16px rgba(10,22,40,.06); }
+        body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+        nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(247,245,240,.96); border-bottom: 1px solid var(--cn-line); }
+        .logo-link { display: flex; align-items: center; gap: .5rem; text-decoration: none; } .logo-link svg { width: 34px; height: 34px; } .logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); } .logo-txt span { color: var(--cn-primary); }
+        .nav-links { display: flex; gap: 1.75rem; list-style: none; } .nav-links a { font-size: .875rem; color: var(--cn-mute); text-decoration: none; } .nav-links a:hover, .nav-links a.active { color: var(--cn-ink); font-weight: 600; }
+        .btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
+        .filters { background: var(--cn-paper); padding: .85rem 2rem; border-bottom: 1px solid var(--cn-line); }
+        .filters-inner { max-width: 1160px; margin: 0 auto; display: flex; gap: .5rem; flex-wrap: wrap; }
+        .filter-btn { background: transparent; border: 1.5px solid var(--cn-line); color: var(--cn-mute); font-size: .8rem; padding: .38rem 1rem; border-radius: 20px; cursor: pointer; font-family: var(--cn-font-body); transition: all .2s; }
+        .filter-btn:hover, .filter-btn.active { background: var(--cn-primary); border-color: var(--cn-primary); color: #fff; }
+        .page-wrap { max-width: 1160px; margin: 0 auto; padding: 2rem; }
+        .vagas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+        .vaga-card { background: var(--cn-paper); border: 1.5px solid var(--cn-line); border-radius: var(--cn-radius); padding: 1.5rem; transition: all .22s; text-decoration: none; color: var(--cn-ink); display: block; }
+        .vaga-card:hover { box-shadow: var(--cn-shadow); transform: translateY(-2px); }
+        .vaga-empresa { font-size: .78rem; color: var(--cn-mute); margin-bottom: .4rem; }
+        .vaga-titulo { font-family: var(--cn-font-display); font-size: 1.08rem; font-weight: 700; margin-bottom: .4rem; }
+        .vaga-local { font-size: .82rem; color: var(--cn-mute); margin-bottom: 1rem; }
+        .vaga-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--cn-line); padding-top: 1rem; }
+        .vaga-salario { font-family: var(--cn-font-display); font-size: 1rem; font-weight: 700; }
+        @media (max-width: 900px) { .nav-links { display: none; } }
+    </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="logo-link"><svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg><span class="logo-txt">Conecta</span></a>
+    <ul class="nav-links"><li><a href="chamados.html">Chamados</a></li><li><a href="marketplace.html">Serviços</a></li><li><a href="vagas.html" class="active">Vagas</a></li><li><a href="capacitacao.html">Capacitação</a></li><li><a href="carteirinha.html">Carteirinha</a></li></ul>
+    <div class="nav-actions"><a href="login.html" class="btn-nav">Entrar ↗</a></div>
+</nav>
+<div class="filters"><div class="filters-inner">
+    <button class="filter-btn active" onclick="filtrar('')">🔖 Todas</button>
+    <button class="filter-btn" onclick="filtrar('Viana')">📍 Viana</button>
+    <button class="filter-btn" onclick="filtrar('Cajari')">📍 Cajari</button>
+    <button class="filter-btn" onclick="filtrar('Matinha')">📍 Matinha</button>
+    <button class="filter-btn" onclick="filtrar('Vitória do Mearim')">📍 Vitória</button>
+</div></div>
+<div class="page-wrap"><div class="vagas-grid" id="vagasGrid"></div></div>
+
+<script>
+    const SUPABASE_URL = window.CONECTA_SUPABASE_URL;
+    const SUPABASE_KEY = window.CONECTA_SUPABASE_KEY;
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let todas = [], filtro = '';
+
+    async function carregar() {
+        const { data } = await db.from('vagas').select('*').eq('aprovada', true).eq('ativa', true).order('criado_em', { ascending: false });
+
+        // FALLBACK DEMO — usa vagas de demonstração se o banco estiver vazio
+        todas = (data && data.length) ? data : [
+            { id:'v1', titulo:'Recepcionista bilíngue', empresa:'Clínica Vida Plena', cidade:'Viana', area:'Saúde', tipo_contrato:'CLT', salario:'R$ 1.500', descricao:'Atendimento ao público, agendamento de consultas, organização da recepção.' },
+            { id:'v2', titulo:'Auxiliar de cozinha', empresa:'Restaurante Sabor da Terra', cidade:'Viana', area:'Gastronomia', tipo_contrato:'CLT', salario:'R$ 1.412 + benefícios', descricao:'Preparo de saladas, sobremesas, apoio ao cozinheiro principal. Início imediato.' },
+            { id:'v3', titulo:'Vendedor(a) de balcão', empresa:'Loja Vianense Modas', cidade:'Viana', area:'Vendas', tipo_contrato:'CLT', salario:'R$ 1.412 + comissão', descricao:'Atendimento ao cliente em loja física. Experiência em moda feminina é diferencial.' },
+            { id:'v4', titulo:'Motorista categoria D', empresa:'Transportes Maracu', cidade:'Viana', area:'Logística', tipo_contrato:'CLT', salario:'R$ 2.200', descricao:'Transporte escolar municipal. CNH D obrigatória. EAR e curso de transporte escolar.' },
+            { id:'v5', titulo:'Pedreiro', empresa:'Construtora Baixada', cidade:'Viana', area:'Construção', tipo_contrato:'Diária', salario:'R$ 180/diária', descricao:'Obra residencial no Centro de Viana. Início imediato. Experiência comprovada.' },
+            { id:'v6', titulo:'Auxiliar administrativo', empresa:'Prefeitura de Viana · Estágio', cidade:'Viana', area:'Administrativo', tipo_contrato:'PJ', salario:'R$ 900 bolsa', descricao:'Estágio remunerado em secretaria municipal. Cursando administração ou afins.' },
+            { id:'v7', titulo:'Atendente de farmácia', empresa:'Farmácia Saúde+', cidade:'Viana', area:'Saúde', tipo_contrato:'CLT', salario:'R$ 1.412', descricao:'Atendimento balcão, organização de prateleiras, controle básico de estoque.' },
+            { id:'v8', titulo:'Operador(a) de caixa', empresa:'Supermercado Bom Preço', cidade:'Viana', area:'Vendas', tipo_contrato:'CLT', salario:'R$ 1.412 + VR', descricao:'Atendimento, operação de caixa, balanço diário. Curso de caixa é diferencial.' },
+            { id:'v9', titulo:'Professor(a) de Inglês', empresa:'Escola Aprender Mais', cidade:'Viana', area:'Educação', tipo_contrato:'PJ', salario:'R$ 35/hora-aula', descricao:'Turmas de criança e adolescente. Sextas e sábados. Material fornecido.' },
+            { id:'v10', titulo:'Vigia noturno', empresa:'Segurança Viana Ltda', cidade:'Viana', area:'Segurança', tipo_contrato:'CLT', salario:'R$ 1.600 + adicional noturno', descricao:'Escala 12x36, posto fixo em condomínio. Curso de vigilante atualizado.' },
+            { id:'v11', titulo:'Diarista', empresa:'Família Cardoso', cidade:'Viana', area:'Limpeza', tipo_contrato:'Diária', salario:'R$ 130/diária + transporte', descricao:'2x por semana, casa de família. Bairro Centro. Almoço incluído.' },
+            { id:'v12', titulo:'Auxiliar de pedreiro', empresa:'Reformas Maracu', cidade:'Matinha', area:'Construção', tipo_contrato:'Diária', salario:'R$ 130/diária', descricao:'Obra em Matinha. Saída de Viana com transporte garantido.' }
+        ];
+        renderizar();
+    }
+    carregar();
+
+    function filtrar(c) {
+        filtro = c;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        renderizar();
+    }
+
+    function renderizar() {
+        const grid = document.getElementById('vagasGrid');
+        const lista = filtro ? todas.filter(v => v.cidade === filtro) : todas;
+        if (!lista.length) {
+            grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--cn-mute)">Nenhuma vaga encontrada.</p>';
+            return;
+        }
+        grid.innerHTML = lista.map(v => `
+            <a href="#" class="vaga-card">
+                <div class="vaga-empresa">${v.empresa}</div>
+                <h3 class="vaga-titulo">${v.titulo}</h3>
+                <div class="vaga-local">📍 ${v.cidade} · ${v.area} · ${v.tipo_contrato}</div>
+                <div class="vaga-footer">
+                    <div class="vaga-salario">${v.salario || 'A combinar'}</div>
+                    <span style="color:var(--cn-primary);font-weight:600;font-size:.82rem">Candidatar-se →</span>
+                </div>
+            </a>
+        `).join('');
+    }
+</script>
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script src="conecta-realtime.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carteirinha Virtual — Conecta Viana</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+    <style>
+        :root { --cn-ink: #0B1F1A; --cn-primary: #0F5132; --cn-primary-d: #0A3D24; --cn-primary-l: #E6F2EC; --cn-accent: #FFB81C; --cn-bone: #F8F5EE; --cn-paper: #FFFFFF; --cn-line: #E3DFD3; --cn-mute: #6B7280; --cn-success: #10B981; --cn-font-display: 'Sora', sans-serif; --cn-font-body: 'Inter', sans-serif; --cn-radius: 12px; --cn-shadow: 0 4px 16px rgba(10,22,40,.06); }
+        body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+        nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(247,245,240,.96); border-bottom: 1px solid var(--cn-line); }
+        .logo-link { display: flex; align-items: center; gap: .5rem; text-decoration: none; } .logo-link svg { width: 34px; height: 34px; } .logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); } .logo-txt span { color: var(--cn-primary); }
+        .nav-links { display: flex; gap: 1.75rem; list-style: none; } .nav-links a { font-size: .875rem; color: var(--cn-mute); text-decoration: none; } .nav-links a:hover, .nav-links a.active { color: var(--cn-ink); font-weight: 600; }
+        .btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
+        .page-wrap { max-width: 1000px; margin: 0 auto; padding: 2.5rem 2rem; }
+        .page-header { text-align: center; margin-bottom: 2.5rem; } .ph-tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; color: var(--cn-primary); margin-bottom: .6rem; } .ph-title { font-family: var(--cn-font-display); font-size: 2rem; font-weight: 600; margin-bottom: .6rem; } .ph-sub { font-size: .92rem; color: var(--cn-mute); }
+        .vouchers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+        .voucher { background: var(--cn-paper); border: 1.5px solid var(--cn-line); border-radius: var(--cn-radius); padding: 1.25rem; transition: all .2s; } .voucher:hover { box-shadow: var(--cn-shadow); transform: translateY(-2px); }
+        .voucher-desconto { font-family: var(--cn-font-display); font-size: 1.8rem; font-weight: 700; color: var(--cn-primary); } .voucher-tipo { font-size: .65rem; font-weight: 700; background: var(--cn-primary-l); color: var(--cn-primary); padding: 3px 9px; border-radius: 20px; } .voucher-parceiro { font-size: .9rem; font-weight: 600; margin: .5rem 0; } .voucher-codigo { background: var(--cn-bone); border: 1px dashed var(--cn-line); border-radius: 6px; padding: .5rem; font-family: monospace; text-align: center; margin: .75rem 0; } .voucher-validade { font-size: .7rem; color: var(--cn-mute); text-align: center; }
+        @media (max-width: 900px) { .nav-links { display: none; } }
+    </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="logo-link"><svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg><span class="logo-txt">Conecta</span></a>
+    <ul class="nav-links"><li><a href="chamados.html">Chamados</a></li><li><a href="marketplace.html">Serviços</a></li><li><a href="vagas.html">Vagas</a></li><li><a href="capacitacao.html">Capacitação</a></li><li><a href="carteirinha.html" class="active">Carteirinha</a></li></ul>
+    <div class="nav-actions"><a href="login.html" class="btn-nav">Entrar ↗</a></div>
+</nav>
+<div class="page-wrap">
+    <div class="page-header"><div class="ph-tag">Carteirinha Virtual</div><h1 class="ph-title">Seus benefícios</h1><p class="ph-sub">Vouchers exclusivos para estabelecimentos parceiros.</p></div>
+    <div class="vouchers-grid" id="vouchersGrid"></div>
+</div>
+
+<script>
+    const SUPABASE_URL = window.CONECTA_SUPABASE_URL;
+    const SUPABASE_KEY = window.CONECTA_SUPABASE_KEY;
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function carregar() {
+        const { data } = await db.from('vouchers').select('*').eq('ativo', true).order('criado_em', { ascending: false });
+        const grid = document.getElementById('vouchersGrid');
+
+        // FALLBACK DEMO — usa vouchers de demonstração se o banco estiver vazio
+        const vouchers = (data && data.length) ? data : [
+            { desconto:'25%', tipo:'Desconto', parceiro_nome:'Farmácia Saúde+', categoria:'Saúde', codigo:'CONECTA25', validade:'2026-12-31' },
+            { desconto:'15%', tipo:'Desconto', parceiro_nome:'Padaria Sabor do Maracu', categoria:'Alimentação', codigo:'PAOQUENTE15', validade:'2026-12-31' },
+            { desconto:'10%', tipo:'Desconto', parceiro_nome:'Mercadinho Bom Preço', categoria:'Mercearia', codigo:'BOMPRECO10', validade:'2026-12-31' },
+            { desconto:'R$ 10 OFF', tipo:'Crédito', parceiro_nome:'Restaurante Sabor da Terra', categoria:'Alimentação', codigo:'SABOR10', validade:'2026-08-31' },
+            { desconto:'30%', tipo:'Desconto', parceiro_nome:'Salão Beleza Pura', categoria:'Beleza', codigo:'BELEZA30', validade:'2026-12-31' },
+            { desconto:'1ª aula', tipo:'Brinde', parceiro_nome:'Academia FitViana', categoria:'Saúde', codigo:'FITVIANA', validade:'2026-12-31' },
+            { desconto:'5%', tipo:'Desconto', parceiro_nome:'Posto Maracu · Combustível', categoria:'Automotivo', codigo:'COMBUSTIVEL5', validade:'2026-12-31' },
+            { desconto:'20%', tipo:'Desconto', parceiro_nome:'Consultório Odonto Dr. Costa', categoria:'Saúde', codigo:'ODONTOCN', validade:'2026-12-31' },
+            { desconto:'Frete grátis', tipo:'Brinde', parceiro_nome:'Loja Vianense Modas', categoria:'Vestuário', codigo:'FRETEGRATIS', validade:'2026-12-31' },
+            { desconto:'10%', tipo:'Desconto', parceiro_nome:'Cursos da Conecta', categoria:'Educação', codigo:'EDUCA10', validade:'2027-12-31' }
+        ];
+
+        if (!vouchers.length) {
+            grid.innerHTML = '<p style="text-align:center;padding:3rem;color:var(--cn-mute)">Nenhum voucher disponível.</p>';
+            return;
+        }
+        grid.innerHTML = vouchers.map(v => `
+            <div class="voucher">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div class="voucher-desconto">${v.desconto}</div>
+                    <div class="voucher-tipo">${v.tipo}</div>
+                </div>
+                <div class="voucher-parceiro">${v.parceiro_nome}</div>
+                ${v.categoria ? `<div style="font-size:.75rem;color:var(--cn-mute);margin-bottom:.5rem">📂 ${v.categoria}</div>` : ''}
+                <div class="voucher-codigo">${v.codigo}</div>
+                ${v.validade ? `<div class="voucher-validade">Válido até ${new Date(v.validade).toLocaleDateString('pt-BR')}</div>` : ''}
+            </div>
+        `).join('');
+    }
+    carregar();
+</script>
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script src="conecta-realtime.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>

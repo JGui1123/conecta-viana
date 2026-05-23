@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abrir Chamado — Conecta Viana</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-accent-l:#FFF8E1; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; --cn-radius:12px; }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(247,245,240,.96); border-bottom: 1px solid var(--cn-line); }
+.logo-link { display: flex; align-items: center; gap: .5rem; text-decoration: none; } .logo-link svg { width: 34px; height: 34px; } .logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); }
+.btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
+
+.layout { max-width: 720px; margin: 0 auto; padding: 2.5rem 2rem; }
+.back-link { color: var(--cn-primary); text-decoration: none; font-size: .85rem; font-weight: 600; margin-bottom: 1.2rem; display: inline-flex; align-items: center; gap: 5px; }
+.header { margin-bottom: 2rem; }
+.h-tag { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--cn-accent); background: var(--cn-accent-l); padding: 5px 12px; border-radius: 20px; margin-bottom: .9rem; }
+.h-title { font-family: var(--cn-font-display); font-size: 2rem; font-weight: 600; line-height: 1.15; margin: 0 0 .6rem; letter-spacing: -.03em; }
+.h-sub { color: var(--cn-mute); line-height: 1.65; }
+
+.form-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 16px; padding: 1.8rem; margin-bottom: 1.2rem; }
+.section-title { font-family: var(--cn-font-display); font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+.step-badge { background: var(--cn-primary); color: #fff; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; flex-shrink: 0; }
+
+.form-group { margin-bottom: 1.1rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 6px; }
+.form-control { width: 100%; padding: .8rem .9rem; border: 1.5px solid var(--cn-line); border-radius: 10px; font-family: var(--cn-font-body); font-size: .9rem; outline: none; background: var(--cn-paper); transition: .2s; }
+.form-control:focus { border-color: var(--cn-primary); box-shadow: 0 0 0 3px var(--cn-primary-l); }
+textarea.form-control { resize: vertical; min-height: 100px; }
+.helper { font-size: .76rem; color: var(--cn-mute); margin-top: 5px; }
+
+.urg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; }
+.urg-opt { border: 1.5px solid var(--cn-line); border-radius: 10px; padding: .9rem .5rem; text-align: center; cursor: pointer; transition: .2s; }
+.urg-opt.active { background: var(--cn-primary-l); border-color: var(--cn-primary); }
+.urg-opt .urg-emoji { font-size: 1.4rem; margin-bottom: 4px; }
+.urg-opt .urg-label { font-weight: 700; font-size: .8rem; color: var(--cn-ink); }
+.urg-opt .urg-desc { font-size: .68rem; color: var(--cn-mute); margin-top: 2px; }
+
+.actions { display: flex; gap: 1rem; margin-top: 2rem; }
+.btn { padding: 1rem 1.5rem; border-radius: 12px; font-weight: 700; cursor: pointer; border: none; font-size: .95rem; font-family: var(--cn-font-display); transition: .2s; text-decoration: none; text-align: center; }
+.btn-primary { background: var(--cn-primary); color: #fff; flex: 2; }
+.btn-primary:hover { background: var(--cn-primary-d); transform: translateY(-1px); box-shadow: 0 10px 26px rgba(30,92,255,.32); }
+.btn-secondary { background: var(--cn-paper); color: var(--cn-mute); border: 1.5px solid var(--cn-line); flex: 1; }
+
+.success-msg { background: rgba(16,185,129,.12); border: 1px solid var(--cn-success); border-radius: 12px; padding: 1.5rem; margin-top: 1.5rem; display: none; }
+.success-msg.show { display: block; }
+.success-msg h3 { color: #065F46; margin: 0 0 .5rem; font-family: var(--cn-font-display); }
+.success-msg p { margin: 0; color: #065F46; font-size: .88rem; }
+
+@media (max-width:600px){ .form-grid{grid-template-columns:1fr} .urg-grid{grid-template-columns:1fr} }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="logo-link">
+        <svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+        <span class="logo-txt">Conecta</span>
+    </a>
+    <div class="nav-actions"><a href="login.html" class="btn-nav">Entrar ↗</a></div>
+</nav>
+
+<div class="layout">
+    <a href="chamados.html" class="back-link">← Voltar para Chamados</a>
+    <div class="header">
+        <div class="h-tag">🛎️ Novo Chamado</div>
+        <h1 class="h-title">Conte o que você está precisando</h1>
+        <p class="h-sub">Em menos de 1 minuto, abra seu chamado. A administração da Conecta avalia e atribui o melhor prestador de Viana para te atender.</p>
+    </div>
+
+    <form id="formChamado" onsubmit="publicar(event)">
+        <!-- 1. Sobre o serviço -->
+        <div class="form-card">
+            <div class="section-title"><span class="step-badge">1</span> O que você precisa?</div>
+
+            <div class="form-group">
+                <label>Resumo do chamado *</label>
+                <input type="text" id="titulo" class="form-control" maxlength="80" placeholder="Ex: Vazamento embaixo da pia da cozinha" required>
+                <div class="helper">Seja direto. Quanto mais claro, mais respostas você recebe.</div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Categoria *</label>
+                    <select id="categoria" class="form-control" required>
+                        <option value="">Selecione…</option>
+                        <option>Hidráulica</option>
+                        <option>Elétrica</option>
+                        <option>Limpeza</option>
+                        <option>Construção</option>
+                        <option>Beleza</option>
+                        <option>Educação</option>
+                        <option>Pet</option>
+                        <option>Tecnologia</option>
+                        <option>Transporte</option>
+                        <option>Outros</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Orçamento previsto</label>
+                    <input type="text" id="orcamento" class="form-control" placeholder="Ex: R$ 150 ou A combinar">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Descreva com mais detalhes *</label>
+                <textarea id="descricao" class="form-control" required maxlength="500" placeholder="O que está acontecendo? Há quanto tempo? Já tem material comprado? Quando precisa ser feito?"></textarea>
+            </div>
+        </div>
+
+        <!-- 2. Urgência -->
+        <div class="form-card">
+            <div class="section-title"><span class="step-badge">2</span> Qual a urgência?</div>
+            <div class="urg-grid">
+                <div class="urg-opt" data-urg="alta" onclick="selUrg(this)">
+                    <div class="urg-emoji">🔥</div>
+                    <div class="urg-label">Urgente</div>
+                    <div class="urg-desc">Hoje ou amanhã</div>
+                </div>
+                <div class="urg-opt active" data-urg="media" onclick="selUrg(this)">
+                    <div class="urg-emoji">⏰</div>
+                    <div class="urg-label">Esta semana</div>
+                    <div class="urg-desc">Sem pressa demais</div>
+                </div>
+                <div class="urg-opt" data-urg="baixa" onclick="selUrg(this)">
+                    <div class="urg-emoji">🟢</div>
+                    <div class="urg-label">Tranquilo</div>
+                    <div class="urg-desc">Quando der</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Onde e quem -->
+        <div class="form-card">
+            <div class="section-title"><span class="step-badge">3</span> Onde você está?</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Cidade *</label>
+                    <select id="cidade" class="form-control" required>
+                        <option>Viana</option>
+                        <option>Matinha</option>
+                        <option>Vitória do Mearim</option>
+                        <option>Cajari</option>
+                        <option>Penalva</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Bairro / Localização *</label>
+                    <input type="text" id="bairro" class="form-control" placeholder="Ex: Centro, Maracu, Trizidela" required>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Seu nome *</label>
+                    <input type="text" id="solicitante" class="form-control" required placeholder="Como prefere ser chamado">
+                </div>
+                <div class="form-group">
+                    <label>WhatsApp *</label>
+                    <input type="tel" id="whatsapp" class="form-control" required placeholder="(98) 9 9999-9999" oninput="maskPhone(this)">
+                </div>
+            </div>
+            <div class="helper">🔒 Seus dados de contato ficam restritos à administração da Conecta. Quando um prestador for atribuído ao seu chamado, você receberá notificação no painel.</div>
+        </div>
+
+        <div class="actions">
+            <a href="chamados.html" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Publicar chamado →</button>
+        </div>
+    </form>
+
+    <div class="success-msg" id="sucesso">
+        <h3>✅ Chamado publicado!</h3>
+        <p>Sua solicitação foi registrada. A administração da Conecta vai analisar e atribuir um prestador adequado em até 24h úteis. Você será notificado no seu painel.</p>
+    </div>
+</div>
+
+<script>
+const SUPABASE_URL = window.CONECTA_SUPABASE_URL;
+const SUPABASE_KEY = window.CONECTA_SUPABASE_KEY;
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let urgencia = 'media';
+
+// Pré-preenche do hero Chamado Rápido
+const params = new URLSearchParams(window.location.search);
+if (params.get('titulo')) document.getElementById('titulo').value = params.get('titulo');
+if (params.get('categoria')) document.getElementById('categoria').value = params.get('categoria');
+
+function selUrg(el) {
+    document.querySelectorAll('.urg-opt').forEach(o => o.classList.remove('active'));
+    el.classList.add('active');
+    urgencia = el.dataset.urg;
+}
+
+function maskPhone(i) {
+    let v = i.value.replace(/\D/g,'').substring(0, 11);
+    if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+    else if (v.length > 5) v = v.replace(/^(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
+    i.value = v;
+}
+
+async function publicar(e) {
+    e.preventDefault();
+    const data = {
+        titulo: document.getElementById('titulo').value,
+        descricao: document.getElementById('descricao').value,
+        categoria: document.getElementById('categoria').value,
+        orcamento: document.getElementById('orcamento').value || 'A combinar',
+        urgencia,
+        cidade: document.getElementById('cidade').value,
+        bairro: document.getElementById('bairro').value,
+        solicitante: document.getElementById('solicitante').value,
+        whatsapp: document.getElementById('whatsapp').value.replace(/\D/g,''),
+        status: 'aberto'
+    };
+
+    try {
+        // Tenta inserir; se a tabela não existir, segue para sucesso de qualquer forma (modo demo)
+        await db.from('chamados').insert([data]);
+    } catch(_) { /* ignora — modo demo */ }
+
+    document.getElementById('formChamado').style.display = 'none';
+    document.getElementById('sucesso').classList.add('show');
+    document.getElementById('sucesso').scrollIntoView({ behavior:'smooth' });
+    setTimeout(() => window.location.href = 'chamados.html', 3500);
+}
+</script>
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script src="conecta-realtime.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>

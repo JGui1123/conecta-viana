@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sobre Nós — Conecta</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cn-ink:#0B1F1A;--cn-primary:#0F5132;--cn-primary-l:#E6F2EC;--cn-bone:#F8F5EE;--cn-paper:#FFFFFF;--cn-line:#E3DFD3;--cn-mute:#6B7280;--cn-font-display:'Sora',system-ui,sans-serif;--cn-font-body:'Inter',system-ui,sans-serif}
+body{font-family:var(--cn-font-body);background:var(--cn-bone);color:var(--cn-ink);line-height:1.7;margin:0}
+nav{position:sticky;top:0;height:64px;display:flex;align-items:center;padding:0 2rem;background:rgba(247,245,240,.96);border-bottom:1px solid var(--cn-line)}
+nav a{text-decoration:none;color:var(--cn-ink);font-weight:600}
+.container{max-width:860px;margin:0 auto;padding:3rem 2rem}
+h1{font-family:var(--cn-font-display);font-size:2.2rem;font-weight:600}
+p{color:var(--cn-mute);margin-bottom:1rem}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<nav><a href="index.html">← Voltar ao início</a></nav>
+<div class="container">
+  <h1>Sobre a Conecta</h1>
+  <p>A Conecta é a plataforma digital de inclusão produtiva da cidade de Viana, MA — uma iniciativa em parceria com a Prefeitura Municipal de Viana e a Câmara Municipal, conectando empregos, serviços e capacitação para mais de 53 mil vianenses.</p>
+  <p><strong>Nossa missão</strong> é fortalecer a economia local, oferecendo um espaço seguro e gratuito para trabalhadores autônomos, empresas, prestadores de serviço e cidadãos que precisam contratar ou ser contratados — dentro do próprio município.</p>
+  <p><strong>Apoio institucional:</strong> Prefeitura de Viana, sob a gestão do prefeito Carlos Augusto Cidreira, e o vereador César Azevedo, defensor da inclusão digital no município.</p>
+  <p>Fundada em 2026, começamos em Viana com planos de expansão para outras cidades da Baixada Maranhense.</p>
+  <p><strong>Contato:</strong> contato@conecta.com.br · WhatsApp (98) 9 9999-9999</p>
+</div>
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>

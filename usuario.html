@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfil — Conecta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bordo:#A0282E; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; }
+* { box-sizing: border-box; }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+
+.login-gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.gate-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 18px; padding: 3rem; max-width: 460px; text-align: center; box-shadow: 0 16px 40px rgba(11,31,26,.08); }
+.gate-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--cn-primary-l); margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.gate-card h2 { font-family: var(--cn-font-display); margin: 0 0 .8rem; font-size: 1.5rem; }
+.gate-card p { color: var(--cn-mute); line-height: 1.6; margin-bottom: 1.8rem; }
+.gate-card .btn { display: inline-block; padding: .9rem 2rem; background: var(--cn-primary); color: #fff; border-radius: 10px; text-decoration: none; font-weight: 700; font-family: var(--cn-font-display); }
+
+.hero-perfil { background: linear-gradient(135deg, var(--cn-primary) 0%, #1F8A56 100%); color: #fff; padding: 3rem 2rem 5rem; position: relative; overflow: hidden; }
+.hero-perfil::after { content: ''; position: absolute; top: -50%; right: -10%; width: 60%; height: 200%; background: radial-gradient(circle, rgba(255,184,28,.15), transparent 60%); }
+.hero-inner { max-width: 960px; margin: 0 auto; position: relative; z-index: 1; display: flex; gap: 2rem; align-items: center; }
+.perfil-foto { width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.15); border: 4px solid rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; font-family: var(--cn-font-display); font-weight: 700; font-size: 2.4rem; flex-shrink: 0; overflow: hidden; }
+.perfil-foto img { width: 100%; height: 100%; object-fit: cover; }
+.perfil-info h1 { font-family: var(--cn-font-display); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; margin: 0 0 .4rem; letter-spacing: -.02em; }
+.perfil-tag { display: inline-block; background: rgba(255,184,28,.18); color: var(--cn-accent); border: 1px solid rgba(255,184,28,.3); padding: 4px 12px; border-radius: 20px; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .6rem; }
+.perfil-meta { font-size: .92rem; opacity: .85; }
+.perfil-stars { display: flex; align-items: center; gap: 8px; margin-top: .8rem; font-size: .9rem; }
+.stars-display { color: var(--cn-accent); font-size: 1.1rem; }
+
+.layout { max-width: 960px; margin: -2.5rem auto 3rem; padding: 0 2rem; position: relative; z-index: 2; display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+.card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 16px; padding: 1.8rem; }
+.card h2 { font-family: var(--cn-font-display); margin: 0 0 1rem; font-size: 1.1rem; font-weight: 700; }
+.card p { line-height: 1.7; color: var(--cn-ink); margin: 0; }
+
+.info-line { display: flex; gap: 10px; padding: .6rem 0; border-bottom: 1px solid var(--cn-line); font-size: .9rem; }
+.info-line:last-child { border-bottom: none; }
+.info-line strong { color: var(--cn-mute); font-weight: 500; min-width: 90px; font-size: .82rem; }
+.info-line span { flex: 1; color: var(--cn-ink); }
+
+.btn-acao { width: 100%; padding: .85rem; background: var(--cn-primary); color: #fff; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: var(--cn-font-display); font-size: .88rem; text-decoration: none; display: block; text-align: center; margin-top: .5rem; transition: .2s; }
+.btn-acao:hover { background: var(--cn-primary-d); }
+.btn-acao.secundario { background: transparent; color: var(--cn-primary); border: 1.5px solid var(--cn-primary); }
+.btn-acao.secundario:hover { background: var(--cn-primary-l); }
+
+.comentarios-block { margin-top: 1.5rem; }
+.comentario-form textarea { width: 100%; padding: .9rem 1rem; border: 1.5px solid var(--cn-line); border-radius: 10px; outline: none; font-family: inherit; font-size: .88rem; resize: vertical; min-height: 90px; }
+.comentario-form textarea:focus { border-color: var(--cn-primary); }
+.comentario-form button { margin-top: .6rem; padding: .7rem 1.4rem; background: var(--cn-primary); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: var(--cn-font-display); font-size: .85rem; }
+.aprovacao-msg { background: var(--cn-primary-l); border: 1px solid #BFE4D0; color: var(--cn-primary-d); padding: .8rem 1rem; border-radius: 8px; font-size: .82rem; margin-top: .8rem; line-height: 1.5; }
+
+.comentario { padding: 1rem 0; border-bottom: 1px solid var(--cn-line); }
+.comentario:last-child { border-bottom: none; }
+.com-head { display: flex; gap: 10px; align-items: center; margin-bottom: .5rem; }
+.com-av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--cn-primary), #1F8A56); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .82rem; font-family: var(--cn-font-display); }
+.com-nome { font-weight: 700; font-size: .88rem; }
+.com-data { font-size: .72rem; color: var(--cn-mute); }
+.com-texto { font-size: .9rem; color: var(--cn-ink); line-height: 1.6; }
+.empty-coms { text-align: center; padding: 2rem; color: var(--cn-mute); font-size: .88rem; }
+
+.cn-btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.4rem; border-radius: 8px; text-decoration: none; }
+
+@media (max-width: 800px) {
+    .hero-inner { flex-direction: column; text-align: center; }
+    .layout { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- GATE: bloqueia acesso sem login -->
+<div id="loginGate" class="login-gate" style="display:none">
+    <div class="gate-card">
+        <div class="gate-icon">🔒</div>
+        <h2>Acesso restrito</h2>
+        <p>Os perfis de usuários só podem ser visualizados por quem está logado na plataforma. Faça login ou crie uma conta gratuita.</p>
+        <a href="login.html" class="btn">Entrar / Criar conta</a>
+    </div>
+</div>
+
+<!-- CONTEÚDO DO PERFIL -->
+<div id="conteudoPerfil" style="display:none">
+    <div data-conecta-nav></div>
+
+    <div id="perfilNotFound" style="display:none;padding:5rem 2rem;text-align:center">
+        <h2 style="font-family:var(--cn-font-display)">Perfil não encontrado</h2>
+        <p style="color:var(--cn-mute)">O usuário que você buscou não existe ou foi removido.</p>
+        <a href="index.html" class="cn-btn-nav" style="display:inline-block;margin-top:1rem">← Voltar</a>
+    </div>
+
+    <div id="perfilConteudo" style="display:none">
+        <section class="hero-perfil">
+            <div class="hero-inner">
+                <div class="perfil-foto" id="perfilFoto"></div>
+                <div class="perfil-info">
+                    <span class="perfil-tag" id="perfilTipo"></span>
+                    <h1 id="perfilNome"></h1>
+                    <div class="perfil-meta" id="perfilMeta"></div>
+                    <div class="perfil-stars" id="perfilStars" style="display:none">
+                        <span class="stars-display" id="perfilStarsValor"></span>
+                        <span id="perfilStarsCount" style="opacity:.85"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="layout">
+            <div>
+                <div class="card" id="cartaCard" style="display:none">
+                    <h2>📝 Carta de apresentação</h2>
+                    <p id="cartaTexto"></p>
+                </div>
+
+                <div class="card" id="bioCard" style="display:none;margin-top:1.5rem">
+                    <h2>👤 Sobre</h2>
+                    <p id="bioTexto"></p>
+                </div>
+
+                <div class="card comentarios-block" style="margin-top:1.5rem">
+                    <h2>💬 Comentários e recomendações</h2>
+
+                    <div class="comentario-form" id="formComentario" style="margin-bottom:1.5rem">
+                        <textarea id="comentarioTexto" placeholder="Deixe um comentário sobre este profissional..." maxlength="800"></textarea>
+                        <button onclick="enviarComentario()">Publicar comentário</button>
+                        <div class="aprovacao-msg">ℹ️ Seu comentário passará por moderação da administração antes de ficar visível.</div>
+                    </div>
+
+                    <div id="listaComentarios"></div>
+                </div>
+            </div>
+
+            <aside>
+                <div class="card">
+                    <h2>ℹ️ Informações</h2>
+                    <div class="info-line"><strong>Perfil</strong> <span id="infoTipo"></span></div>
+                    <div class="info-line" id="infoAreaLine" style="display:none"><strong>Área</strong> <span id="infoArea"></span></div>
+                    <div class="info-line"><strong>Cidade</strong> <span id="infoCidade"></span></div>
+                    <div class="info-line" id="infoBairroLine" style="display:none"><strong>Bairro</strong> <span id="infoBairro"></span></div>
+                    <div class="info-line"><strong>Cadastro</strong> <span id="infoCadastro"></span></div>
+
+                    <a href="abrir-chamado.html" class="btn-acao" id="btnAbrirChamado" style="display:none">🛎️ Abrir chamado nessa área</a>
+                    <a href="reclamacao.html" class="btn-acao secundario" style="margin-top:.8rem">⚠️ Reportar este perfil</a>
+                </div>
+
+                <div class="card" id="redesCard" style="display:none;margin-top:1.5rem">
+                    <h2>🔗 Redes</h2>
+                    <div id="redesLista" style="font-size:.88rem;line-height:1.8"></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div data-conecta-footer></div>
+    <div data-conecta-chatbot></div>
+</div>
+
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script>
+const db = window.criarSupabaseClient();
+const params = new URLSearchParams(window.location.search);
+const targetUserId = params.get('id');
+let currentUser = null;
+let perfilData = null;
+
+(async function init() {
+    // Verifica autenticação
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) {
+        document.getElementById('loginGate').style.display = 'flex';
+        return;
+    }
+    currentUser = session.user;
+    document.getElementById('conteudoPerfil').style.display = 'block';
+
+    if (!targetUserId) {
+        document.getElementById('perfilNotFound').style.display = 'block';
+        return;
+    }
+
+    await carregarPerfil();
+    await carregarComentarios();
+})();
+
+async function carregarPerfil() {
+    try {
+        const { data, error } = await db.from('perfis').select('*').eq('id', targetUserId).single();
+        if (error || !data) {
+            document.getElementById('perfilNotFound').style.display = 'block';
+            return;
+        }
+        perfilData = data;
+    } catch (err) {
+        document.getElementById('perfilNotFound').style.display = 'block';
+        return;
+    }
+
+    document.getElementById('perfilConteudo').style.display = 'block';
+
+    // Foto / iniciais
+    const fotoEl = document.getElementById('perfilFoto');
+    if (perfilData.foto_url) {
+        fotoEl.innerHTML = `<img src="${perfilData.foto_url}" alt="${perfilData.nome}">`;
+    } else {
+        fotoEl.textContent = perfilData.nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    }
+
+    const tipoLabel = { pessoa_fisica: 'Cidadão', autonomo: 'Profissional Autônomo', empresa: 'Empresa', parceiro: 'Parceiro' };
+    document.getElementById('perfilTipo').textContent = tipoLabel[perfilData.tipo_perfil] || 'Usuário';
+    document.getElementById('perfilNome').textContent = perfilData.nome;
+
+    const meta = [];
+    if (perfilData.area) meta.push(perfilData.area);
+    if (perfilData.bairro || perfilData.cidade) meta.push([perfilData.bairro, perfilData.cidade].filter(Boolean).join(', '));
+    document.getElementById('perfilMeta').textContent = meta.join(' · ');
+
+    // Avaliações
+    if (perfilData.avaliacoes_count > 0) {
+        const media = parseFloat(perfilData.avaliacao_media);
+        document.getElementById('perfilStars').style.display = 'flex';
+        document.getElementById('perfilStarsValor').textContent = '★'.repeat(Math.round(media)) + '☆'.repeat(5 - Math.round(media));
+        document.getElementById('perfilStarsCount').textContent = `${media.toFixed(1)} · ${perfilData.avaliacoes_count} ${perfilData.avaliacoes_count === 1 ? 'avaliação' : 'avaliações'}`;
+    }
+
+    // Carta de apresentação
+    if (perfilData.carta_apresentacao) {
+        document.getElementById('cartaCard').style.display = 'block';
+        document.getElementById('cartaTexto').textContent = perfilData.carta_apresentacao;
+    }
+
+    // Bio
+    if (perfilData.bio) {
+        document.getElementById('bioCard').style.display = 'block';
+        document.getElementById('bioTexto').textContent = perfilData.bio;
+    }
+
+    // Sidebar info
+    document.getElementById('infoTipo').textContent = tipoLabel[perfilData.tipo_perfil] || '—';
+    if (perfilData.area) {
+        document.getElementById('infoAreaLine').style.display = 'flex';
+        document.getElementById('infoArea').textContent = perfilData.area;
+    }
+    document.getElementById('infoCidade').textContent = perfilData.cidade || 'Viana';
+    if (perfilData.bairro) {
+        document.getElementById('infoBairroLine').style.display = 'flex';
+        document.getElementById('infoBairro').textContent = perfilData.bairro;
+    }
+    document.getElementById('infoCadastro').textContent = new Date(perfilData.criado_em).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+    if (perfilData.tipo_perfil === 'autonomo' || perfilData.tipo_perfil === 'empresa') {
+        document.getElementById('btnAbrirChamado').style.display = 'block';
+    }
+
+    // Redes sociais
+    const redes = [];
+    if (perfilData.instagram) redes.push(`📷 <a href="https://instagram.com/${perfilData.instagram.replace(/^@/,'')}" target="_blank" rel="noopener" style="color:var(--cn-primary);text-decoration:none">@${perfilData.instagram.replace(/^@/,'')}</a>`);
+    if (perfilData.site_pessoal) {
+        const url = perfilData.site_pessoal.startsWith('http') ? perfilData.site_pessoal : 'https://' + perfilData.site_pessoal;
+        redes.push(`🌐 <a href="${url}" target="_blank" rel="noopener" style="color:var(--cn-primary);text-decoration:none">${perfilData.site_pessoal.replace(/^https?:\/\//,'')}</a>`);
+    }
+    if (redes.length) {
+        document.getElementById('redesCard').style.display = 'block';
+        document.getElementById('redesLista').innerHTML = redes.join('<br>');
+    }
+
+    // Se for o próprio usuário, esconde formulário de comentário
+    if (currentUser.id === targetUserId) {
+        document.getElementById('formComentario').style.display = 'none';
+    }
+}
+
+async function carregarComentarios() {
+    let comentarios = [];
+    try {
+        const { data } = await db.from('comentarios_perfil')
+            .select('*')
+            .eq('perfil_id', targetUserId)
+            .eq('aprovado', true)
+            .order('criado_em', { ascending: false });
+        comentarios = data || [];
+    } catch (_) {}
+
+    const el = document.getElementById('listaComentarios');
+    if (!comentarios.length) {
+        el.innerHTML = '<div class="empty-coms">Nenhum comentário ainda. Seja o primeiro!</div>';
+        return;
+    }
+    el.innerHTML = comentarios.map(c => {
+        const ini = (c.autor_nome || '?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+        return `<div class="comentario">
+            <div class="com-head">
+                <div class="com-av">${ini}</div>
+                <div>
+                    <div class="com-nome">${c.autor_nome || 'Usuário'}</div>
+                    <div class="com-data">${new Date(c.criado_em).toLocaleDateString('pt-BR')}</div>
+                </div>
+            </div>
+            <div class="com-texto">${escapeHtml(c.conteudo)}</div>
+        </div>`;
+    }).join('');
+}
+
+function escapeHtml(s) {
+    return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+async function enviarComentario() {
+    const txt = document.getElementById('comentarioTexto').value.trim();
+    if (!txt) { alert('Escreva um comentário primeiro.'); return; }
+    if (txt.length < 10) { alert('Comentário muito curto.'); return; }
+
+    // Pega nome do autor
+    let autorNome = currentUser.user_metadata?.nome || 'Usuário';
+    try {
+        const { data: pf } = await db.from('perfis').select('nome').eq('id', currentUser.id).single();
+        if (pf?.nome) autorNome = pf.nome;
+    } catch(_) {}
+
+    try {
+        await db.from('comentarios_perfil').insert([{
+            perfil_id: targetUserId,
+            autor_id: currentUser.id,
+            autor_nome: autorNome,
+            conteudo: txt,
+            aprovado: false
+        }]);
+        document.getElementById('comentarioTexto').value = '';
+        alert('✅ Comentário enviado!\n\nEle passará pela moderação da administração e ficará visível em breve.');
+    } catch (err) {
+        alert('Erro ao enviar: ' + (err.message || 'tente novamente'));
+    }
+}
+</script>
+</body>
+</html>

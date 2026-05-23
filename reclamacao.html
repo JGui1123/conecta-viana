@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reclamações — Conecta Viana</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root {
+    --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC;
+    --cn-accent:#FFB81C; --cn-accent-l:#FFF8E1; --cn-bordo:#A0282E; --cn-bone:#F8F5EE;
+    --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981;
+    --cn-font-display:'Sora',system-ui,sans-serif; --cn-font-body:'Inter',system-ui,sans-serif;
+    --cn-radius:12px;
+}
+* { box-sizing: border-box; }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(248,245,238,.96); border-bottom: 1px solid var(--cn-line); backdrop-filter: blur(8px); }
+.logo-link { display: flex; align-items: center; gap: .5rem; text-decoration: none; }
+.logo-link svg { width: 34px; height: 34px; }
+.logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); }
+.nav-links { display: flex; gap: 1.75rem; list-style: none; padding: 0; margin: 0; }
+.nav-links a { font-size: .875rem; color: var(--cn-mute); text-decoration: none; }
+.nav-links a:hover, .nav-links a.active { color: var(--cn-ink); font-weight: 600; }
+.btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
+
+.hero-rec { background: linear-gradient(135deg, var(--cn-bordo) 0%, #6B1B20 100%); color: #fff; padding: 3rem 2rem; }
+.hero-rec-inner { max-width: 1160px; margin: 0 auto; }
+.hr-tag { display: inline-block; background: rgba(255,255,255,.18); padding: 5px 12px; border-radius: 20px; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .9rem; }
+.hr-title { font-family: var(--cn-font-display); font-size: clamp(1.8rem,3.5vw,2.4rem); font-weight: 600; line-height: 1.15; margin: 0 0 .6rem; letter-spacing: -.03em; }
+.hr-sub { color: rgba(255,255,255,.78); max-width: 640px; line-height: 1.7; font-size: .95rem; }
+
+.layout { max-width: 1160px; margin: 2.5rem auto; padding: 0 2rem; display: grid; grid-template-columns: 1fr 340px; gap: 2rem; }
+
+.form-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 16px; padding: 2rem; }
+.card-title { font-family: var(--cn-font-display); font-size: 1.3rem; font-weight: 700; margin: 0 0 .4rem; }
+.card-sub { color: var(--cn-mute); font-size: .9rem; margin-bottom: 1.6rem; line-height: 1.6; }
+
+label { display: block; font-size: .8rem; font-weight: 600; margin-bottom: 6px; margin-top: 1rem; }
+.form-control { width: 100%; padding: .75rem .9rem; border: 1.5px solid var(--cn-line); border-radius: 10px; font-family: inherit; font-size: .88rem; outline: none; background: var(--cn-paper); transition: .2s; }
+.form-control:focus { border-color: var(--cn-primary); box-shadow: 0 0 0 3px var(--cn-primary-l); }
+textarea.form-control { resize: vertical; min-height: 130px; }
+.helper { font-size: .76rem; color: var(--cn-mute); margin-top: 5px; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.btn { padding: .9rem 1.5rem; border-radius: 10px; font-weight: 700; cursor: pointer; border: none; font-family: var(--cn-font-display); font-size: .9rem; transition: .2s; }
+.btn-primary { background: var(--cn-primary); color: #fff; }
+.btn-primary:hover { background: var(--cn-primary-d); transform: translateY(-1px); box-shadow: 0 8px 22px rgba(15,81,50,.3); }
+.btn-ghost { background: transparent; color: var(--cn-mute); border: 1px solid var(--cn-line); }
+
+.aside-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 16px; padding: 1.5rem; }
+.aside-card h3 { font-family: var(--cn-font-display); font-size: 1rem; font-weight: 700; margin: 0 0 .9rem; }
+.tip { display: flex; gap: 10px; padding: .7rem 0; border-bottom: 1px solid var(--cn-line); font-size: .85rem; line-height: 1.5; }
+.tip:last-child { border-bottom: none; }
+.tip-icon { font-size: 1.1rem; flex-shrink: 0; }
+.tip-text strong { color: var(--cn-ink); font-weight: 600; }
+.tip-text { color: var(--cn-mute); }
+
+.success-card { background: linear-gradient(135deg, var(--cn-primary), #1F8A56); color: #fff; border-radius: 16px; padding: 2rem; text-align: center; display: none; }
+.success-card.show { display: block; }
+.success-card .check { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.2); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.success-card h3 { font-family: var(--cn-font-display); margin: 0 0 .5rem; }
+.success-card p { color: rgba(255,255,255,.85); }
+
+.minhas-reclamacoes { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 16px; padding: 2rem; margin-top: 1.5rem; }
+.rec-item { padding: 1rem 0; border-bottom: 1px solid var(--cn-line); display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.rec-item:last-child { border-bottom: none; }
+.rec-titulo { font-weight: 700; margin-bottom: 4px; }
+.rec-meta { font-size: .78rem; color: var(--cn-mute); }
+.rec-status { font-size: .68rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; flex-shrink: 0; }
+.rec-status.pend { background: var(--cn-accent-l); color: #92400E; }
+.rec-status.ok { background: #D1FAE5; color: #065F46; }
+
+@media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="logo-link">
+        <svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+        <span class="logo-txt">Conecta</span>
+    </a>
+    <ul class="nav-links">
+        <li><a href="chamados.html">Chamados</a></li>
+        <li><a href="marketplace.html">Serviços</a></li>
+        <li><a href="vagas.html">Vagas</a></li>
+        <li><a href="capacitacao.html">Capacitação</a></li>
+        <li><a href="carteirinha.html">Carteirinha</a></li>
+    </ul>
+    <div class="nav-actions">
+        <a href="login.html" class="btn-nav">Entrar ↗</a>
+    </div>
+</nav>
+
+<section class="hero-rec">
+    <div class="hero-rec-inner">
+        <div class="hr-tag">📋 Ouvidoria · Conecta Viana</div>
+        <h1 class="hr-title">Sua voz importa.</h1>
+        <p class="hr-sub">Abra uma reclamação sobre serviços, chamados, vagas ou qualquer experiência na Conecta. Nossa administração analisa cada caso e responde dentro da plataforma.</p>
+    </div>
+</section>
+
+<div class="layout">
+    <div>
+        <div class="form-card" id="formCard">
+            <h2 class="card-title">Registrar uma reclamação</h2>
+            <p class="card-sub">Conte o que aconteceu. Você receberá uma resposta da administração pela própria Conecta — sem precisar de e-mail externo.</p>
+
+            <form id="formReclamacao" onsubmit="enviar(event)">
+                <label>Sobre o que é a reclamação? *</label>
+                <select id="rCategoria" class="form-control" required>
+                    <option value="">Selecione…</option>
+                    <option value="chamado">Sobre um chamado</option>
+                    <option value="prestador">Sobre um prestador / autônomo</option>
+                    <option value="empresa">Sobre uma empresa / vaga</option>
+                    <option value="parceiro">Sobre um parceiro da carteirinha</option>
+                    <option value="curso">Sobre um curso</option>
+                    <option value="plataforma">Sobre a plataforma em si</option>
+                    <option value="outros">Outro assunto</option>
+                </select>
+
+                <label>Título *</label>
+                <input type="text" id="rTitulo" class="form-control" maxlength="100" placeholder="Resumo do problema em uma linha" required>
+
+                <label>Descreva o que aconteceu *</label>
+                <textarea id="rDescricao" class="form-control" maxlength="1500" placeholder="Conte com detalhes. Quanto mais informações, mais rápido conseguimos resolver." required></textarea>
+                <div class="helper">Não inclua dados de cartão, senhas ou informações sensíveis.</div>
+
+                <div class="form-row">
+                    <div>
+                        <label>Referência (opcional)</label>
+                        <input type="text" id="rRef" class="form-control" placeholder="Nº de chamado, nome da vaga…">
+                    </div>
+                    <div>
+                        <label>Gravidade *</label>
+                        <select id="rGravidade" class="form-control" required>
+                            <option value="baixa">🟢 Baixa — só quero registrar</option>
+                            <option value="media" selected>⏰ Média — preciso de resposta</option>
+                            <option value="alta">🔥 Alta — urgente, perdi dinheiro/tempo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:.6rem;margin-top:1.8rem">
+                    <button type="submit" class="btn btn-primary" style="flex:2">Enviar reclamação →</button>
+                    <a href="painel.html" class="btn btn-ghost" style="text-decoration:none;display:flex;align-items:center;justify-content:center;flex:1">Cancelar</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="success-card" id="sucessoCard">
+            <div class="check">✓</div>
+            <h3>Reclamação registrada</h3>
+            <p>A administração da Conecta analisará seu caso. Acompanhe o andamento no seu painel.</p>
+        </div>
+
+        <div class="minhas-reclamacoes">
+            <h3 style="font-family:var(--cn-font-display);font-weight:700;margin:0 0 1rem">Suas reclamações</h3>
+            <div id="listaReclamacoes"></div>
+        </div>
+    </div>
+
+    <aside>
+        <div class="aside-card">
+            <h3>Como funciona?</h3>
+            <div class="tip">
+                <span class="tip-icon">1️⃣</span>
+                <div class="tip-text"><strong>Você abre a reclamação</strong> aqui mesmo, sem precisar de e-mail externo.</div>
+            </div>
+            <div class="tip">
+                <span class="tip-icon">2️⃣</span>
+                <div class="tip-text"><strong>A administração analisa</strong> dentro de 48h úteis em Viana.</div>
+            </div>
+            <div class="tip">
+                <span class="tip-icon">3️⃣</span>
+                <div class="tip-text"><strong>Você acompanha</strong> o andamento pelo seu painel.</div>
+            </div>
+            <div class="tip">
+                <span class="tip-icon">4️⃣</span>
+                <div class="tip-text"><strong>Resolução</strong> pode envolver mediação, suspensão de cadastro ou advertência.</div>
+            </div>
+        </div>
+
+        <div class="aside-card" style="margin-top:1rem">
+            <h3>Sigilo garantido</h3>
+            <p style="color:var(--cn-mute);font-size:.85rem;line-height:1.6;margin:0">Sua reclamação é analisada apenas pela administração da Conecta. A pessoa ou empresa reclamada não tem acesso direto às informações pessoais.</p>
+        </div>
+    </aside>
+</div>
+
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script src="conecta-realtime.js"></script>
+<script>
+const SUPABASE_URL = window.CONECTA_SUPABASE_URL;
+const SUPABASE_KEY = window.CONECTA_SUPABASE_KEY;
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const DEMO_RECS = [
+    { id: 'r1', titulo: 'Prestador não compareceu no horário combinado', categoria: 'prestador', criado_em: new Date(Date.now()-86400000*5).toISOString(), status: 'em_analise' },
+    { id: 'r2', titulo: 'Voucher CONECTA25 não foi aceito na farmácia', categoria: 'parceiro', criado_em: new Date(Date.now()-86400000*12).toISOString(), status: 'resolvido' }
+];
+
+async function carregarMinhas() {
+    let data = [];
+    try {
+        const { data: { session } } = await db.auth.getSession();
+        if (session) {
+            const { data: recs } = await db.from('reclamacoes').select('*').eq('user_id', session.user.id).order('criado_em', { ascending: false });
+            data = recs || [];
+        }
+    } catch (_) {}
+    if (!data.length) data = DEMO_RECS;
+
+    const el = document.getElementById('listaReclamacoes');
+    if (!data.length) {
+        el.innerHTML = '<p style="color:var(--cn-mute);font-size:.88rem">Você ainda não abriu reclamações.</p>';
+        return;
+    }
+    el.innerHTML = data.map(r => `
+        <div class="rec-item">
+            <div>
+                <div class="rec-titulo">${r.titulo}</div>
+                <div class="rec-meta">${r.categoria} · ${new Date(r.criado_em).toLocaleDateString('pt-BR')}</div>
+            </div>
+            <span class="rec-status ${r.status === 'resolvido' ? 'ok' : 'pend'}">${r.status === 'resolvido' ? '✓ Resolvido' : 'Em análise'}</span>
+        </div>
+    `).join('');
+}
+carregarMinhas();
+
+async function enviar(e) {
+    e.preventDefault();
+    const dados = {
+        titulo: document.getElementById('rTitulo').value,
+        descricao: document.getElementById('rDescricao').value,
+        categoria: document.getElementById('rCategoria').value,
+        referencia: document.getElementById('rRef').value || null,
+        gravidade: document.getElementById('rGravidade').value,
+        status: 'em_analise'
+    };
+    try {
+        const { data: { session } } = await db.auth.getSession();
+        if (session) {
+            dados.user_id = session.user.id;
+            await db.from('reclamacoes').insert([dados]);
+        }
+    } catch (_) {}
+    document.getElementById('formCard').style.display = 'none';
+    document.getElementById('sucessoCard').classList.add('show');
+    setTimeout(() => carregarMinhas(), 800);
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 200);
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acesso — Conecta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-mute-2:#9CA3AF; --cn-success:#10B981; --cn-danger:#EF4444; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; }
+* { box-sizing: border-box; }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; min-height: 100vh; }
+.split { min-height: 100vh; display: grid; grid-template-columns: 1fr 560px; }
+.split-left { background: linear-gradient(135deg, #0B1F1A 0%, #0A3D24 60%, #0F5132 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 3rem; color: #fff; }
+.split-left::before { content: ''; position: absolute; top: -20%; right: -20%; width: 70%; height: 70%; background: radial-gradient(circle, rgba(255,184,28,.25), transparent 60%); }
+.left-top { position: relative; z-index: 1; }
+.left-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.left-logo svg { width: 44px; height: 44px; }
+.left-logo-txt { font-family: var(--cn-font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; }
+.left-content { position: relative; z-index: 1; max-width: 480px; }
+.left-tag { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--cn-accent); background: rgba(255,184,28,.15); border: 1px solid rgba(255,184,28,.3); padding: 6px 14px; border-radius: 20px; margin-bottom: 1.4rem; }
+.left-title { font-family: var(--cn-font-display); font-size: clamp(2rem, 3.6vw, 2.8rem); font-weight: 300; line-height: 1.1; letter-spacing: -.03em; margin: 0 0 1rem; }
+.left-title em { font-style: normal; font-weight: 700; color: var(--cn-accent); }
+.left-sub { font-size: 1rem; color: rgba(255,255,255,.78); line-height: 1.7; margin-bottom: 2.5rem; }
+.left-bullets { display: flex; flex-direction: column; gap: 1rem; }
+.left-bullet { display: flex; gap: 14px; align-items: flex-start; }
+.left-bullet-icon { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,.1); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; border: 1px solid rgba(255,255,255,.1); }
+.left-bullet-title { font-family: var(--cn-font-display); font-weight: 600; margin-bottom: 3px; }
+.left-bullet-desc { font-size: .85rem; color: rgba(255,255,255,.65); line-height: 1.5; }
+.left-foot { position: relative; z-index: 1; font-size: .78rem; color: rgba(255,255,255,.5); }
+
+.split-right { display: flex; align-items: flex-start; justify-content: center; padding: 2rem 2.5rem; background: var(--cn-paper); overflow-y: auto; }
+.form-wrap { width: 100%; max-width: 460px; padding-top: 1rem; padding-bottom: 2rem; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--cn-mute); text-decoration: none; font-size: .82rem; margin-bottom: 1.5rem; font-weight: 500; }
+.back-link:hover { color: var(--cn-ink); }
+.tabs { display: flex; gap: 4px; background: var(--cn-bone); border-radius: 12px; padding: 4px; margin-bottom: 2rem; }
+.tab { flex: 1; padding: .7rem; border: none; border-radius: 9px; cursor: pointer; font-weight: 600; color: var(--cn-mute); transition: .25s; background: transparent; font-size: .88rem; font-family: var(--cn-font-body); }
+.tab.active { background: var(--cn-paper); color: var(--cn-primary); box-shadow: 0 2px 8px rgba(11,31,26,.06); }
+
+h2.form-title { font-family: var(--cn-font-display); font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; margin: 0 0 .3rem; }
+.form-sub { color: var(--cn-mute); font-size: .9rem; margin-bottom: 1.6rem; line-height: 1.5; }
+
+.alert { padding: .8rem 1rem; border-radius: 10px; font-size: .82rem; margin-bottom: 1rem; display: none; line-height: 1.5; }
+.alert.show { display: flex; gap: 10px; align-items: flex-start; }
+.alert-err { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+.alert-ok { background: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
+
+.perfil-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; margin-bottom: 1.5rem; }
+.perfil-opt { border: 1.5px solid var(--cn-line); border-radius: 12px; padding: 1rem .4rem; cursor: pointer; text-align: center; transition: .2s; background: var(--cn-paper); }
+.perfil-opt:hover { border-color: var(--cn-primary-l); }
+.perfil-opt.active { border-color: var(--cn-primary); background: var(--cn-primary-l); }
+.perfil-opt .pi-emoji { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+.perfil-opt .pi-label { font-weight: 700; font-size: .72rem; color: var(--cn-ink); }
+.perfil-opt .pi-desc { font-size: .65rem; color: var(--cn-mute); margin-top: 2px; line-height: 1.3; }
+
+.section-divider { display: flex; align-items: center; gap: 10px; margin: 1.8rem 0 .8rem; font-size: .72rem; font-weight: 700; color: var(--cn-mute); text-transform: uppercase; letter-spacing: .12em; }
+.section-divider::after { content: ''; flex: 1; height: 1px; background: var(--cn-line); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.form-row-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .8rem; }
+.form-group { margin-bottom: .85rem; }
+label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: .35rem; color: var(--cn-ink); }
+label .opt { color: var(--cn-mute); font-weight: 400; font-size: .72rem; }
+input, select, textarea { width: 100%; padding: .72rem .9rem; border: 1.5px solid var(--cn-line); border-radius: 10px; outline: none; font-family: inherit; background: var(--cn-paper); font-size: .88rem; transition: .2s; color: var(--cn-ink); }
+input:focus, select:focus, textarea:focus { border-color: var(--cn-primary); box-shadow: 0 0 0 3px var(--cn-primary-l); }
+input::placeholder, textarea::placeholder { color: var(--cn-mute-2); }
+textarea { resize: vertical; min-height: 80px; }
+
+.password-wrap { position: relative; }
+.toggle-pass { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--cn-mute); font-size: .85rem; padding: 4px; }
+.password-strength { display: flex; gap: 4px; margin-top: 6px; }
+.ps-bar { flex: 1; height: 4px; background: var(--cn-line); border-radius: 2px; transition: background .2s; }
+.ps-bar.s1 { background: #EF4444; } .ps-bar.s2 { background: #F59E0B; } .ps-bar.s3 { background: #10B981; }
+.ps-label { font-size: .72rem; margin-top: 4px; color: var(--cn-mute); }
+
+.hidden { display: none !important; }
+
+.btn-main { width: 100%; padding: .95rem; background: var(--cn-primary); color: #fff; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: .25s; margin-top: .8rem; font-family: var(--cn-font-display); font-size: .92rem; }
+.btn-main:hover:not(:disabled) { background: var(--cn-primary-d); transform: translateY(-1px); box-shadow: 0 10px 26px rgba(15,81,50,.32); }
+.btn-main:disabled { opacity: .6; cursor: not-allowed; }
+.btn-loading { display: inline-block; width: 14px; height: 14px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin .6s linear infinite; margin-right: 8px; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.forgot-row { display: flex; justify-content: space-between; align-items: center; margin-top: -.3rem; margin-bottom: .8rem; }
+.forgot-link { color: var(--cn-primary); font-size: .78rem; text-decoration: none; font-weight: 600; }
+.check-row { display: flex; align-items: flex-start; gap: 8px; margin: .8rem 0 .4rem; }
+.check-row input[type="checkbox"] { width: auto; margin-top: 3px; }
+.check-row label { font-size: .78rem; color: var(--cn-mute); font-weight: 400; line-height: 1.5; cursor: pointer; margin: 0; }
+.check-row a { color: var(--cn-primary); font-weight: 600; text-decoration: none; }
+.foot-link { text-align: center; font-size: .85rem; color: var(--cn-mute); margin-top: 1.5rem; }
+.foot-link a { color: var(--cn-primary); font-weight: 600; text-decoration: none; }
+
+.success-screen { text-align: center; padding: 1.5rem 0; }
+.success-icon { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--cn-success), #059669); margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: #fff; box-shadow: 0 12px 30px rgba(16,185,129,.3); }
+
+@media (max-width: 900px) {
+    .split { grid-template-columns: 1fr; }
+    .split-left { display: none; }
+    .split-right { padding: 1.5rem; }
+    .form-row, .form-row-3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="split">
+    <div class="split-left">
+        <div class="left-top">
+            <a href="index.html" class="left-logo">
+                <svg width="44" height="44" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+                <span class="left-logo-txt">Conecta</span>
+            </a>
+        </div>
+        <div class="left-content">
+            <div class="left-tag" id="leftTag">Plataforma de Inclusão Produtiva</div>
+            <h1 class="left-title">Conectando pessoas a <em>oportunidades reais</em>.</h1>
+            <p class="left-sub">Sua conta na Conecta dá acesso a chamados, vagas, serviços e cursos gratuitos.</p>
+            <div class="left-bullets">
+                <div class="left-bullet"><div class="left-bullet-icon">🛎️</div><div><div class="left-bullet-title">Abra chamados</div><div class="left-bullet-desc">Profissionais locais qualificados respondem.</div></div></div>
+                <div class="left-bullet"><div class="left-bullet-icon">💼</div><div><div class="left-bullet-title">Encontre vagas e clientes</div><div class="left-bullet-desc">Vagas, freelas e prestadores cadastrados.</div></div></div>
+                <div class="left-bullet"><div class="left-bullet-icon">🎓</div><div><div class="left-bullet-title">Capacite-se gratuitamente</div><div class="left-bullet-desc">Cursos com certificado dos parceiros.</div></div></div>
+            </div>
+        </div>
+        <div class="left-foot" id="leftFoot">© Conecta. Plataforma de inclusão produtiva.</div>
+    </div>
+
+    <div class="split-right">
+        <div class="form-wrap">
+            <a href="index.html" class="back-link">← Voltar ao início</a>
+
+            <div class="tabs">
+                <button class="tab active" id="btn-login" onclick="switchTab('login')">Entrar</button>
+                <button class="tab" id="btn-cadastro" onclick="switchTab('cadastro')">Criar Conta</button>
+            </div>
+
+            <div class="alert alert-err" id="alertErr">⚠️ <span id="alertErrMsg"></span></div>
+            <div class="alert alert-ok" id="alertOk">✅ <span id="alertOkMsg"></span></div>
+
+            <!-- LOGIN -->
+            <div id="section-login">
+                <h2 class="form-title">Bem-vindo de volta</h2>
+                <p class="form-sub">Acesse sua conta para abrir chamados, ver candidaturas e mais.</p>
+
+                <form onsubmit="handleLogin(event)" autocomplete="on">
+                    <div class="form-group">
+                        <label for="lemail">E-mail</label>
+                        <input type="email" id="lemail" name="email" autocomplete="email" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lsenha">Senha</label>
+                        <div class="password-wrap">
+                            <input type="password" id="lsenha" name="current-password" autocomplete="current-password" placeholder="Sua senha" required minlength="6">
+                            <button type="button" class="toggle-pass" onclick="togglePass('lsenha', this)">👁</button>
+                        </div>
+                    </div>
+                    <div class="forgot-row">
+                        <label class="check-row" style="margin:0">
+                            <input type="checkbox" id="lembrar" checked style="width:14px;height:14px;margin:0">
+                            <span style="font-size:.78rem;color:var(--cn-mute)">Lembrar de mim</span>
+                        </label>
+                        <a href="#" class="forgot-link" onclick="esqueciSenha(event)">Esqueci minha senha</a>
+                    </div>
+                    <button type="submit" class="btn-main" id="btnLogin">Entrar →</button>
+                </form>
+                <p class="foot-link">Não tem uma conta? <a href="#" onclick="switchTab('cadastro');return false">Cadastre-se grátis</a></p>
+            </div>
+
+            <!-- CADASTRO -->
+            <div id="section-cadastro" class="hidden">
+                <h2 class="form-title">Crie sua conta gratuita</h2>
+                <p class="form-sub">Cadastro completo em ~2 minutos. Sem custo.</p>
+
+                <label style="margin-bottom:.6rem">Você é:</label>
+                <div class="perfil-grid">
+                    <div class="perfil-opt active" onclick="setPerfil('pessoa_fisica', this)">
+                        <span class="pi-emoji">🧑</span>
+                        <div class="pi-label">Cidadão</div>
+                        <div class="pi-desc">Quero contratar e abrir chamados</div>
+                    </div>
+                    <div class="perfil-opt" onclick="setPerfil('autonomo', this)">
+                        <span class="pi-emoji">🔧</span>
+                        <div class="pi-label">Autônomo</div>
+                        <div class="pi-desc">Sou prestador de serviço</div>
+                    </div>
+                    <div class="perfil-opt" onclick="setPerfil('empresa', this)">
+                        <span class="pi-emoji">🏢</span>
+                        <div class="pi-label">Empresa</div>
+                        <div class="pi-desc">Tenho CNPJ</div>
+                    </div>
+                </div>
+
+                <form onsubmit="handleCadastro(event)" autocomplete="on">
+
+                    <!-- Identificação -->
+                    <div class="section-divider">Identificação</div>
+
+                    <div class="form-group">
+                        <label id="labelNome">Nome completo</label>
+                        <input type="text" id="cnome" autocomplete="name" placeholder="João da Silva" required>
+                    </div>
+
+                    <div class="form-group hidden" id="razaoSocialWrapper">
+                        <label>Razão Social <span class="opt">(se diferente do nome fantasia)</span></label>
+                        <input type="text" id="crazao" placeholder="Empresa LTDA">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group" id="cpfWrapper">
+                            <label>CPF *</label>
+                            <input type="text" id="ccpf" placeholder="000.000.000-00" oninput="maskCPF(this)" maxlength="14">
+                        </div>
+                        <div class="form-group hidden" id="cnpjWrapper">
+                            <label>CNPJ *</label>
+                            <input type="text" id="ccnpj" placeholder="00.000.000/0000-00" oninput="maskCNPJ(this)" maxlength="18">
+                        </div>
+                    </div>
+
+                    <div class="form-group hidden" id="areaWrapper">
+                        <label id="labelArea">Área de atuação *</label>
+                        <select id="carea" onchange="toggleOutro()">
+                            <option value="">Selecione…</option>
+                            <option>Hidráulica</option>
+                            <option>Elétrica</option>
+                            <option>Construção / Reforma</option>
+                            <option>Limpeza / Faxina</option>
+                            <option>Beleza / Estética</option>
+                            <option>Educação / Aulas</option>
+                            <option>Saúde / Cuidados</option>
+                            <option>Tecnologia</option>
+                            <option>Transporte</option>
+                            <option>Gastronomia</option>
+                            <option>Pet</option>
+                            <option>Vendas / Comércio</option>
+                            <option>Administrativo</option>
+                            <option>Logística</option>
+                            <option>Eventos</option>
+                            <option>Costura / Confecção</option>
+                            <option value="Outro">Outro…</option>
+                        </select>
+                    </div>
+                    <div class="form-group hidden" id="outroWrapper">
+                        <label>Especifique a área</label>
+                        <input type="text" id="cOutroArea" placeholder="Sua área de atuação">
+                    </div>
+
+                    <!-- Contato -->
+                    <div class="section-divider">Contato</div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>E-mail *</label>
+                            <input type="email" id="cemail" autocomplete="email" placeholder="seu@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>WhatsApp *</label>
+                            <input type="tel" id="cwhatsapp" autocomplete="tel" placeholder="(98) 9 9999-9999" oninput="maskPhone(this)" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Telefone fixo <span class="opt">(opcional)</span></label>
+                        <input type="tel" id="ctelefone" placeholder="(98) 3333-3333" oninput="maskPhone(this)">
+                    </div>
+
+                    <!-- Endereço -->
+                    <div class="section-divider">Endereço</div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label>CEP *</label>
+                            <input type="text" id="ccep" placeholder="00000-000" oninput="maskCEP(this)" onblur="buscarCEP()" maxlength="9" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Estado</label>
+                            <select id="cestado" required>
+                                <option value="MA" selected>MA</option>
+                                <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cidade *</label>
+                            <input type="text" id="ccidade" value="Viana" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Bairro *</label>
+                            <input type="text" id="cbairro" placeholder="Centro, Maracu…" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Endereço *</label>
+                            <input type="text" id="cendereco" placeholder="Rua, número, complemento" required>
+                        </div>
+                    </div>
+
+                    <!-- Segurança -->
+                    <div class="section-divider">Segurança</div>
+
+                    <div class="form-group">
+                        <label>Senha *</label>
+                        <div class="password-wrap">
+                            <input type="password" id="csenha" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required minlength="6" oninput="checkPass(this.value)">
+                            <button type="button" class="toggle-pass" onclick="togglePass('csenha', this)">👁</button>
+                        </div>
+                        <div class="password-strength"><div class="ps-bar" id="ps1"></div><div class="ps-bar" id="ps2"></div><div class="ps-bar" id="ps3"></div></div>
+                        <div class="ps-label" id="psLabel">Use 6+ caracteres com letras e números</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Confirmar senha *</label>
+                        <div class="password-wrap">
+                            <input type="password" id="csenha2" autocomplete="new-password" placeholder="Digite novamente" required minlength="6">
+                            <button type="button" class="toggle-pass" onclick="togglePass('csenha2', this)">👁</button>
+                        </div>
+                    </div>
+
+                    <div class="check-row">
+                        <input type="checkbox" id="ctermos" required>
+                        <label for="ctermos">Concordo com os <a href="termos.html" target="_blank">Termos de Uso</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a> da Conecta.</label>
+                    </div>
+
+                    <button type="submit" class="btn-main" id="btnCadastrar">Criar conta gratuita →</button>
+                </form>
+                <p class="foot-link">Já tem uma conta? <a href="#" onclick="switchTab('login');return false">Entre aqui</a></p>
+            </div>
+
+            <!-- SUCESSO -->
+            <div id="section-sucesso" class="hidden success-screen">
+                <div class="success-icon">✓</div>
+                <h2 id="sucessoTitle">Conta criada com sucesso!</h2>
+                <p id="sucessoMsg" style="color:var(--cn-mute);margin-bottom:1.5rem;line-height:1.6">Estamos preparando seu painel personalizado…</p>
+                <div class="btn-loading" style="border-color:var(--cn-primary);width:24px;height:24px;border-width:3px"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const db = window.criarSupabaseClient();
+let perfil = 'pessoa_fisica';
+
+(async () => {
+    const { data: { session } } = await db.auth.getSession();
+    if (session) window.location.href = 'painel.html';
+})();
+
+function switchTab(m) {
+    document.getElementById('section-login').classList.toggle('hidden', m !== 'login');
+    document.getElementById('section-cadastro').classList.toggle('hidden', m !== 'cadastro');
+    document.getElementById('section-sucesso').classList.add('hidden');
+    document.getElementById('btn-login').classList.toggle('active', m === 'login');
+    document.getElementById('btn-cadastro').classList.toggle('active', m === 'cadastro');
+    hideAlerts();
+}
+
+function setPerfil(t, el) {
+    perfil = t;
+    document.querySelectorAll('.perfil-opt').forEach(o => o.classList.remove('active'));
+    el.classList.add('active');
+
+    const isEmpresa = (t === 'empresa');
+    const mostraArea = (t === 'autonomo' || t === 'empresa');
+
+    document.getElementById('cpfWrapper').classList.toggle('hidden', isEmpresa);
+    document.getElementById('cnpjWrapper').classList.toggle('hidden', !isEmpresa);
+    document.getElementById('razaoSocialWrapper').classList.toggle('hidden', !isEmpresa);
+    document.getElementById('areaWrapper').classList.toggle('hidden', !mostraArea);
+    if (!mostraArea) document.getElementById('outroWrapper').classList.add('hidden');
+
+    document.getElementById('labelNome').textContent = isEmpresa ? 'Nome fantasia da empresa *' : 'Nome completo *';
+    document.getElementById('btnCadastrar').textContent = isEmpresa ? 'Abrir conta empresarial →' : (t === 'autonomo' ? 'Criar perfil profissional →' : 'Criar conta gratuita →');
+}
+
+function toggleOutro() {
+    document.getElementById('outroWrapper').classList.toggle('hidden', document.getElementById('carea').value !== 'Outro');
+}
+
+function togglePass(id, btn) {
+    const i = document.getElementById(id);
+    if (i.type === 'password') { i.type = 'text'; btn.textContent = '🙈'; }
+    else { i.type = 'password'; btn.textContent = '👁'; }
+}
+
+function checkPass(v) {
+    let s = 0;
+    if (v.length >= 6) s++;
+    if (v.length >= 10 || (/\d/.test(v) && /[a-zA-Z]/.test(v))) s++;
+    if (v.length >= 12 || (/[^a-zA-Z0-9]/.test(v) && /\d/.test(v))) s++;
+    ['ps1','ps2','ps3'].forEach((id,i) => {
+        const el = document.getElementById(id);
+        el.className = 'ps-bar' + (i < s ? ' s' + Math.min(s,3) : '');
+    });
+    const labels = ['Muito fraca', 'Fraca', 'Boa', 'Forte'];
+    const colors = ['#EF4444', '#EF4444', '#F59E0B', '#10B981'];
+    const lbl = document.getElementById('psLabel');
+    if (!v) { lbl.textContent = 'Use 6+ caracteres com letras e números'; lbl.style.color = 'var(--cn-mute)'; }
+    else { lbl.textContent = labels[s]; lbl.style.color = colors[s]; }
+}
+
+function maskPhone(i) {
+    let v = i.value.replace(/\D/g,'').substring(0, 11);
+    if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+    else if (v.length > 5) v = v.replace(/^(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
+    else if (v.length > 2) v = v.replace(/^(\d{2})(\d{0,5})/, "($1) $2");
+    i.value = v;
+}
+function maskCPF(i) {
+    let v = i.value.replace(/\D/g,'').substring(0,11);
+    if (v.length > 9) v = v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2})/, "$1.$2.$3-$4");
+    else if (v.length > 6) v = v.replace(/^(\d{3})(\d{3})(\d{0,3})/, "$1.$2.$3");
+    else if (v.length > 3) v = v.replace(/^(\d{3})(\d{0,3})/, "$1.$2");
+    i.value = v;
+}
+function maskCNPJ(i) {
+    let v = i.value.replace(/\D/g,'').substring(0,14);
+    if (v.length > 12) v = v.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
+    else if (v.length > 8) v = v.replace(/^(\d{2})(\d{3})(\d{3})(\d{0,4})/, "$1.$2.$3/$4");
+    else if (v.length > 5) v = v.replace(/^(\d{2})(\d{3})(\d{0,3})/, "$1.$2.$3");
+    i.value = v;
+}
+function maskCEP(i) {
+    let v = i.value.replace(/\D/g,'').substring(0,8);
+    if (v.length > 5) v = v.replace(/^(\d{5})(\d{0,3})/, "$1-$2");
+    i.value = v;
+}
+async function buscarCEP() {
+    const cep = document.getElementById('ccep').value.replace(/\D/g,'');
+    if (cep.length !== 8) return;
+    try {
+        const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const j = await r.json();
+        if (!j.erro) {
+            if (j.uf) document.getElementById('cestado').value = j.uf;
+            if (j.localidade) document.getElementById('ccidade').value = j.localidade;
+            if (j.bairro) document.getElementById('cbairro').value = j.bairro;
+            if (j.logradouro) document.getElementById('cendereco').value = j.logradouro;
+        }
+    } catch (_) {}
+}
+
+function showErr(msg) { document.getElementById('alertErrMsg').textContent = msg; document.getElementById('alertErr').classList.add('show'); document.getElementById('alertOk').classList.remove('show'); window.scrollTo({top:0,behavior:'smooth'}); setTimeout(() => document.getElementById('alertErr').classList.remove('show'), 8000); }
+function showOk(msg) { document.getElementById('alertOkMsg').textContent = msg; document.getElementById('alertOk').classList.add('show'); document.getElementById('alertErr').classList.remove('show'); }
+function hideAlerts() { document.getElementById('alertErr').classList.remove('show'); document.getElementById('alertOk').classList.remove('show'); }
+
+const translateError = (msg) => ({
+    'Invalid login credentials': 'E-mail ou senha incorretos.',
+    'User already registered': 'Este e-mail já está cadastrado. Tente fazer login.',
+    'Email not confirmed': 'Confirme seu e-mail antes de entrar.',
+    'Password should be at least 6 characters': 'A senha precisa ter no mínimo 6 caracteres.',
+    'Unable to validate email address: invalid format': 'Formato de e-mail inválido.',
+    'User not found': 'Não encontramos uma conta com esse e-mail.'
+})[msg] || msg;
+
+async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnLogin');
+    btn.disabled = true; btn.innerHTML = '<span class="btn-loading"></span>Entrando…';
+    hideAlerts();
+    const email = document.getElementById('lemail').value.trim();
+    const password = document.getElementById('lsenha').value;
+    try {
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        showOk('Login realizado! Redirecionando…');
+        if (data?.user) {
+            try {
+                const { data: pf } = await db.from('perfis').select('nome, tipo_perfil').eq('id', data.user.id).single();
+                if (pf) {
+                    localStorage.setItem('conecta_user_nome', pf.nome);
+                    localStorage.setItem('conecta_user_tipo', pf.tipo_perfil);
+                }
+            } catch (_) {}
+        }
+        // Verifica se é admin
+        try {
+            const { data: ad } = await db.from('admins').select('role').eq('user_id', data.user.id).single();
+            if (ad) { setTimeout(() => window.location.href = 'admin.html', 700); return; }
+        } catch(_) {}
+        setTimeout(() => window.location.href = 'painel.html', 700);
+    } catch (error) {
+        btn.disabled = false; btn.innerHTML = 'Entrar →';
+        showErr(translateError(error.message || 'Erro ao entrar.'));
+    }
+}
+
+async function handleCadastro(e) {
+    e.preventDefault();
+    hideAlerts();
+    const isEmpresa = (perfil === 'empresa');
+
+    // Validação CPF/CNPJ
+    if (isEmpresa && !document.getElementById('ccnpj').value) { showErr('Informe o CNPJ da empresa.'); return; }
+    if (!isEmpresa && !document.getElementById('ccpf').value) { showErr('Informe seu CPF.'); return; }
+
+    const senha = document.getElementById('csenha').value;
+    if (senha !== document.getElementById('csenha2').value) { showErr('As senhas não coincidem.'); document.getElementById('csenha2').focus(); return; }
+    if (!document.getElementById('ctermos').checked) { showErr('Você precisa aceitar os Termos.'); return; }
+
+    const btn = document.getElementById('btnCadastrar');
+    btn.disabled = true; btn.innerHTML = '<span class="btn-loading"></span>Criando sua conta…';
+
+    const nome = document.getElementById('cnome').value.trim();
+    const email = document.getElementById('cemail').value.trim();
+    const whatsapp = document.getElementById('cwhatsapp').value;
+    const telefone = document.getElementById('ctelefone').value || null;
+    const cep = document.getElementById('ccep').value;
+    const estado = document.getElementById('cestado').value;
+    const cidade = document.getElementById('ccidade').value;
+    const bairro = document.getElementById('cbairro').value;
+    const endereco = document.getElementById('cendereco').value;
+    const cpf = isEmpresa ? null : document.getElementById('ccpf').value;
+    const cnpj = isEmpresa ? document.getElementById('ccnpj').value : null;
+    const razao_social = isEmpresa ? (document.getElementById('crazao').value || null) : null;
+
+    let area = null;
+    if (perfil === 'autonomo' || perfil === 'empresa') {
+        const carea = document.getElementById('carea').value;
+        area = (carea === 'Outro') ? document.getElementById('cOutroArea').value : carea;
+    }
+
+    try {
+        const { data, error } = await db.auth.signUp({
+            email,
+            password: senha,
+            options: { data: { nome, tipo_perfil: perfil } }
+        });
+        if (error) throw error;
+
+        await db.from('perfis').insert([{
+            id: data.user.id,
+            nome, email, whatsapp, telefone,
+            cpf, cnpj, razao_social,
+            cidade, bairro, endereco, cep, estado,
+            tipo_perfil: perfil, area
+        }]);
+
+        localStorage.setItem('conecta_user_nome', nome);
+        localStorage.setItem('conecta_user_tipo', perfil);
+
+        document.getElementById('section-login').classList.add('hidden');
+        document.getElementById('section-cadastro').classList.add('hidden');
+        document.getElementById('section-sucesso').classList.remove('hidden');
+        document.querySelector('.tabs').style.display = 'none';
+        document.getElementById('sucessoTitle').textContent = `Bem-vindo(a), ${nome.split(' ')[0]}! 🎉`;
+        document.getElementById('sucessoMsg').textContent = perfil === 'empresa'
+            ? 'Sua conta empresarial está pronta. Levando você ao painel…'
+            : 'Tudo pronto! Levando você ao painel…';
+
+        setTimeout(() => window.location.href = 'painel.html', 2200);
+    } catch (error) {
+        btn.disabled = false; btn.innerHTML = 'Criar conta gratuita →';
+        showErr(translateError(error.message || 'Erro ao criar conta.'));
+    }
+}
+
+async function esqueciSenha(e) {
+    e.preventDefault();
+    const email = document.getElementById('lemail').value.trim();
+    if (!email) { showErr('Digite seu e-mail no campo acima primeiro.'); document.getElementById('lemail').focus(); return; }
+    try { await db.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/login.html' }); } catch (_) {}
+    showOk('Se este e-mail existir, você receberá um link para redefinir a senha em alguns minutos.');
+}
+</script>
+</body>
+</html>

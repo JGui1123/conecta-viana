@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parceiro — Conecta</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-accent-l:#FFF8E1; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; --cn-radius:12px; }
+body { font-family:var(--cn-font-body); background:var(--cn-bone); color:var(--cn-ink); margin:0; }
+nav { position:sticky; top:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:0 2rem; height:64px; background:rgba(247,245,240,.96); border-bottom:1px solid var(--cn-line); }
+.logo-link { display:flex; align-items:center; gap:.5rem; text-decoration:none; }
+.logo-txt { font-family:var(--cn-font-display); font-size:1.2rem; font-weight:700; color:var(--cn-ink); }
+.nav-links { display:flex; gap:1.75rem; list-style:none; padding:0; margin:0; } .nav-links a { font-size:.875rem; color:var(--cn-mute); text-decoration:none; } .nav-links a:hover, .nav-links a.active { color:var(--cn-ink); font-weight:600; }
+.btn-nav { background:var(--cn-primary); color:#fff; font-size:.85rem; font-weight:600; padding:.55rem 1.25rem; border-radius:8px; text-decoration:none; }
+
+.hero-parc { position:relative; height:340px; background-size:cover; background-position:center; }
+.hero-parc::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, transparent 30%, rgba(10,22,40,.85)); }
+.hero-parc-inner { position:absolute; bottom:0; left:0; right:0; padding:2.5rem 2rem 2rem; max-width:1160px; margin:0 auto; color:#fff; z-index:1; }
+.hp-tag { display:inline-block; background:var(--cn-accent); color:#fff; font-size:.7rem; font-weight:700; padding:5px 12px; border-radius:20px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:.8rem; }
+.hp-nome { font-family:var(--cn-font-display); font-size:clamp(1.7rem,3.5vw,2.5rem); font-weight:600; margin:0 0 .3rem; line-height:1.15; letter-spacing:-.03em; }
+.hp-ramo { color:rgba(255,255,255,.75); font-size:1rem; }
+
+.container { max-width:1160px; margin:0 auto; padding:2.5rem 2rem; display:grid; grid-template-columns:1fr 320px; gap:2.5rem; }
+.main-content h2 { font-family:var(--cn-font-display); font-size:1.4rem; font-weight:700; margin:0 0 .8rem; }
+.bloco { background:var(--cn-paper); border:1px solid var(--cn-line); border-radius:var(--cn-radius); padding:1.8rem; margin-bottom:1.25rem; }
+.desc-text { color:var(--cn-mute); line-height:1.7; font-size:.95rem; }
+
+.galeria { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:.6rem; margin-top:1rem; }
+.galeria img { width:100%; height:120px; object-fit:cover; border-radius:8px; }
+
+.aside-card { background:var(--cn-paper); border:1px solid var(--cn-line); border-radius:var(--cn-radius); padding:1.5rem; margin-bottom:1.25rem; position:sticky; top:80px; }
+.aside-card h3 { font-family:var(--cn-font-display); font-size:.95rem; font-weight:700; margin:0 0 1rem; }
+.contato-row { display:flex; align-items:center; gap:.7rem; padding:.55rem 0; font-size:.88rem; color:var(--cn-ink); border-bottom:1px solid var(--cn-line); text-decoration:none; }
+.contato-row:last-child { border-bottom:none; }
+.contato-row:hover { color:var(--cn-primary); }
+.contato-icon { width:32px; height:32px; border-radius:8px; background:var(--cn-primary-l); display:flex; align-items:center; justify-content:center; }
+.btn-wpp { display:block; background:#25D366; color:#fff; padding:.85rem; border-radius:10px; text-align:center; text-decoration:none; font-weight:700; font-family:var(--cn-font-display); margin-top:1rem; transition:.2s; }
+.btn-wpp:hover { background:#1FAE54; }
+
+.voucher-list { display:flex; flex-direction:column; gap:.7rem; }
+.voucher-item { display:flex; justify-content:space-between; align-items:center; padding:.8rem; background:var(--cn-bone); border-radius:8px; }
+.voucher-item .v-desc { font-family:var(--cn-font-display); font-weight:700; color:var(--cn-primary); font-size:1.1rem; }
+.voucher-item .v-cod { background:#fff; padding:.3rem .6rem; border-radius:6px; font-family:monospace; font-weight:700; font-size:.78rem; border:1px dashed var(--cn-line); }
+
+@media(max-width:900px){ .container{grid-template-columns:1fr;} .nav-links{display:none;} .aside-card{position:relative;top:0;} }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<nav>
+    <a href="index.html" class="logo-link">
+        <svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+        <span class="logo-txt">Conecta</span>
+    </a>
+    <ul class="nav-links">
+        <li><a href="chamados.html">Chamados</a></li>
+        <li><a href="marketplace.html">Serviços</a></li>
+        <li><a href="vagas.html">Vagas</a></li>
+        <li><a href="capacitacao.html">Capacitação</a></li>
+        <li><a href="carteirinha.html">Carteirinha</a></li>
+    </ul>
+    <div class="nav-actions"><a href="login.html" class="btn-nav">Entrar ↗</a></div>
+</nav>
+
+<section class="hero-parc" id="heroParc">
+    <div class="hero-parc-inner">
+        <span class="hp-tag">⭐ Parceiro Conecta</span>
+        <h1 class="hp-nome" id="parcNome">Carregando…</h1>
+        <p class="hp-ramo" id="parcRamo"></p>
+    </div>
+</section>
+
+<div class="container">
+    <div class="main-content">
+        <div class="bloco">
+            <h2>Sobre</h2>
+            <p class="desc-text" id="parcDesc">…</p>
+        </div>
+        <div class="bloco" id="blocoGaleria" style="display:none">
+            <h2>Galeria</h2>
+            <div class="galeria" id="parcGaleria"></div>
+        </div>
+        <div class="bloco">
+            <h2>Localização</h2>
+            <p class="desc-text" id="parcEndereco">Endereço não informado</p>
+            <iframe id="parcMapa" style="width:100%;height:280px;border:none;border-radius:10px;margin-top:1rem"></iframe>
+        </div>
+    </div>
+    <aside>
+        <div class="aside-card">
+            <h3>📍 Localização</h3>
+            <a href="#" class="contato-row" id="contatoEndereco" target="_blank"><div class="contato-icon">📍</div><div><div style="font-weight:600">Endereço</div><div style="color:var(--cn-mute);font-size:.78rem" id="enderecoMini">—</div></div></a>
+            <a href="reclamacao.html" class="contato-row"><div class="contato-icon">⚠️</div><div><div style="font-weight:600">Reclamar deste parceiro</div><div style="color:var(--cn-mute);font-size:.78rem">Via ouvidoria interna</div></div></a>
+            <a id="btnWppMain" href="carteirinha.html" class="btn-wpp" style="background:var(--cn-primary)">Resgatar voucher →</a>
+            <p style="font-size:.74rem;color:var(--cn-mute);margin-top:.8rem;text-align:center;line-height:1.5">Contato direto disponível apenas após resgate de voucher ou solicitação via Conecta.</p>
+        </div>
+
+        <div class="aside-card">
+            <h3>🎟️ Vouchers da carteirinha</h3>
+            <div class="voucher-list" id="voucherList"></div>
+            <a href="carteirinha.html" style="display:block;margin-top:1rem;text-align:center;font-size:.82rem;color:var(--cn-primary);font-weight:600;text-decoration:none">Ver todos os vouchers →</a>
+        </div>
+    </aside>
+</div>
+
+<script>
+const SUPABASE_URL = window.CONECTA_SUPABASE_URL;
+const SUPABASE_KEY = window.CONECTA_SUPABASE_KEY;
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const DEMO_PARCEIROS = {
+    'p1': { nome:'Prefeitura Municipal de Viana', ramo:'Apoio Institucional · Viana, MA', descricao:'A Prefeitura Municipal de Viana é parceira oficial da Conecta. Iniciativa de inclusão produtiva digital para mais de 53 mil vianenses.', imagem_url:'https://images.unsplash.com/photo-1577412647305-991150c7d163?w=1600&q=80', endereco:'Praça Coronel Manoel Pereira, Centro, Viana - MA', whatsapp:'5598999990000', fotos:[], vouchers:[] },
+    'p2': { nome:'Mercadinho Bom Preço', ramo:'Comércio · Mercearia · Viana, MA', descricao:'Tradição vianense desde 1998. Mercearia completa, hortifruti, produtos da região e atendimento que só uma loja de bairro consegue oferecer. Aceitamos a carteirinha Conecta com 10% de desconto em todos os produtos da seção mercearia.', imagem_url:'https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600&q=80', endereco:'Rua Coronel Manuel Pereira, 217 - Centro, Viana - MA', whatsapp:'5598998765432', fotos:['https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=600&q=80','https://images.unsplash.com/photo-1601598851547-4302969d0614?w=600&q=80','https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=600&q=80'], vouchers:[{desconto:'10%',tipo:'Desconto',codigo:'BOMPRECO10'},{desconto:'R$ 5 OFF',tipo:'Crédito',codigo:'BEMVINDO5'}] },
+    'p3': { nome:'Padaria Sabor do Maracu', ramo:'Alimentação · Padaria · Viana, MA', descricao:'Pão fresquinho todo dia desde 2010. Bolos, salgados, café da manhã completo. Café com pão na chapa por R$ 5 com a carteirinha Conecta.', imagem_url:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1600&q=80', endereco:'Avenida Maracu, 458 - Centro, Viana - MA', whatsapp:'5598998765433', fotos:['https://images.unsplash.com/photo-1568254183919-78a4f43a2877?w=600&q=80','https://images.unsplash.com/photo-1517433367423-c7e5b0f35086?w=600&q=80'], vouchers:[{desconto:'15%',tipo:'Desconto',codigo:'PAOQUENTE15'}] },
+    'p4': { nome:'Salão Beleza Pura', ramo:'Beleza · Cabelo · Viana, MA', descricao:'Cuidando da beleza vianense há 12 anos. Corte, escova, hidratação, manicure, pedicure e design de sobrancelha. Atendimento agendado.', imagem_url:'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=1600&q=80', endereco:'Rua das Flores, 89 - Trizidela, Viana - MA', whatsapp:'5598998765434', fotos:['https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&q=80'], vouchers:[{desconto:'30%',tipo:'Desconto',codigo:'BELEZA30'}] },
+    'p5': { nome:'Farmácia Saúde+', ramo:'Saúde · Farmácia · Viana, MA', descricao:'Medicamentos, perfumaria, produtos infantis e atendimento farmacêutico. Tele-entrega gratuita dentro de Viana. Aceitamos carteirinha Conecta com até 25% OFF.', imagem_url:'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1600&q=80', endereco:'Rua Coronel Manoel Pereira, 312 - Centro, Viana - MA', whatsapp:'5598998765435', fotos:[], vouchers:[{desconto:'25%',tipo:'Desconto',codigo:'CONECTA25'}] }
+};
+
+async function carregar() {
+    const id = new URLSearchParams(window.location.search).get('id') || 'p2';
+    let p;
+    try {
+        const { data } = await db.from('parceiros').select('*').eq('id', id).single();
+        if (data) p = data;
+    } catch(_) {}
+    if (!p) p = DEMO_PARCEIROS[id] || DEMO_PARCEIROS['p2'];
+
+    document.getElementById('heroParc').style.backgroundImage = `url('${p.imagem_url || p.imagem_banner_url || 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600&q=80'}')`;
+    document.getElementById('parcNome').textContent = p.nome;
+    document.getElementById('parcRamo').textContent = p.ramo + (p.cidade ? ' · ' + p.cidade : '');
+    document.getElementById('parcDesc').textContent = p.descricao || 'Em breve, mais informações sobre este parceiro.';
+    document.getElementById('parcEndereco').textContent = p.endereco || p.localizacao || 'Endereço não informado';
+    document.title = p.nome + ' — Conecta';
+
+    // Mapa
+    const enderecoEmb = encodeURIComponent((p.endereco || (p.nome + ' Viana MA')));
+    document.getElementById('parcMapa').src = `https://www.google.com/maps?q=${enderecoEmb}&output=embed`;
+
+    // Endereço (substitui contato externo)
+    if (p.endereco) {
+        document.getElementById('enderecoMini').textContent = p.endereco;
+        document.getElementById('contatoEndereco').href = `https://www.google.com/maps?q=${enderecoEmb}`;
+    } else {
+        document.getElementById('enderecoMini').textContent = 'Viana, MA';
+    }
+
+    // Galeria
+    if (p.fotos && p.fotos.length) {
+        document.getElementById('blocoGaleria').style.display = 'block';
+        document.getElementById('parcGaleria').innerHTML = p.fotos.map(f => `<img src="${f}" alt="Foto" loading="lazy">`).join('');
+    }
+
+    // Vouchers
+    if (p.vouchers && p.vouchers.length) {
+        document.getElementById('voucherList').innerHTML = p.vouchers.map(v => `<div class="voucher-item"><div><div class="v-desc">${v.desconto}</div><div style="font-size:.72rem;color:var(--cn-mute)">${v.tipo}</div></div><div class="v-cod">${v.codigo}</div></div>`).join('');
+    } else {
+        document.getElementById('voucherList').innerHTML = '<p style="color:var(--cn-mute);font-size:.85rem;text-align:center;padding:1rem 0">Nenhum voucher cadastrado.</p>';
+    }
+}
+carregar();
+</script>
+<script src="conecta-session.js"></script>
+<script src="conecta-shared.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+}
+</script>
+<div data-conecta-chatbot></div>
+</body>
+</html>
