@@ -176,7 +176,13 @@ label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: 5px;
                     <div>
                         <label>Foto de perfil</label>
                         <input type="hidden" id="pFoto">
-                        <div data-conecta-upload data-target="#pFoto" data-folder="perfis" data-label="📷 Sua foto de perfil"></div>
+                        <div data-conecta-upload
+                             data-target="#pFoto"
+                             data-folder="perfis"
+                             data-label="Sua foto de perfil"
+                             data-resize-w="400"
+                             data-resize-h="400"
+                             data-fit="cover"></div>
                     </div>
                     <div><label>Mini-bio <span style="color:var(--cn-mute);font-weight:400;font-size:.72rem">(1-2 linhas)</span></label><textarea id="pBio" class="form-control" maxlength="200" placeholder="Ex: Eletricista há 15 anos, especialista em instalações residenciais."></textarea></div>
                     <div><label>Carta de apresentação <span style="color:var(--cn-mute);font-weight:400;font-size:.72rem">(seu texto completo de apresentação)</span></label><textarea id="pCarta" class="form-control" rows="6" maxlength="2000" placeholder="Conte sua história, experiências, valores, diferenciais..."></textarea></div>
