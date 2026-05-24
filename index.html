@@ -26,7 +26,20 @@ a { color: inherit; }
 
 /* ─── HERO ─── */
 .hero { background: linear-gradient(135deg, #0F5132 0%, #1F8A56 100%); color: #fff; padding: 4rem 2rem 7rem; position: relative; overflow: hidden; }
-.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at top right, rgba(255,184,28,.18), transparent 50%), radial-gradient(ellipse at bottom left, rgba(160,40,46,.12), transparent 50%); pointer-events: none; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at top right, rgba(255,184,28,.18), transparent 50%), radial-gradient(ellipse at bottom left, rgba(160,40,46,.12), transparent 50%); pointer-events: none; z-index: 1; }
+
+/* CARROSSEL no fundo do hero */
+.hero-carousel { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; background-size: cover; background-position: center; cursor: default; }
+.hero-slide.is-link { cursor: pointer; }
+.hero-slide.active { opacity: 1; }
+.hero-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(15,81,50,.88) 0%, rgba(31,138,86,.82) 100%); }
+.hero-carousel-dots { position: absolute; bottom: 1.2rem; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
+.hero-carousel-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.4); border: none; cursor: pointer; transition: .25s; padding: 0; }
+.hero-carousel-dot.active { background: #FFB81C; width: 28px; border-radius: 4px; }
+.hero-slide-caption { position: absolute; bottom: 3.5rem; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.55); backdrop-filter: blur(8px); padding: .55rem 1.2rem; border-radius: 24px; font-size: .82rem; color: #fff; z-index: 5; display: flex; align-items: center; gap: 8px; max-width: 80%; pointer-events: none; transition: opacity .4s; }
+.hero-slide-caption:empty { display: none; }
+.hero-slide-caption .cap-tag { background: #FFB81C; color: #0B1F1A; font-size: .65rem; font-weight: 800; padding: 2px 8px; border-radius: 12px; letter-spacing: .08em; text-transform: uppercase; }
 .hero-inner { max-width: 1160px; margin: 0 auto; position: relative; z-index: 1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; }
 .hero-tag { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,184,28,.18); color: #FFB81C; border: 1px solid rgba(255,184,28,.35); padding: 7px 14px; border-radius: 24px; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 1.4rem; }
 .hero-tag:empty { display: none; }
@@ -226,6 +239,9 @@ section.block-tinted { background: #fff; }
 <div data-conecta-nav></div>
 
 <section class="hero">
+    <div class="hero-carousel" id="heroCarousel"></div>
+    <div class="hero-carousel-dots" id="heroDots"></div>
+    <div class="hero-slide-caption" id="heroCaption"></div>
     <div class="hero-inner">
         <div>
             <span class="hero-tag" id="heroTag"></span>
@@ -732,10 +748,131 @@ function executarBusca(e) {
 
 if (db) {
     carregarSiteConfig();
+    carregarCarrossel();
     carregarCategorias();
     carregarOportunidades();
     carregarArtigos();
     carregarParceiros();
+}
+
+// ═══ CARROSSEL DO HERO ═══
+async function carregarCarrossel() {
+    let slides = [];
+    try {
+        // Estáticas + artigos publicados marcados pro carrossel — misturados por ordem
+        const [staticsRes, artigosRes, cfgRes] = await Promise.all([
+            db.from('hero_imagens').select('*').eq('ativa', true).order('ordem'),
+            db.from('artigos').select('id, slug, titulo, resumo, imagem_url, ordem_carrossel').eq('publicado', true).eq('no_carrossel', true).not('imagem_url', 'is', null).order('ordem_carrossel'),
+            db.from('site_config').select('valor').eq('chave', 'hero_carrossel_ativo').single()
+        ]);
+
+        const ativo = (cfgRes?.data?.valor !== 'false');
+        if (!ativo) return;
+
+        (staticsRes.data || []).forEach(s => slides.push({
+            tipo: 'estatica',
+            url: s.imagem_url,
+            titulo: s.titulo,
+            legenda: s.legenda,
+            link: s.link,
+            ordem: s.ordem
+        }));
+        (artigosRes.data || []).forEach(a => slides.push({
+            tipo: 'artigo',
+            url: a.imagem_url,
+            titulo: a.titulo,
+            legenda: a.resumo,
+            link: `artigos.html?slug=${a.slug}`,
+            ordem: a.ordem_carrossel
+        }));
+
+        // Ordena (admin define ordem dentro de cada tipo)
+        slides.sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+    } catch (e) {
+        console.warn('Carrossel:', e);
+    }
+
+    if (!slides.length) return;
+
+    const carouselEl = document.getElementById('heroCarousel');
+    const dotsEl = document.getElementById('heroDots');
+    const capEl = document.getElementById('heroCaption');
+
+    carouselEl.innerHTML = slides.map((s, i) => `
+        <div class="hero-slide ${s.link ? 'is-link' : ''} ${i === 0 ? 'active' : ''}"
+             style="background-image: url('${escapeHtml(s.url)}')"
+             data-i="${i}"
+             ${s.link ? `data-link="${escapeHtml(s.link)}"` : ''}
+             aria-label="${escapeHtml(s.titulo || 'Imagem')}"
+             role="${s.link ? 'link' : 'img'}"></div>
+    `).join('');
+
+    if (slides.length > 1) {
+        dotsEl.innerHTML = slides.map((_, i) =>
+            `<button class="hero-carousel-dot ${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="Slide ${i+1}"></button>`
+        ).join('');
+    }
+
+    // Caption do primeiro slide
+    function setCaption(i) {
+        const s = slides[i];
+        const tag = s.tipo === 'artigo' ? '<span class="cap-tag">Artigo</span>' : '';
+        const txt = s.titulo || s.legenda || '';
+        capEl.innerHTML = txt ? `${tag} <span>${escapeHtml(txt.slice(0, 80))}${txt.length > 80 ? '…' : ''}</span>` : '';
+    }
+    setCaption(0);
+
+    // Navegação
+    function go(idx) {
+        carouselEl.querySelectorAll('.hero-slide').forEach((el, i) => {
+            el.classList.toggle('active', i === idx);
+        });
+        dotsEl.querySelectorAll('.hero-carousel-dot').forEach((el, i) => {
+            el.classList.toggle('active', i === idx);
+        });
+        setCaption(idx);
+        current = idx;
+    }
+
+    let current = 0;
+    let timer = null;
+    const INTERVAL = 6000;
+
+    function next() {
+        go((current + 1) % slides.length);
+    }
+
+    // Click no dot
+    dotsEl.querySelectorAll('.hero-carousel-dot').forEach(d => {
+        d.addEventListener('click', () => {
+            go(parseInt(d.dataset.i));
+            resetTimer();
+        });
+    });
+
+    // Click no slide com link → navega
+    carouselEl.querySelectorAll('.hero-slide.is-link').forEach(el => {
+        el.addEventListener('click', () => {
+            window.location.href = el.dataset.link;
+        });
+    });
+
+    function startTimer() {
+        if (slides.length > 1) timer = setInterval(next, INTERVAL);
+    }
+    function resetTimer() {
+        clearInterval(timer);
+        startTimer();
+    }
+
+    // Pause em hover
+    carouselEl.addEventListener('mouseenter', () => clearInterval(timer));
+    carouselEl.addEventListener('mouseleave', startTimer);
+
+    // Respeita prefers-reduced-motion
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        startTimer();
+    }
 }
 </script>
 <script>
