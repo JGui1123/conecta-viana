@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranking — Conecta</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="conecta-shared.js" defer></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bordo:#A0282E; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; }
+* { box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+.hero { background: linear-gradient(135deg, #0B1F1A 0%, #0F5132 100%); color: #fff; padding: 3rem 2rem; text-align: center; }
+.hero h1 { font-family: 'Sora', sans-serif; font-size: 2rem; margin: 0 0 .5rem; }
+.hero p { color: rgba(255,255,255,.7); margin: 0; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 2rem; }
+
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: -3rem 0 2rem; align-items: end; }
+.podium-card { background: #fff; border-radius: 16px; padding: 1.5rem; text-align: center; box-shadow: 0 12px 40px rgba(11,31,26,.12); }
+.podium-card.first { transform: translateY(-20px); border-top: 4px solid var(--cn-accent); padding-top: 2rem; }
+.podium-card.second { border-top: 4px solid #C0C0C0; }
+.podium-card.third { border-top: 4px solid #CD7F32; }
+.podium-pos { font-family: 'Sora',sans-serif; font-size: 2.5rem; font-weight: 800; line-height: 1; margin-bottom: .5rem; }
+.podium-pos.first { color: var(--cn-accent); }
+.podium-avatar { width: 70px; height: 70px; border-radius: 50%; margin: 0 auto .8rem; background: var(--cn-primary-l); display: flex; align-items: center; justify-content: center; font-family: 'Sora',sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--cn-primary); background-size: cover; background-position: center; }
+.podium-nome { font-weight: 700; font-size: 1rem; line-height: 1.3; }
+.podium-pts { font-family: 'Sora',sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--cn-primary); margin-top: .5rem; }
+.podium-nivel { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 12px; display: inline-block; margin-top: .4rem; }
+
+.lista { background: #fff; border-radius: 14px; padding: .5rem; }
+.r-row { display: grid; grid-template-columns: 50px 50px 1fr auto auto; align-items: center; gap: 1rem; padding: .9rem 1rem; border-bottom: 1px solid var(--cn-line); }
+.r-row:last-child { border-bottom: 0; }
+.r-pos { font-family: 'Sora',sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--cn-mute); }
+.r-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--cn-primary-l); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--cn-primary); font-family: 'Sora',sans-serif; background-size: cover; }
+.r-info { min-width: 0; }
+.r-nome { font-weight: 600; font-size: .95rem; }
+.r-meta { font-size: .75rem; color: var(--cn-mute); }
+.r-pts { font-family: 'Sora',sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--cn-primary); }
+.r-nivel { font-size: .65rem; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; letter-spacing: .05em; }
+
+.nivel-iniciante { background: #F3F4F6; color: #6B7280; }
+.nivel-bronze { background: #FED7AA; color: #92400E; }
+.nivel-prata { background: #E5E7EB; color: #4B5563; }
+.nivel-ouro { background: #FEF3C7; color: #B45309; }
+.nivel-diamante { background: linear-gradient(135deg, #BFDBFE, #A5B4FC); color: #1E40AF; }
+
+.iss-badge { background: var(--cn-success); color: #fff; font-size: .65rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; letter-spacing: .04em; }
+
+@media (max-width: 700px) {
+    .podium { grid-template-columns: 1fr; }
+    .podium-card.first { transform: none; }
+    .r-row { grid-template-columns: 40px 40px 1fr auto; gap: .6rem; padding: .7rem; }
+    .r-nivel { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="nav-mount"></div>
+
+<div class="hero">
+    <h1>🏆 Ranking da Conecta</h1>
+    <p>Os usuários mais engajados deste mês. Reinicia todo dia 1º.</p>
+    <div style="margin-top:1rem;display:inline-flex;gap:.4rem;background:rgba(255,255,255,.1);padding:4px;border-radius:30px">
+        <button class="tab-btn active" onclick="trocarTab('mensal',this)" id="btnMensal" style="background:#fff;color:#0F5132;border:0;border-radius:24px;padding:.5rem 1.2rem;font-family:'Sora';font-weight:700;font-size:.82rem;cursor:pointer">📅 Este mês</button>
+        <button class="tab-btn" onclick="trocarTab('historico',this)" id="btnHist" style="background:transparent;color:#fff;border:0;border-radius:24px;padding:.5rem 1.2rem;font-family:'Sora';font-weight:700;font-size:.82rem;cursor:pointer">🏛️ Histórico</button>
+    </div>
+</div>
+
+<div class="wrap">
+    <div class="podium" id="podium"></div>
+    <div class="lista" id="lista"></div>
+</div>
+
+<div id="footer-mount"></div>
+
+<script>
+const db = window.criarSupabaseClient();
+
+function nivelClass(n) { return 'nivel-' + (n || 'iniciante').toLowerCase(); }
+function iniciais(nome) { return (nome || 'A').split(' ').slice(0, 2).map(s => s[0]).join('').toUpperCase(); }
+
+async function carregar(view) {
+    view = view || 'mensal';
+    const tabela = view === 'mensal' ? 'ranking_publico' : 'ranking_historico';
+    try {
+        const { data, error } = await db.from(tabela).select('*');
+        if (error || !data?.length) {
+            document.getElementById('podium').innerHTML = '';
+            document.getElementById('lista').innerHTML = `<div style="padding:3rem;text-align:center;color:#6B7280"><h3 style="font-family:Sora">${view === 'mensal' ? 'Ninguém pontuou este mês ainda' : 'Ranking vazio'}</h3><p>${view === 'mensal' ? 'O primeiro a pontuar fica em 1º lugar até o fim do mês.' : 'Quando os usuários começarem a pontuar, aparecerão aqui.'}</p></div>`;
+            return;
+        }
+
+        const top3 = data.slice(0, 3);
+        const restante = data.slice(3);
+
+        // Pódio (reordenado: 2 1 3 visualmente)
+        const ord = [top3[1], top3[0], top3[2]].filter(Boolean);
+        const classes = ['second', 'first', 'third'];
+        document.getElementById('podium').innerHTML = ord.map((r, i) => `
+            <div class="podium-card ${classes[i]}">
+                <div class="podium-pos ${classes[i]}">${r.posicao}º</div>
+                <div class="podium-avatar" style="${r.foto_perfil_url ? `background-image:url('${r.foto_perfil_url}')` : ''}">${!r.foto_perfil_url ? iniciais(r.nome) : ''}</div>
+                <div class="podium-nome">${escapeHtml(r.nome)}</div>
+                <div class="podium-pts">${r.pontos} pts</div>
+                <div class="podium-nivel ${nivelClass(r.nivel)}">${r.nivel}</div>
+                ${r.streak > 0 ? `<div style="margin-top:.5rem;font-size:.75rem;color:#EF4444">🔥 ${r.streak}d streak</div>` : ''}
+            </div>
+        `).join('');
+
+        document.getElementById('lista').innerHTML = restante.map(r => `
+            <div class="r-row">
+                <div class="r-pos">${r.posicao}º</div>
+                <div class="r-avatar" style="${r.foto_perfil_url ? `background-image:url('${r.foto_perfil_url}')` : ''}">${!r.foto_perfil_url ? iniciais(r.nome) : ''}</div>
+                <div class="r-info">
+                    <div class="r-nome">${escapeHtml(r.nome)} ${r.iss_em_dia ? '<span class="iss-badge">✓ ISS</span>' : ''}${r.streak >= 7 ? ' <span style="font-size:.72rem">🔥' + r.streak + 'd</span>' : ''}${r.total_conquistas > 0 ? ' <span style="font-size:.72rem;color:#6B7280">· ' + r.total_conquistas + ' 🎖️</span>' : ''}</div>
+                    <div class="r-meta">${escapeHtml(r.area || r.tipo_perfil || '')} ${r.cidade ? '· ' + escapeHtml(r.cidade) : ''} ${r.chamados_atendidos ? '· ' + r.chamados_atendidos + ' atendimentos' : ''}</div>
+                </div>
+                <div class="r-pts">${r.pontos} pts</div>
+                <div class="r-nivel ${nivelClass(r.nivel)}">${r.nivel}</div>
+            </div>
+        `).join('');
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+function trocarTab(view, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+        b.style.background = 'transparent';
+        b.style.color = '#fff';
+        b.classList.remove('active');
+    });
+    btn.style.background = '#fff';
+    btn.style.color = '#0F5132';
+    btn.classList.add('active');
+    carregar(view);
+}
+
+function escapeHtml(s) {
+    return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+carregar('mensal');
+</script>
+</body>
+</html>
