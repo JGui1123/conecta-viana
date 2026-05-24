@@ -1,77 +1,388 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aula — Conecta</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aula — Conecta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-    <style>
-        :root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; --cn-radius:12px; }
-        body { font-family:var(--cn-font-body); background:var(--cn-bone); color:var(--cn-ink); margin:0; padding:2rem; max-width:960px; margin:0 auto; }
-        .btn-back { display:inline-flex; align-items:center; gap:6px; color:var(--cn-primary); text-decoration:none; font-weight:600; margin-bottom:1.5rem; }
-        h1 { font-family:var(--cn-font-display); font-size:2rem; margin-bottom:0.5rem; }
-        .meta { color:var(--cn-mute); margin-bottom:1.5rem; }
-        .content-card { background:var(--cn-paper); border:1px solid var(--cn-line); border-radius:var(--cn-radius); padding:1.5rem; margin-bottom:1.5rem; }
-        iframe, video, audio { width:100%; border-radius:8px; max-width:100%; }
-        .pdf-link { display:inline-flex; align-items:center; gap:6px; margin-top:1rem; background:var(--cn-primary); color:#fff; padding:.6rem 1.2rem; border-radius:8px; text-decoration:none; font-weight:600; }
-        .pdf-link:hover { background:var(--cn-primary-d); }
-        .galeria { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:1rem; margin-top:1rem; }
-        .galeria img { width:100%; border-radius:8px; cursor:pointer; }
-        .error { text-align:center; padding:3rem; color:var(--cn-mute); }
-    </style>
+<style>
+* { box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: #F8F5EE; color: #0B1F1A; margin: 0; }
+a { color: inherit; }
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bordo:#A0282E; --cn-bone:#F8F5EE; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; }
+
+.gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; background: linear-gradient(135deg, #0B1F1A, #0A3D24); }
+.gate-box { background: #fff; padding: 3rem; border-radius: 16px; max-width: 460px; text-align: center; }
+.gate-box h2 { font-family: 'Sora',sans-serif; margin: 0 0 .8rem; }
+
+.layout { display: grid; grid-template-columns: 320px 1fr; min-height: 100vh; }
+.aside { background: #fff; border-right: 1px solid var(--cn-line); padding: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.aside-head { padding: 1.5rem 1.4rem; border-bottom: 1px solid var(--cn-line); }
+.aside-head a { color: var(--cn-mute); text-decoration: none; font-size: .82rem; }
+.aside-head a:hover { color: var(--cn-primary); }
+.aside-head h3 { font-family: 'Sora',sans-serif; font-size: 1.1rem; margin: .6rem 0 .3rem; line-height: 1.3; }
+.aside-progress { font-size: .75rem; color: var(--cn-mute); margin-top: .4rem; }
+.aside-progress-bar { background: var(--cn-line); border-radius: 4px; height: 6px; overflow: hidden; margin-top: 6px; }
+.aside-progress-bar div { background: linear-gradient(90deg, var(--cn-primary), var(--cn-accent)); height: 100%; transition: width .4s; }
+
+.modulo { border-bottom: 1px solid var(--cn-line); }
+.modulo-head { padding: .9rem 1.4rem; font-family: 'Sora',sans-serif; font-weight: 700; font-size: .85rem; background: var(--cn-bone); }
+.aula-item { padding: .7rem 1.4rem; display: flex; align-items: center; gap: .7rem; font-size: .87rem; cursor: pointer; transition: .15s; text-decoration: none; color: var(--cn-ink); border-left: 3px solid transparent; }
+.aula-item:hover { background: var(--cn-bone); }
+.aula-item.active { background: var(--cn-primary-l); border-left-color: var(--cn-primary); font-weight: 600; }
+.aula-status { width: 22px; height: 22px; border-radius: 50%; background: var(--cn-line); display: flex; align-items: center; justify-content: center; font-size: .68rem; color: var(--cn-mute); flex-shrink: 0; font-weight: 700; }
+.aula-status.concluida { background: var(--cn-success); color: #fff; }
+.aula-status.atual { background: var(--cn-accent); color: var(--cn-ink); }
+.aula-titulo { flex: 1; line-height: 1.35; }
+.aula-dur { font-size: .68rem; color: var(--cn-mute); }
+
+.main { padding: 2rem 2.5rem; max-width: 980px; margin: 0 auto; width: 100%; }
+.crumb { font-size: .8rem; color: var(--cn-mute); margin-bottom: .8rem; }
+.crumb a { text-decoration: none; }
+.crumb a:hover { color: var(--cn-primary); }
+.aula-h1 { font-family: 'Sora',sans-serif; font-size: 2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: -.02em; }
+.aula-sub { color: var(--cn-mute); margin-bottom: 1.5rem; font-size: .95rem; line-height: 1.6; }
+
+.player-wrap { background: #000; border-radius: 14px; overflow: hidden; aspect-ratio: 16/9; margin-bottom: 1.5rem; box-shadow: 0 16px 40px rgba(11,31,26,.15); }
+.player-wrap iframe, .player-wrap video { width: 100%; height: 100%; border: 0; display: block; }
+.player-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.4); font-size: 3rem; flex-direction: column; gap: .5rem; }
+.player-placeholder small { font-size: .85rem; color: rgba(255,255,255,.5); }
+
+.audio-player { background: #fff; border: 1px solid var(--cn-line); border-radius: 12px; padding: 1.2rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.audio-player::before { content: '🎧'; font-size: 1.6rem; }
+.audio-player audio { flex: 1; }
+
+.conteudo { background: #fff; border: 1px solid var(--cn-line); border-radius: 14px; padding: 1.8rem 2rem; line-height: 1.75; font-size: .95rem; }
+.conteudo h2 { font-family: 'Sora',sans-serif; margin-top: 1.5rem; font-size: 1.3rem; }
+.conteudo h3 { font-family: 'Sora',sans-serif; margin-top: 1.2rem; font-size: 1.1rem; }
+.conteudo p { margin: .8rem 0; }
+.conteudo ul, .conteudo ol { padding-left: 1.4rem; }
+.conteudo a { color: var(--cn-primary); }
+
+.materiais { margin: 2rem 0; }
+.materiais-head { font-family: 'Sora',sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: .8rem; display: flex; align-items: center; gap: 8px; }
+.material-card { background: #fff; border: 1px solid var(--cn-line); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: .6rem; display: flex; align-items: center; gap: 1rem; text-decoration: none; color: var(--cn-ink); transition: .2s; }
+.material-card:hover { border-color: var(--cn-primary); transform: translateY(-1px); }
+.material-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--cn-primary-l); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+.material-info { flex: 1; min-width: 0; }
+.material-titulo { font-weight: 600; font-size: .9rem; line-height: 1.3; }
+.material-meta { font-size: .72rem; color: var(--cn-mute); margin-top: 2px; }
+
+.pdf-viewer { background: #fff; border: 1px solid var(--cn-line); border-radius: 14px; overflow: hidden; margin-bottom: 1.5rem; height: 700px; max-height: 80vh; }
+.pdf-viewer iframe { width: 100%; height: 100%; border: 0; }
+
+.footer-actions { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--cn-line); flex-wrap: wrap; }
+.btn { padding: .85rem 1.6rem; border-radius: 10px; font-weight: 700; cursor: pointer; border: none; font-family: 'Sora',sans-serif; font-size: .88rem; transition: .2s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.btn-primary { background: var(--cn-primary); color: #fff; }
+.btn-primary:hover { background: var(--cn-primary-d); }
+.btn-success { background: var(--cn-success); color: #fff; }
+.btn-ghost { background: transparent; color: var(--cn-mute); border: 1.5px solid var(--cn-line); }
+.btn-ghost:hover { background: var(--cn-bone); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--cn-ink); color: #fff; padding: 1rem 1.2rem; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.3); z-index: 9000; }
+.toast.success { border-left: 4px solid var(--cn-success); }
+
+@media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .aside { position: relative; height: auto; max-height: 360px; }
+    .main { padding: 1.5rem 1rem; }
+    .aula-h1 { font-size: 1.5rem; }
+}
+</style>
 </head>
 <body>
-    <a href="painel.html" class="btn-back">← Voltar ao painel</a>
-    <div id="conteudoAula"></div>
 
-    <script>
-        const SUPABASE_URL = window.CONECTA_SUPABASE_URL;
-        const SUPABASE_KEY = window.CONECTA_SUPABASE_KEY;
-        const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+<div class="gate" id="gate" style="display:none">
+    <div class="gate-box">
+        <div style="font-size:2.5rem;margin-bottom:1rem">🔒</div>
+        <h2>Acesso ao curso</h2>
+        <p style="color:#6B7280;margin-bottom:1.5rem">Você precisa estar logado para acessar este curso.</p>
+        <a href="login.html" class="btn btn-primary">Entrar</a>
+    </div>
+</div>
 
-        async function carregarAula() {
-            const params = new URLSearchParams(window.location.search);
-            const cursoId = params.get('id');
-            if (!cursoId) return erro('Curso não especificado.');
+<div class="layout" id="layout" style="display:none">
+    <aside class="aside" id="aside"></aside>
+    <main class="main" id="main"></main>
+</div>
 
-            // Verificar autenticação
-            const { data: { session } } = await db.auth.getSession();
-            if (!session) return erro('Faça login para acessar o curso.');
+<script>
+const db = window.criarSupabaseClient();
+let user = null;
+let curso = null;
+let modulos = [];
+let aulaAtual = null;
+let progressoSet = new Set();
 
-            // Verificar matrícula ou curso gratuito
-            const { data: curso } = await db.from('cursos').select('*').eq('id', cursoId).single();
-            if (!curso) return erro('Curso não encontrado.');
+function escapeHtml(s) {
+    return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
-            if (curso.gratis) {
-                // Cursos gratuitos: cria matrícula automaticamente se não existir
-                const { data: matricula } = await db.from('matriculas').select('id').eq('user_id', session.user.id).eq('curso_id', cursoId).single();
-                if (!matricula) {
-                    await db.from('matriculas').insert({ user_id: session.user.id, curso_id: cursoId, status: 'ativo' });
-                }
-            } else {
-                // Cursos pagos: verificar se tem matrícula ativa
-                const { data: matricula } = await db.from('matriculas').select('id').eq('user_id', session.user.id).eq('curso_id', cursoId).eq('status', 'ativo').single();
-                if (!matricula) return erro('Você não está matriculado neste curso. Compre‑o primeiro.');
+function toast(msg) {
+    const old = document.querySelector('.toast'); if (old) old.remove();
+    const t = document.createElement('div');
+    t.className = 'toast success';
+    t.innerHTML = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+}
+
+function getParam(k) {
+    return new URLSearchParams(window.location.search).get(k);
+}
+
+async function init() {
+    if (!db) { document.getElementById('gate').style.display = 'flex'; return; }
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) { document.getElementById('gate').style.display = 'flex'; return; }
+    user = session.user;
+    document.getElementById('layout').style.display = 'grid';
+
+    const cursoSlug = getParam('curso');
+    const aulaId = getParam('aula');
+    if (!cursoSlug) { window.location.href = 'capacitacao.html'; return; }
+
+    // Carrega curso, módulos, aulas
+    const { data: cursoData } = await db.from('cursos').select('*').eq('slug', cursoSlug).single();
+    if (!cursoData) { document.getElementById('main').innerHTML = '<h1>Curso não encontrado</h1>'; return; }
+    curso = cursoData;
+
+    // Auto-matrícula se ainda não matriculado
+    try {
+        await db.from('matriculas').upsert({ user_id: user.id, curso_id: curso.id }, { onConflict: 'user_id,curso_id' });
+    } catch (_) {}
+
+    const { data: modData } = await db.from('modulos').select('*').eq('curso_id', curso.id).order('ordem');
+    modulos = modData || [];
+
+    for (const m of modulos) {
+        const { data: aulasData } = await db.from('aulas').select('*').eq('modulo_id', m.id).eq('publicada', true).order('ordem');
+        m.aulas = aulasData || [];
+    }
+
+    // Carrega progresso
+    const todasAulasIds = modulos.flatMap(m => m.aulas.map(a => a.id));
+    if (todasAulasIds.length) {
+        const { data: prog } = await db.from('progresso_aulas').select('aula_id').eq('user_id', user.id).in('aula_id', todasAulasIds);
+        progressoSet = new Set((prog || []).map(p => p.aula_id));
+    }
+
+    // Determina aula atual
+    if (aulaId) {
+        for (const m of modulos) {
+            for (const a of m.aulas) if (a.id === aulaId) aulaAtual = a;
+        }
+    }
+    if (!aulaAtual) {
+        // Primeira aula não concluída, ou a primeira de todas
+        for (const m of modulos) for (const a of m.aulas) {
+            if (!progressoSet.has(a.id)) { aulaAtual = a; break; }
+            if (!aulaAtual) aulaAtual = a;
+        }
+    }
+
+    if (!aulaAtual) {
+        document.getElementById('main').innerHTML = `
+            <h1 class="aula-h1">${escapeHtml(curso.nome)}</h1>
+            <p>Este curso ainda não tem aulas publicadas.</p>
+            <a href="capacitacao.html" class="btn btn-ghost">← Voltar aos cursos</a>`;
+        return;
+    }
+
+    renderAside();
+    await renderMain();
+}
+
+function renderAside() {
+    const totalAulas = modulos.reduce((s, m) => s + m.aulas.length, 0);
+    const concluidas = modulos.reduce((s, m) => s + m.aulas.filter(a => progressoSet.has(a.id)).length, 0);
+    const pct = totalAulas ? Math.round(concluidas / totalAulas * 100) : 0;
+
+    let html = `
+        <div class="aside-head">
+            <a href="capacitacao.html">← Voltar aos cursos</a>
+            <h3>${escapeHtml(curso.nome)}</h3>
+            <div class="aside-progress">${concluidas} de ${totalAulas} aulas concluídas</div>
+            <div class="aside-progress-bar"><div style="width:${pct}%"></div></div>
+        </div>
+    `;
+    modulos.forEach((m, mi) => {
+        if (!m.aulas.length) return;
+        html += `<div class="modulo"><div class="modulo-head">Módulo ${mi+1}: ${escapeHtml(m.titulo)}</div>`;
+        m.aulas.forEach((a, ai) => {
+            const concluida = progressoSet.has(a.id);
+            const atual = aulaAtual?.id === a.id;
+            const icon = concluida ? '✓' : (atual ? (ai+1) : (ai+1));
+            const cls = concluida ? 'concluida' : (atual ? 'atual' : '');
+            const dur = a.video_duracao_min ? `${a.video_duracao_min} min` : '';
+            html += `<a class="aula-item ${atual ? 'active' : ''}" href="?curso=${curso.slug}&aula=${a.id}">
+                <div class="aula-status ${cls}">${icon}</div>
+                <div class="aula-titulo">${escapeHtml(a.titulo)}${dur ? `<div class="aula-dur">${dur}</div>` : ''}</div>
+            </a>`;
+        });
+        html += `</div>`;
+    });
+    document.getElementById('aside').innerHTML = html;
+}
+
+function videoEmbed(aula) {
+    if (!aula.video_url) return null;
+    const url = aula.video_url;
+
+    if (aula.video_tipo === 'youtube' || /youtube\.com|youtu\.be/.test(url)) {
+        // Extrai ID
+        let id = '';
+        const m1 = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+        if (m1) id = m1[1];
+        if (!id) return null;
+        return `<iframe src="https://www.youtube.com/embed/${id}?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    }
+
+    if (aula.video_tipo === 'vimeo' || /vimeo\.com/.test(url)) {
+        const m1 = url.match(/vimeo\.com\/(\d+)/);
+        if (m1) return `<iframe src="https://player.vimeo.com/video/${m1[1]}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        return null;
+    }
+
+    // Upload direto (mp4, webm)
+    return `<video src="${escapeHtml(url)}" controls preload="metadata"></video>`;
+}
+
+async function renderMain() {
+    // Próxima e anterior
+    const todasAulas = [];
+    modulos.forEach((m, mi) => m.aulas.forEach((a, ai) => todasAulas.push({ ...a, _modulo: m, _mi: mi, _ai: ai })));
+    const idx = todasAulas.findIndex(a => a.id === aulaAtual.id);
+    const prev = idx > 0 ? todasAulas[idx - 1] : null;
+    const next = idx < todasAulas.length - 1 ? todasAulas[idx + 1] : null;
+    const moduloAtual = todasAulas[idx]._modulo;
+    const jaConcluida = progressoSet.has(aulaAtual.id);
+
+    // Materiais
+    const { data: matData } = await db.from('materiais').select('*').eq('aula_id', aulaAtual.id).order('ordem');
+    const materiais = matData || [];
+    const pdfPrincipal = materiais.find(m => m.tipo === 'pdf');
+
+    const videoHtml = videoEmbed(aulaAtual);
+
+    document.getElementById('main').innerHTML = `
+        <div class="crumb">
+            <a href="capacitacao.html">Cursos</a> ›
+            <a href="?curso=${curso.slug}">${escapeHtml(curso.nome)}</a> ›
+            ${escapeHtml(moduloAtual.titulo)}
+        </div>
+        <h1 class="aula-h1">${escapeHtml(aulaAtual.titulo)}</h1>
+        ${aulaAtual.descricao ? `<p class="aula-sub">${escapeHtml(aulaAtual.descricao)}</p>` : ''}
+
+        ${videoHtml ? `<div class="player-wrap">${videoHtml}</div>` : ''}
+
+        ${aulaAtual.audio_url ? `
+            <div class="audio-player">
+                <audio src="${escapeHtml(aulaAtual.audio_url)}" controls preload="metadata"></audio>
+            </div>` : ''}
+
+        ${!videoHtml && !aulaAtual.audio_url ? '' : ''}
+
+        ${aulaAtual.conteudo ? `<div class="conteudo">${aulaAtual.conteudo}</div>` : ''}
+
+        ${pdfPrincipal ? `
+            <div class="materiais">
+                <div class="materiais-head">📄 Documento da aula</div>
+                <div class="pdf-viewer">
+                    <iframe src="${escapeHtml(pdfPrincipal.url)}#toolbar=1" title="${escapeHtml(pdfPrincipal.titulo)}"></iframe>
+                </div>
+            </div>` : ''}
+
+        ${materiais.filter(m => m.id !== pdfPrincipal?.id).length ? `
+            <div class="materiais">
+                <div class="materiais-head">📎 Materiais complementares</div>
+                ${materiais.filter(m => m.id !== pdfPrincipal?.id).map(m => `
+                    <a class="material-card" href="${escapeHtml(m.url)}" target="_blank" rel="noopener">
+                        <div class="material-icon">${iconePara(m.tipo)}</div>
+                        <div class="material-info">
+                            <div class="material-titulo">${escapeHtml(m.titulo)}</div>
+                            <div class="material-meta">${m.tipo.toUpperCase()}${m.tamanho_kb ? ` · ${Math.round(m.tamanho_kb)} KB` : ''}</div>
+                        </div>
+                        <div style="color:var(--cn-mute);font-size:.8rem">Abrir →</div>
+                    </a>
+                `).join('')}
+            </div>` : ''}
+
+        <div class="footer-actions">
+            <div>
+                ${prev ? `<a class="btn btn-ghost" href="?curso=${curso.slug}&aula=${prev.id}">← Aula anterior</a>` : ''}
+            </div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+                ${jaConcluida
+                    ? `<button class="btn btn-ghost" onclick="marcarConcluida(false)">↺ Marcar como não vista</button>`
+                    : `<button class="btn btn-success" onclick="marcarConcluida(true)">✓ Marcar como concluída</button>`}
+                ${next ? `<a class="btn btn-primary" href="?curso=${curso.slug}&aula=${next.id}">Próxima aula →</a>` : `<button class="btn btn-primary" onclick="finalizarCurso()">🎓 Concluir curso</button>`}
+            </div>
+        </div>
+    `;
+}
+
+function iconePara(tipo) {
+    return ({ pdf: '📄', link: '🔗', imagem: '🖼️', planilha: '📊', documento: '📝', outro: '📎' })[tipo] || '📎';
+}
+
+async function marcarConcluida(val) {
+    try {
+        if (val) {
+            await db.from('progresso_aulas').upsert({ user_id: user.id, aula_id: aulaAtual.id }, { onConflict: 'user_id,aula_id' });
+            progressoSet.add(aulaAtual.id);
+            toast('✓ Marcada como concluída!');
+        } else {
+            await db.from('progresso_aulas').delete().eq('user_id', user.id).eq('aula_id', aulaAtual.id);
+            progressoSet.delete(aulaAtual.id);
+            toast('Marcada como não vista');
+        }
+        renderAside();
+        await renderMain();
+    } catch (e) {
+        alert('Erro: ' + e.message);
+    }
+}
+
+async function finalizarCurso() {
+    // Marca a última como concluída e emite certificado se ativo
+    if (!progressoSet.has(aulaAtual.id)) {
+        await db.from('progresso_aulas').upsert({ user_id: user.id, aula_id: aulaAtual.id }, { onConflict: 'user_id,aula_id' });
+        progressoSet.add(aulaAtual.id);
+    }
+
+    if (curso.certificado_ativo) {
+        // Verifica se concluiu todas
+        const totalAulas = modulos.reduce((s, m) => s + m.aulas.length, 0);
+        const concluidas = modulos.reduce((s, m) => s + m.aulas.filter(a => progressoSet.has(a.id)).length, 0);
+        if (concluidas === totalAulas) {
+            try {
+                const { data: pf } = await db.from('perfis').select('nome').eq('id', user.id).single();
+                await db.from('certificados').upsert({
+                    user_id: user.id,
+                    curso_id: curso.id,
+                    nome_aluno: pf?.nome || 'Aluno',
+                    nome_curso: curso.nome,
+                    carga_horaria: curso.carga_horaria
+                }, { onConflict: 'user_id,curso_id' });
+                alert('🎓 Parabéns! Você concluiu o curso. Seu certificado foi gerado.\n\nAcesse-o em "Meus Cursos" no painel.');
+                window.location.href = 'painel.html#cursos';
+                return;
+            } catch (e) {
+                console.warn('Cert:', e);
             }
-
-            // Renderizar página
-            document.getElementById('conteudoAula').innerHTML = `
-                <h1>${curso.nome}</h1>
-                <div class="meta">${curso.categoria} · ${curso.duracao || 'Duração variável'} · ${curso.nivel || 'Todos os níveis'}</div>
-                ${curso.video_url ? `<div class="content-card"><h3>🎬 Vídeo</h3>${curso.video_url}</div>` : ''}
-                ${curso.audio_url ? `<div class="content-card"><h3>🎧 Áudio</h3><audio controls src="${curso.audio_url}"></audio></div>` : ''}
-                ${curso.pagina_conteudo || curso.descricao ? `<div class="content-card"><h3>📖 Conteúdo</h3>${curso.pagina_conteudo || curso.descricao}</div>` : ''}
-                ${curso.pdf_url ? `<div class="content-card"><h3>📄 Material PDF</h3><a href="${curso.pdf_url}" target="_blank" class="pdf-link">Baixar PDF →</a></div>` : ''}
-                ${curso.imagens && curso.imagens.length ? `<div class="content-card"><h3>🖼️ Galeria</h3><div class="galeria">${curso.imagens.map(img => `<img src="${img}" alt="Imagem do curso">`).join('')}</div></div>` : ''}
-            `;
         }
+    }
+    alert('🎓 Você concluiu este curso!');
+    window.location.href = 'painel.html#cursos';
+}
 
-        function erro(msg) {
-            document.getElementById('conteudoAula').innerHTML = `<div class="error"><p>${msg}</p></div>`;
-        }
-
-        carregarAula();
-    </script>
+init();
+</script>
 </body>
 </html>
