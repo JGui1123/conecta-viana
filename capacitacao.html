@@ -117,9 +117,9 @@
         if (!curso) return;
 
         if (curso.gratis) {
-            // Insere matrícula e redireciona para a aula
-            await db.from('matriculas').insert({ user_id: session.user.id, curso_id: cursoId, status: 'ativo' });
-            window.location.href = `curso-aula.html?id=${cursoId}`;
+            // Insere matrícula e redireciona para a primeira aula
+            try { await db.from('matriculas').upsert({ user_id: session.user.id, curso_id: cursoId }, { onConflict: 'user_id,curso_id' }); } catch (_) {}
+            window.location.href = `curso-aula.html?curso=${curso.slug || cursoId}`;
         } else {
             document.getElementById('pixValor').textContent = `R$ ${curso.preco.toFixed(2)}`;
             document.getElementById('modalTitulo').textContent = `Curso: ${curso.nome}`;
