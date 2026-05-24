@@ -134,8 +134,16 @@ tr:hover td { background: var(--cn-bone); }
             <button class="nav-item" onclick="showTab('config-site',this)">⚙️ Configurações do site</button>
             <button class="nav-item" onclick="showTab('config-apoio',this)">🏛️ Apoio institucional</button>
             <button class="nav-item" onclick="showTab('config-contato',this)">📞 Contato & redes</button>
-            <button class="nav-item" onclick="showTab('carrossel',this)">🎬 Carrossel do Hero</button>
+            <button class="nav-item" onclick="showTab('noticias-insta',this)">📸 Notícias do Instagram</button>
             <button class="nav-item" onclick="showTab('faq',this)">🤖 Assistente / FAQ</button>
+        </div>
+        <div class="sb-section">
+            <div class="sb-section-title">Engajamento</div>
+            <button class="nav-item" onclick="showTab('gamificacao',this)">🏆 Pontuação & ranking</button>
+            <button class="nav-item" onclick="showTab('conquistas',this)">🎖️ Conquistas / badges</button>
+            <button class="nav-item" onclick="showTab('sorteios',this)">🎲 Sorteios mensais</button>
+            <button class="nav-item" onclick="showTab('iss',this)">📋 Verificação fiscal (ISS)</button>
+            <button class="nav-item" onclick="showTab('resgates',this)">🎁 Resgates de vouchers</button>
         </div>
         <div class="sb-section">
             <div class="sb-section-title">Aprovações</div>
@@ -206,6 +214,28 @@ tr:hover td { background: var(--cn-bone); }
             <div class="card">
                 <div class="card-title">Rodapé</div>
                 <div class="form-group"><label>Descrição da plataforma</label><textarea data-config="rodape_descricao" rows="3"></textarea></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🎬 Carrossel do Hero
+                    <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:.78rem;cursor:pointer"><input type="checkbox" data-config-bool="hero_carrossel_ativo" style="width:auto"> Carrossel ativo</label>
+                </div>
+                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">Imagens que rodam de fundo na home. Mistura fotos estáticas (cidade, eventos) com artigos publicados (clique leva pra leitura).</p>
+
+                <div style="background:var(--cn-bone);padding:1rem 1.2rem;border-radius:10px;margin-bottom:1rem">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+                        <strong style="font-size:.88rem">📷 Imagens estáticas</strong>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="abrirNovaHeroImg()">+ Nova imagem</button>
+                    </div>
+                    <p style="font-size:.75rem;color:var(--cn-mute);margin-bottom:.8rem">Recomendado: <strong>1920×900px</strong>.</p>
+                    <div id="listaHeroImg"></div>
+                </div>
+
+                <div style="background:var(--cn-bone);padding:1rem 1.2rem;border-radius:10px">
+                    <strong style="font-size:.88rem;display:block;margin-bottom:.4rem">📰 Artigos no carrossel</strong>
+                    <p style="font-size:.75rem;color:var(--cn-mute);margin-bottom:.8rem">Marque os artigos publicados que devem aparecer. Eles precisam ter imagem de capa.</p>
+                    <div id="listaArtigosCarrossel"></div>
+                </div>
             </div>
 
             <button class="btn btn-primary" onclick="salvarConfig()">💾 Salvar configurações</button>
@@ -320,31 +350,110 @@ tr:hover td { background: var(--cn-bone); }
             </div>
         </section>
 
-        <!-- CARROSSEL DO HERO -->
-        <section class="section" id="section-carrossel">
-            <h1 class="page-title">🎬 Carrossel do Hero</h1>
-            <p class="page-sub">Imagens que rodam de fundo na home. Pode misturar fotos da cidade/eventos com artigos publicados (clique do artigo leva pra leitura).</p>
+        <!-- NOTÍCIAS DO INSTAGRAM -->
+        <section class="section" id="section-noticias-insta">
+            <h1 class="page-title">📸 Notícias do Instagram</h1>
+            <p class="page-sub">Aparece num quadro à direita do index, com link pro post original. <strong>Como funciona:</strong> abra um post no Instagram → salve a imagem → faça upload aqui → cole o link do post.</p>
+            <div class="card">
+                <div class="card-title">Mural
+                    <button class="btn btn-primary btn-sm" onclick="abrirNovaNoticia()">+ Nova notícia</button>
+                </div>
+                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">As mais recentes aparecem no topo. Você pode controlar a ordem manualmente.</p>
+                <div id="listaNoticias"></div>
+            </div>
+        </section>
+
+        <!-- GAMIFICAÇÃO -->
+        <section class="section" id="section-gamificacao">
+            <h1 class="page-title">🏆 Pontuação & ranking</h1>
+            <p class="page-sub">Atribua pontos manualmente ou ajuste regras. Os pontos viram moeda na "Loja de Vouchers" para fidelizar usuários e prestadores.</p>
 
             <div class="card">
-                <div class="card-title">Configurações
-                    <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:.78rem;cursor:pointer"><input type="checkbox" data-config-bool="hero_carrossel_ativo" style="width:auto"> Carrossel ativo</label>
+                <div class="card-title">⚙️ Regras de pontuação</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Prestador atende chamado</label><input type="number" data-config="pts_chamado_prestador"></div>
+                    <div class="form-group"><label>Solicitante avalia chamado</label><input type="number" data-config="pts_chamado_solicitante"></div>
                 </div>
-                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:.8rem">Quando desativado, a home não mostra o carrossel (mantém só o gradiente verde de fundo).</p>
-                <button class="btn btn-primary btn-sm" onclick="salvarConfig()">💾 Salvar configurações</button>
+                <div class="form-row">
+                    <div class="form-group"><label>Avaliação positiva (≥ 4★)</label><input type="number" data-config="pts_avaliacao_positiva"></div>
+                    <div class="form-group"><label>Completou perfil 100%</label><input type="number" data-config="pts_perfil_completo"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Indicação convertida</label><input type="number" data-config="pts_indicacao"></div>
+                    <div class="form-group"><label>Bônus a cada 5 ★ seguidos</label><input type="number" data-config="pts_streak_bonus"></div>
+                </div>
+                <div class="form-group" style="background:#FEF3C7;padding:.8rem 1rem;border-radius:8px">
+                    <label>🎯 Multiplicador ISS em dia</label>
+                    <input type="number" data-config="pts_iss_multiplicador" step="0.5" min="1">
+                    <p style="font-size:.78rem;color:var(--cn-mute);margin-top:.4rem">Prestadores com ISS em dia ganham essa quantidade × os pontos normais. Ex: 2 = ganham dobro. Incentiva regularização fiscal.</p>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="salvarConfig()">💾 Salvar regras</button>
             </div>
 
             <div class="card">
-                <div class="card-title">📷 Imagens estáticas (fotos da cidade, eventos, comunidade)
-                    <button class="btn btn-primary btn-sm" onclick="abrirNovaHeroImg()">+ Nova imagem</button>
-                </div>
-                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">Recomendado: <strong>1920×900px</strong> (paisagem). Imagens menores serão ampliadas com perda de qualidade.</p>
-                <div id="listaHeroImg"></div>
+                <div class="card-title">➕ Atribuir pontos manualmente</div>
+                <p style="font-size:.85rem;color:var(--cn-mute);margin-bottom:1rem">Use para premiar usuários por ações fora do sistema (presença em evento, contribuição especial, etc).</p>
+                <button class="btn btn-primary" onclick="abrirAtribuirPontos()">+ Atribuir pontos a um usuário</button>
             </div>
 
             <div class="card">
-                <div class="card-title">📰 Artigos no carrossel</div>
-                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">Marque os artigos publicados que devem aparecer no carrossel da home. Eles precisam ter imagem de capa.</p>
-                <div id="listaArtigosCarrossel"></div>
+                <div class="card-title">🏆 Ranking (top 20)</div>
+                <div id="adminRanking"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📜 Últimas movimentações de pontos</div>
+                <div id="adminPontosLog"></div>
+            </div>
+        </section>
+
+        <!-- ISS / VERIFICAÇÃO FISCAL -->
+        <section class="section" id="section-iss">
+            <h1 class="page-title">📋 Verificação fiscal (ISS)</h1>
+            <p class="page-sub">Marque prestadores que comprovaram pagamento do ISS / MEI em dia. Eles ganham selo "Fiscalmente verificado" e multiplicador de pontos. <strong>Ferramenta de incentivo à regularização — não substitui fiscalização oficial.</strong></p>
+            <div class="card">
+                <div class="card-title">Prestadores cadastrados
+                    <div style="display:flex;gap:.5rem">
+                        <button class="pill active" onclick="filtroIss=null;carregarISS();this.classList.add('active');document.querySelectorAll('.pill-iss').forEach(p=>p.classList.remove('active'));this.classList.add('pill-iss')">Todos</button>
+                        <button class="pill pill-iss" onclick="filtroIss=true;carregarISS();document.querySelectorAll('.pill-iss').forEach(p=>p.classList.remove('active'));this.classList.add('active')">✓ Em dia</button>
+                        <button class="pill pill-iss" onclick="filtroIss=false;carregarISS();document.querySelectorAll('.pill-iss').forEach(p=>p.classList.remove('active'));this.classList.add('active')">— Pendente</button>
+                    </div>
+                </div>
+                <div id="listaIss"></div>
+            </div>
+        </section>
+
+        <!-- RESGATES DE VOUCHERS -->
+        <section class="section" id="section-resgates">
+            <h1 class="page-title">🎁 Resgates de vouchers</h1>
+            <p class="page-sub">Quando um usuário troca pontos por um voucher, ele aparece aqui com um código único. Marque como "confirmado pelo parceiro" para encerrar a operação.</p>
+            <div class="card">
+                <div id="listaResgates"></div>
+            </div>
+        </section>
+
+        <!-- CONQUISTAS / BADGES -->
+        <section class="section" id="section-conquistas">
+            <h1 class="page-title">🎖️ Conquistas / Badges</h1>
+            <p class="page-sub">Badges desbloqueáveis que aparecem no perfil público dos usuários. Cada conquista pode dar pontos bônus.</p>
+            <div class="card">
+                <div class="card-title">Conquistas configuradas
+                    <button class="btn btn-primary btn-sm" onclick="abrirNovaConquista()">+ Nova conquista</button>
+                </div>
+                <div id="listaConquistas"></div>
+            </div>
+        </section>
+
+        <!-- SORTEIOS -->
+        <section class="section" id="section-sorteios">
+            <h1 class="page-title">🎲 Sorteios mensais</h1>
+            <p class="page-sub">Cada chamado concluído gera 1 cupom para o solicitante. Crie sorteios mensais para premiar quem mais usou a plataforma.</p>
+            <div class="card">
+                <div class="card-title">Sorteios
+                    <button class="btn btn-primary btn-sm" onclick="abrirNovoSorteio()">+ Novo sorteio</button>
+                </div>
+                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">Dica: crie 1 sorteio por mês. Enquanto ativo, todos os chamados concluídos automaticamente geram cupons. Quando chegar a data, sorteie 1 vencedor aleatório.</p>
+                <div id="listaSorteios"></div>
             </div>
         </section>
 
@@ -476,11 +585,16 @@ function showTab(id, btn) {
 
 const loaders = {
     'dashboard': carregarDashboard,
-    'config-site': () => carregarConfig(),
+    'config-site': () => { carregarConfig(); carregarCarrosselAdmin(); },
     'config-apoio': () => carregarConfig(),
     'config-contato': () => carregarConfig(),
-    'carrossel': carregarCarrosselAdmin,
     'faq': carregarFAQ,
+    'noticias-insta': carregarNoticiasInsta,
+    'gamificacao': carregarGamificacao,
+    'conquistas': carregarConquistas,
+    'sorteios': carregarSorteios,
+    'iss': carregarISS,
+    'resgates': carregarResgates,
     'aprov-vagas': carregarAprovVagas,
     'aprov-produtos': carregarAprovProdutos,
     'aprov-parceiros': carregarAprovParceiros,
@@ -880,9 +994,80 @@ async function confirmarAtribuicao(chamadoId, prestadorId, prestadorNome) {
 }
 
 async function concluirChamado(id) {
-    if (!confirm('Marcar como concluído?')) return;
-    try { await db.from('chamados').update({ status: 'concluido', concluido_em: new Date().toISOString() }).eq('id', id); toast('✅ Concluído', 'success'); carregarChamados(); }
-    catch (e) { toast('Erro: ' + e.message, 'error'); }
+    if (!confirm('Marcar como concluído e atribuir pontos?')) return;
+    try {
+        const { data: c } = await db.from('chamados').select('*').eq('id', id).single();
+        await db.from('chamados').update({ status: 'concluido', concluido_em: new Date().toISOString() }).eq('id', id);
+
+        // Lê regras de pontuação
+        const { data: cfgs } = await db.from('site_config').select('chave, valor').in('chave', ['pts_chamado_prestador','pts_chamado_solicitante','pts_iss_multiplicador']);
+        const cfg = {}; (cfgs || []).forEach(x => cfg[x.chave] = x.valor);
+        const ptsPrest = parseInt(cfg.pts_chamado_prestador) || 50;
+        const ptsSolic = parseInt(cfg.pts_chamado_solicitante) || 10;
+        const mult = parseFloat(cfg.pts_iss_multiplicador) || 2;
+
+        // 1. Pontos pro prestador (com multiplicador ISS)
+        if (c.atribuido_a) {
+            const { data: pf } = await db.from('perfis').select('iss_em_dia, nome, streak_atual').eq('id', c.atribuido_a).single();
+            const m = pf?.iss_em_dia ? mult : 1;
+            const ptsGanhos = Math.round(ptsPrest * m);
+            const nivelAntes = await pegarNivelAntes(c.atribuido_a);
+
+            await db.from('pontuacoes').insert([{
+                user_id: c.atribuido_a,
+                pontos: ptsGanhos,
+                tipo: 'chamado_atendido',
+                motivo: `Atendeu: ${c.titulo}${pf?.iss_em_dia ? ` (×${m} ISS)` : ''}`,
+                chamado_id: id,
+                multiplicador: m,
+                atribuido_por: currentUser.id
+            }]);
+
+            // Registra atividade (atualiza streak + renova validade dos pontos)
+            await db.rpc('registrar_atividade', { p_user: c.atribuido_a });
+
+            // Verifica conquistas
+            await db.rpc('verificar_conquistas', { p_user: c.atribuido_a });
+
+            // Verifica se subiu de nível
+            const nivelDepois = await pegarNivelAntes(c.atribuido_a);
+            if (nivelDepois && nivelDepois !== nivelAntes) {
+                await db.from('mural_eventos').insert([{
+                    user_id: c.atribuido_a,
+                    tipo: 'nivel_up',
+                    titulo: `Subiu para ${nivelDepois}`,
+                    detalhe: `${pf?.nome || 'Usuário'} alcançou um novo nível`,
+                    icone: nivelDepois === 'Diamante' ? '💎' : nivelDepois === 'Ouro' ? '🏆' : nivelDepois === 'Prata' ? '🥈' : '🥉',
+                    cor: '#FFB81C'
+                }]);
+            }
+        }
+
+        // 2. Pontos pro solicitante
+        // (Cupons de sorteio são gerados depois, quando ele GASTA esses pts na loja)
+        if (c.solicitante_id) {
+            await db.from('pontuacoes').insert([{
+                user_id: c.solicitante_id,
+                pontos: ptsSolic,
+                tipo: 'chamado_solicitado',
+                motivo: `Solicitação concluída: ${c.titulo}`,
+                chamado_id: id,
+                atribuido_por: currentUser.id
+            }]);
+            // Registra atividade do solicitante também (streak)
+            await db.rpc('registrar_atividade', { p_user: c.solicitante_id });
+        }
+
+        toast(`✅ Concluído. Pontos atribuídos.`, 'success');
+        carregarChamados();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function pegarNivelAntes(userId) {
+    try {
+        const { data } = await db.rpc('nivel_usuario', { p_user: userId });
+        return data;
+    } catch (_) { return null; }
 }
 
 async function excluirChamado(id) {
@@ -1478,7 +1663,20 @@ async function abrirNovoVoucher() {
         </div>
         <div class="form-group"><label>Título *</label><input type="text" id="vchTit" placeholder="10% de desconto em padaria"></div>
         <div class="form-group"><label>Descrição</label><textarea id="vchD" rows="2"></textarea></div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>🏆 Custo em pontos <span class="opt">(0 = grátis para todos)</span></label>
+                <input type="number" id="vchPts" value="0" min="0">
+            </div>
+            <div class="form-group"><label>Estoque <span class="opt">(vazio = ilimitado)</span></label><input type="number" id="vchEst" placeholder="ex: 50"></div>
+        </div>
+        <div class="form-group"><label>Termos e regras de uso</label><textarea id="vchTermos" rows="2" placeholder="Ex: válido apenas para a primeira compra, não cumulativo, exceto feriados"></textarea></div>
         <div class="form-group"><label>Validade</label><input type="date" id="vchVal"></div>
+        <div class="form-group">
+            <label>Imagem do voucher (opcional)</label>
+            <input type="hidden" id="vchImg">
+            <div data-conecta-upload data-target="#vchImg" data-folder="vouchers" data-label="Imagem do voucher" data-resize-w="800" data-resize-h="500" data-fit="cover"></div>
+        </div>
         <div class="modal-actions">
             <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
             <button class="btn btn-primary" onclick="salvarVoucher()">💾 Salvar</button>
@@ -1493,7 +1691,11 @@ async function salvarVoucher() {
         titulo: document.getElementById('vchTit').value,
         descricao: document.getElementById('vchD').value || null,
         desconto: document.getElementById('vchDesc').value || null,
+        custo_pontos: parseInt(document.getElementById('vchPts').value) || 0,
+        estoque: parseInt(document.getElementById('vchEst').value) || null,
+        termos: document.getElementById('vchTermos').value || null,
         validade: document.getElementById('vchVal').value || null,
+        imagem_url: document.getElementById('vchImg').value || null,
         ativo: true
     };
     if (!dados.parceiro_id || !dados.codigo || !dados.titulo) { toast('Parceiro, código e título são obrigatórios', 'error'); return; }
@@ -1511,7 +1713,6 @@ async function excluirVoucher(id) {
 
 // ═══ CARROSSEL DO HERO (admin) ═══
 async function carregarCarrosselAdmin() {
-    await carregarConfig(); // pra trazer o checkbox de ativo
     // Imagens estáticas
     try {
         const { data } = await db.from('hero_imagens').select('*').order('ordem');
@@ -1619,6 +1820,547 @@ async function toggleArtCarrossel(id, val) {
 
 async function setOrdemArtCarrossel(id, val) {
     try { await db.from('artigos').update({ ordem_carrossel: parseInt(val) || 0 }).eq('id', id); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 📸 NOTÍCIAS DO INSTAGRAM
+// ═══════════════════════════════════════════════════════════════
+async function carregarNoticiasInsta() {
+    try {
+        const { data } = await db.from('noticias_insta').select('*').order('ordem').order('publicado_em', { ascending: false });
+        const el = document.getElementById('listaNoticias');
+        if (!data?.length) {
+            el.innerHTML = '<div class="empty"><h3>Nenhuma notícia ainda</h3><p>Adicione a primeira notícia do Instagram.</p></div>';
+            return;
+        }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Imagem</th><th>Legenda</th><th>Link</th><th>Ordem</th><th>Ativa</th><th></th></tr></thead><tbody>${data.map(n => `
+            <tr>
+                <td><img src="${escapeHtml(n.imagem_url)}" style="width:60px;height:60px;object-fit:cover;border-radius:6px" alt=""></td>
+                <td style="max-width:300px">${escapeHtml((n.legenda || '').slice(0, 120))}${(n.legenda || '').length > 120 ? '…' : ''}</td>
+                <td style="font-size:.78rem"><a href="${escapeHtml(n.link_instagram || '#')}" target="_blank" rel="noopener">${n.link_instagram ? '🔗 ver no Insta' : '—'}</a></td>
+                <td>${n.ordem}</td>
+                <td><span class="status ${n.ativa ? 'status-aprovado' : 'status-rejeitado'}">${n.ativa ? 'Sim' : 'Não'}</span></td>
+                <td><button class="btn btn-ghost btn-sm" onclick="editarNoticia('${n.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="excluirNoticia('${n.id}')">🗑️</button></td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovaNoticia(n) {
+    const x = n || { imagem_url: '', legenda: '', link_instagram: '', ordem: 0, ativa: true };
+    const html = `
+        <div class="form-group">
+            <label>Imagem da postagem *</label>
+            <input type="hidden" id="niImg" value="${escapeHtml(x.imagem_url)}">
+            <div data-conecta-upload data-target="#niImg" data-folder="noticias-insta" data-label="Print da postagem do Instagram" data-resize-w="600" data-resize-h="600" data-fit="cover" data-initial="${escapeHtml(x.imagem_url)}"></div>
+        </div>
+        <div class="form-group"><label>Legenda</label><textarea id="niLeg" rows="3" placeholder="Texto curto resumindo o post">${escapeHtml(x.legenda || '')}</textarea></div>
+        <div class="form-group"><label>Link da postagem original *</label><input type="text" id="niLink" value="${escapeHtml(x.link_instagram || '')}" placeholder="https://instagram.com/p/XYZ..."></div>
+        <div class="form-row">
+            <div class="form-group"><label>Ordem (menor = primeiro)</label><input type="number" id="niOrd" value="${x.ordem || 0}"></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="niAtv" ${x.ativa !== false ? 'checked' : ''} style="width:auto"> Ativa</label></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarNoticia('${x.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(x.id ? 'Editar notícia' : 'Nova notícia do Instagram', html);
+}
+
+async function editarNoticia(id) {
+    const { data } = await db.from('noticias_insta').select('*').eq('id', id).single();
+    if (data) abrirNovaNoticia(data);
+}
+
+async function salvarNoticia(id) {
+    const dados = {
+        imagem_url: document.getElementById('niImg').value,
+        legenda: document.getElementById('niLeg').value || null,
+        link_instagram: document.getElementById('niLink').value || null,
+        ordem: parseInt(document.getElementById('niOrd').value) || 0,
+        ativa: document.getElementById('niAtv').checked
+    };
+    if (!dados.imagem_url) { toast('Suba a imagem da postagem', 'error'); return; }
+    try {
+        if (id) await db.from('noticias_insta').update(dados).eq('id', id);
+        else await db.from('noticias_insta').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarNoticiasInsta();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirNoticia(id) {
+    if (!confirm('Excluir notícia?')) return;
+    try { await db.from('noticias_insta').delete().eq('id', id); toast('Excluída', 'success'); carregarNoticiasInsta(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 🏆 GAMIFICAÇÃO — atribuir pontos, ranking, log
+// ═══════════════════════════════════════════════════════════════
+async function carregarGamificacao() {
+    await carregarConfig();
+
+    // Ranking top 20
+    try {
+        const { data } = await db.from('ranking_publico').select('*').limit(20);
+        const el = document.getElementById('adminRanking');
+        if (!data?.length) {
+            el.innerHTML = '<p style="color:var(--cn-mute);font-size:.85rem">Ninguém pontuou ainda.</p>';
+        } else {
+            el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>#</th><th>Usuário</th><th>Nível</th><th>Pontos</th><th>Atend.</th><th>ISS</th></tr></thead><tbody>${data.map(r => `
+                <tr>
+                    <td>${r.posicao}</td>
+                    <td><strong>${escapeHtml(r.nome)}</strong><div style="color:var(--cn-mute);font-size:.78rem">${escapeHtml(r.tipo_perfil || '')} ${r.area ? '· ' + escapeHtml(r.area) : ''}</div></td>
+                    <td><span class="status ${nivelClass(r.nivel)}">${r.nivel}</span></td>
+                    <td><strong>${r.pontos}</strong> pts</td>
+                    <td>${r.chamados_atendidos || 0}</td>
+                    <td>${r.iss_em_dia ? '<span style="color:var(--cn-success)">✓</span>' : '—'}</td>
+                </tr>`).join('')}</tbody></table></div>`;
+        }
+    } catch (e) { console.warn(e); }
+
+    // Log de pontos recentes
+    try {
+        const { data } = await db.from('pontuacoes').select('*').order('criado_em', { ascending: false }).limit(30);
+        if (!data?.length) {
+            document.getElementById('adminPontosLog').innerHTML = '<p style="color:var(--cn-mute);font-size:.85rem">Nenhuma movimentação ainda.</p>';
+            return;
+        }
+        // Busca nomes
+        const userIds = [...new Set(data.map(p => p.user_id))];
+        const { data: perfis } = await db.from('perfis').select('id, nome').in('id', userIds);
+        const nomes = {}; (perfis || []).forEach(p => nomes[p.id] = p.nome);
+
+        document.getElementById('adminPontosLog').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Quando</th><th>Usuário</th><th>Motivo</th><th>Tipo</th><th>Pontos</th></tr></thead><tbody>${data.map(p => `
+            <tr>
+                <td style="font-size:.78rem">${new Date(p.criado_em).toLocaleString('pt-BR')}</td>
+                <td>${escapeHtml(nomes[p.user_id] || p.user_id.slice(0,8))}</td>
+                <td>${escapeHtml(p.motivo)}</td>
+                <td><span class="status status-ativo">${escapeHtml(p.tipo)}</span></td>
+                <td style="font-weight:700;color:${p.pontos >= 0 ? 'var(--cn-success)' : 'var(--cn-bordo)'}">${p.pontos >= 0 ? '+' : ''}${p.pontos}</td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { console.warn(e); }
+}
+
+function nivelClass(n) {
+    return ({ Iniciante:'status-pendente', Bronze:'status-pendente', Prata:'status-ativo', Ouro:'status-aprovado', Diamante:'status-aprovado' })[n] || 'status-ativo';
+}
+
+async function abrirAtribuirPontos() {
+    const { data: perfis } = await db.from('perfis').select('id, nome, email, tipo_perfil').eq('bloqueado', false).order('nome');
+    const html = `
+        <div class="form-group">
+            <label>Buscar usuário</label>
+            <input type="text" id="apBusca" oninput="filtrarUserPts(this.value)" placeholder="Nome ou email...">
+        </div>
+        <div id="apLista" style="max-height:200px;overflow-y:auto;border:1px solid var(--cn-line);border-radius:8px;padding:.5rem;margin-bottom:1rem">
+            ${(perfis || []).map(p => `
+                <div class="ap-row" data-id="${p.id}" data-nome="${escapeHtml(p.nome).replace(/'/g,'')}" data-busca="${escapeHtml((p.nome + ' ' + (p.email || '')).toLowerCase())}" onclick="selecUserPts('${p.id}', '${escapeHtml(p.nome).replace(/'/g,'')}')" style="padding:.5rem .7rem;cursor:pointer;border-radius:6px;font-size:.85rem">
+                    <strong>${escapeHtml(p.nome)}</strong> <span style="color:var(--cn-mute)">· ${escapeHtml(p.email || '')}</span>
+                </div>
+            `).join('')}
+        </div>
+        <input type="hidden" id="apUserId">
+        <div class="form-group"><label>Usuário selecionado</label><div id="apSelec" style="padding:.6rem .9rem;background:var(--cn-bone);border-radius:8px;font-size:.85rem">Nenhum</div></div>
+        <div class="form-row">
+            <div class="form-group"><label>Pontos *</label><input type="number" id="apPts" value="50"></div>
+            <div class="form-group"><label>Tipo</label><select id="apTipo">
+                <option value="ajuste_manual">Ajuste manual</option>
+                <option value="chamado_atendido">Atendeu chamado</option>
+                <option value="chamado_solicitado">Solicitou chamado</option>
+                <option value="avaliacao_positiva">Avaliação positiva</option>
+                <option value="perfil_completo">Completou perfil</option>
+                <option value="indicacao">Indicação</option>
+                <option value="aniversario">Aniversário</option>
+                <option value="streak_bonus">Bônus de sequência</option>
+            </select></div>
+        </div>
+        <div class="form-group"><label>Motivo / descrição *</label><input type="text" id="apMot" placeholder="Ex: Atendeu chamado #1234 com avaliação 5★"></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="confirmarAtribuirPontos()">💾 Atribuir pontos</button>
+        </div>
+    `;
+    abrirModal('➕ Atribuir pontos', html);
+}
+
+window.filtrarUserPts = function(q) {
+    q = (q || '').toLowerCase();
+    document.querySelectorAll('.ap-row').forEach(r => {
+        r.style.display = r.dataset.busca.includes(q) ? 'block' : 'none';
+    });
+};
+
+window.selecUserPts = function(id, nome) {
+    document.getElementById('apUserId').value = id;
+    document.getElementById('apSelec').innerHTML = `<strong>${nome}</strong> <button type="button" onclick="document.getElementById('apUserId').value='';document.getElementById('apSelec').textContent='Nenhum'" style="background:none;border:none;color:var(--cn-mute);cursor:pointer;margin-left:.5rem">✕</button>`;
+    document.querySelectorAll('.ap-row').forEach(r => r.style.background = r.dataset.id === id ? 'var(--cn-primary-l)' : '');
+};
+
+async function confirmarAtribuirPontos() {
+    const userId = document.getElementById('apUserId').value;
+    const pts = parseInt(document.getElementById('apPts').value);
+    const tipo = document.getElementById('apTipo').value;
+    const motivo = document.getElementById('apMot').value;
+    if (!userId) { toast('Selecione um usuário', 'error'); return; }
+    if (!pts || isNaN(pts)) { toast('Informe pontos válidos', 'error'); return; }
+    if (!motivo) { toast('Informe o motivo', 'error'); return; }
+    try {
+        await db.from('pontuacoes').insert([{
+            user_id: userId,
+            pontos: pts,
+            tipo,
+            motivo,
+            atribuido_por: currentUser.id
+        }]);
+        toast(`✅ ${pts > 0 ? '+' : ''}${pts} pts atribuídos`, 'success');
+        fecharModal();
+        carregarGamificacao();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 📋 ISS / VERIFICAÇÃO FISCAL
+// ═══════════════════════════════════════════════════════════════
+let filtroIss = null;
+async function carregarISS() {
+    try {
+        let q = db.from('perfis').select('*').in('tipo_perfil', ['autonomo','empresa']).order('nome');
+        if (filtroIss === true) q = q.eq('iss_em_dia', true);
+        if (filtroIss === false) q = q.or('iss_em_dia.is.null,iss_em_dia.eq.false');
+        const { data } = await q;
+        const el = document.getElementById('listaIss');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum prestador encontrado</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Prestador</th><th>Tipo</th><th>CPF/CNPJ</th><th>ISS</th><th>Verificado em</th><th>Comprovante</th><th>Ações</th></tr></thead><tbody>${data.map(u => `
+            <tr>
+                <td><strong>${escapeHtml(u.nome)}</strong><div style="color:var(--cn-mute);font-size:.78rem">${escapeHtml(u.area || '—')}</div></td>
+                <td>${u.tipo_perfil === 'empresa' ? '🏢 Empresa' : '👤 Autônomo'}</td>
+                <td style="font-size:.78rem">${escapeHtml(u.cpf || u.cnpj || '—')}</td>
+                <td><span class="status ${u.iss_em_dia ? 'status-aprovado' : 'status-pendente'}">${u.iss_em_dia ? '✓ Em dia' : '— Pendente'}</span></td>
+                <td style="font-size:.78rem">${u.iss_verificado_em ? new Date(u.iss_verificado_em).toLocaleDateString('pt-BR') : '—'}</td>
+                <td>${u.iss_comprovante_url ? `<a href="${escapeHtml(u.iss_comprovante_url)}" target="_blank" rel="noopener">📄 ver</a>` : '—'}</td>
+                <td><button class="btn btn-${u.iss_em_dia ? 'ghost' : 'primary'} btn-sm" onclick="editarIss('${u.id}')">${u.iss_em_dia ? 'Editar' : 'Verificar'}</button></td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function editarIss(id) {
+    const { data: u } = await db.from('perfis').select('*').eq('id', id).single();
+    const html = `
+        <div style="background:var(--cn-bone);padding:.8rem 1rem;border-radius:8px;margin-bottom:1rem">
+            <strong>${escapeHtml(u.nome)}</strong> · ${escapeHtml(u.area || '')}<br>
+            <span style="font-size:.78rem;color:var(--cn-mute)">${escapeHtml(u.cpf || u.cnpj || '')}</span>
+        </div>
+        <div class="form-group">
+            <label class="check-row" style="display:flex;gap:8px;align-items:center;font-size:.95rem">
+                <input type="checkbox" id="issAtv" ${u.iss_em_dia ? 'checked' : ''} style="width:18px;height:18px">
+                <span><strong>ISS / MEI / DAS em dia</strong> — receberá selo "Fiscalmente verificado" e multiplicador de pontos</span>
+            </label>
+        </div>
+        <div class="form-group">
+            <label>Data da última verificação</label>
+            <input type="date" id="issData" value="${u.iss_verificado_em || new Date().toISOString().slice(0,10)}">
+        </div>
+        <div class="form-group">
+            <label>Comprovante anexado pelo prestador (URL)</label>
+            <input type="text" id="issUrl" value="${escapeHtml(u.iss_comprovante_url || '')}" placeholder="Cole link do PDF/imagem">
+            <p style="font-size:.72rem;color:var(--cn-mute);margin-top:.3rem">Você pode pedir comprovante via WhatsApp e colar o link aqui (Drive, anexo no perfil, etc).</p>
+        </div>
+        <div class="form-group">
+            <label>Observações internas</label>
+            <textarea id="issObs" rows="2">${escapeHtml(u.iss_observacao || '')}</textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarIss('${id}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(`📋 Verificação fiscal — ${u.nome}`, html);
+}
+
+async function salvarIss(id) {
+    const dados = {
+        iss_em_dia: document.getElementById('issAtv').checked,
+        iss_verificado_em: document.getElementById('issData').value || null,
+        iss_comprovante_url: document.getElementById('issUrl').value || null,
+        iss_observacao: document.getElementById('issObs').value || null
+    };
+    try {
+        await db.from('perfis').update(dados).eq('id', id);
+        fecharModal(); toast('✅ Verificação atualizada', 'success'); carregarISS();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 🎁 RESGATES DE VOUCHERS
+// ═══════════════════════════════════════════════════════════════
+async function carregarResgates() {
+    try {
+        const { data } = await db.from('resgates_voucher').select('*, vouchers(titulo, codigo, parceiros(nome))').order('criado_em', { ascending: false });
+        const userIds = [...new Set((data || []).map(r => r.user_id))];
+        const { data: perfis } = await db.from('perfis').select('id, nome, whatsapp').in('id', userIds);
+        const nomes = {}; (perfis || []).forEach(p => nomes[p.id] = p);
+
+        const el = document.getElementById('listaResgates');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum resgate ainda</h3><p>Quando alguém trocar pontos por voucher aparece aqui.</p></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Quando</th><th>Usuário</th><th>Voucher</th><th>Parceiro</th><th>Código</th><th>Pontos</th><th>Status</th><th>Ações</th></tr></thead><tbody>${data.map(r => `
+            <tr>
+                <td style="font-size:.78rem">${new Date(r.criado_em).toLocaleString('pt-BR')}</td>
+                <td>${escapeHtml(nomes[r.user_id]?.nome || '—')}<div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml(nomes[r.user_id]?.whatsapp || '')}</div></td>
+                <td>${escapeHtml(r.vouchers?.titulo || '—')}</td>
+                <td>${escapeHtml(r.vouchers?.parceiros?.nome || '—')}</td>
+                <td><code style="font-size:.82rem;background:var(--cn-bone);padding:3px 6px;border-radius:4px">${r.codigo_unico}</code></td>
+                <td>${r.pontos_gastos} pts</td>
+                <td><span class="status ${r.status==='usado'?'status-aprovado':r.status==='ativo'?'status-pendente':'status-rejeitado'}">${r.status}</span></td>
+                <td>${r.status === 'ativo' ? `<button class="btn btn-success btn-sm" onclick="confirmarUsoVoucher('${r.id}')">✓ Confirmar uso</button>` : ''}</td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function confirmarUsoVoucher(id) {
+    if (!confirm('Confirmar que o parceiro aceitou este voucher?')) return;
+    try {
+        await db.from('resgates_voucher').update({ status: 'usado', usado_em: new Date().toISOString(), parceiro_confirmou_em: new Date().toISOString() }).eq('id', id);
+        toast('✅ Confirmado', 'success'); carregarResgates();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 🎖️ CONQUISTAS / BADGES
+// ═══════════════════════════════════════════════════════════════
+async function carregarConquistas() {
+    try {
+        const { data } = await db.from('conquistas').select('*').order('ordem');
+        const el = document.getElementById('listaConquistas');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhuma conquista cadastrada</h3></div>'; return; }
+
+        // Conta quantos usuários têm cada conquista
+        const { data: conqsUsr } = await db.from('conquistas_usuario').select('conquista_id');
+        const contagem = {};
+        (conqsUsr || []).forEach(c => contagem[c.conquista_id] = (contagem[c.conquista_id] || 0) + 1);
+
+        const raridadeCor = { comum: '#6B7280', rara: '#3B82F6', epica: '#7C3AED', lendaria: '#F59E0B' };
+
+        el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem">${data.map(c => `
+            <div style="background:#fff;border:1.5px solid ${c.ativa ? 'var(--cn-line)' : '#EF4444'};border-radius:12px;padding:1.2rem;${!c.ativa ? 'opacity:.6' : ''}">
+                <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem">
+                    <div style="width:50px;height:50px;background:${c.cor || '#0F5132'};border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0">${c.icone}</div>
+                    <div style="flex:1;min-width:0">
+                        <div style="font-family:var(--cn-font-display);font-weight:700;font-size:.95rem">${escapeHtml(c.nome)}</div>
+                        <div style="font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${raridadeCor[c.raridade]}">${c.raridade}</div>
+                    </div>
+                </div>
+                <div style="font-size:.78rem;color:var(--cn-mute);margin-bottom:.8rem;min-height:30px">${escapeHtml(c.descricao || '')}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:.7rem;border-top:1px solid var(--cn-line)">
+                    <div style="font-size:.78rem">${c.pontos_bonus > 0 ? `+${c.pontos_bonus} pts · ` : ''}${contagem[c.id] || 0} 👤</div>
+                    <div>
+                        <button class="btn btn-ghost btn-sm" onclick="editarConquista('${c.id}')">✏️</button>
+                        <button class="btn btn-danger btn-sm" onclick="excluirConquista('${c.id}')">🗑️</button>
+                    </div>
+                </div>
+            </div>`).join('')}</div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovaConquista(c) {
+    const x = c || { codigo: '', nome: '', descricao: '', icone: '🏆', cor: '#0F5132', raridade: 'comum', pontos_bonus: 0, ordem: 0, ativa: true };
+    const html = `
+        <div class="form-row">
+            <div class="form-group"><label>Nome *</label><input type="text" id="conqNome" value="${escapeHtml(x.nome)}"></div>
+            <div class="form-group"><label>Código único *</label><input type="text" id="conqCod" value="${escapeHtml(x.codigo)}" placeholder="ex: 100_atendimentos" ${x.id ? 'readonly' : ''}></div>
+        </div>
+        <div class="form-group"><label>Descrição</label><textarea id="conqDesc" rows="2">${escapeHtml(x.descricao || '')}</textarea></div>
+        <div class="form-row">
+            <div class="form-group"><label>Ícone (emoji)</label><input type="text" id="conqIco" value="${escapeHtml(x.icone)}" maxlength="3" style="font-size:1.6rem;text-align:center"></div>
+            <div class="form-group"><label>Cor (hex)</label><input type="color" id="conqCor" value="${escapeHtml(x.cor || '#0F5132')}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Raridade</label><select id="conqRar">
+                <option value="comum" ${x.raridade === 'comum' ? 'selected' : ''}>Comum (cinza)</option>
+                <option value="rara" ${x.raridade === 'rara' ? 'selected' : ''}>Rara (azul)</option>
+                <option value="epica" ${x.raridade === 'epica' ? 'selected' : ''}>Épica (roxo)</option>
+                <option value="lendaria" ${x.raridade === 'lendaria' ? 'selected' : ''}>Lendária (dourado)</option>
+            </select></div>
+            <div class="form-group"><label>Pontos bônus</label><input type="number" id="conqPts" value="${x.pontos_bonus || 0}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Ordem</label><input type="number" id="conqOrd" value="${x.ordem || 0}"></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="conqAtv" ${x.ativa !== false ? 'checked' : ''} style="width:auto"> Ativa</label></div>
+        </div>
+        <div style="background:#FEF3C7;padding:.7rem 1rem;border-radius:8px;font-size:.78rem;margin-top:.8rem">
+            ℹ️ <strong>Conquistas automáticas</strong> são atribuídas pelo sistema com base em regras pré-programadas (ex: 100 chamados, ISS em dia, etc). Veja os códigos: <code>primeiro_passo, dez_no_curriculo, meio_centenario, centenario, mil_grau, em_chamas, inabalavel, fiscalmente_em_dia, vianense_de_coracao, andarilho, embaixador, lider_de_torcida</code>. Você pode criar conquistas próprias (manuais) que atribui manualmente.
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarConquista('${x.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(x.id ? 'Editar conquista' : 'Nova conquista', html);
+}
+
+async function editarConquista(id) {
+    const { data } = await db.from('conquistas').select('*').eq('id', id).single();
+    if (data) abrirNovaConquista(data);
+}
+
+async function salvarConquista(id) {
+    const dados = {
+        codigo: document.getElementById('conqCod').value,
+        nome: document.getElementById('conqNome').value,
+        descricao: document.getElementById('conqDesc').value || null,
+        icone: document.getElementById('conqIco').value || '🏆',
+        cor: document.getElementById('conqCor').value,
+        raridade: document.getElementById('conqRar').value,
+        pontos_bonus: parseInt(document.getElementById('conqPts').value) || 0,
+        ordem: parseInt(document.getElementById('conqOrd').value) || 0,
+        ativa: document.getElementById('conqAtv').checked
+    };
+    if (!dados.codigo || !dados.nome) { toast('Código e nome são obrigatórios', 'error'); return; }
+    try {
+        if (id) await db.from('conquistas').update(dados).eq('id', id);
+        else await db.from('conquistas').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarConquistas();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirConquista(id) {
+    if (!confirm('Excluir esta conquista? Todos os usuários que a tinham perderão.')) return;
+    try { await db.from('conquistas').delete().eq('id', id); toast('Excluída', 'success'); carregarConquistas(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 🎲 SORTEIOS MENSAIS
+// ═══════════════════════════════════════════════════════════════
+async function carregarSorteios() {
+    try {
+        const { data } = await db.from('sorteios').select('*').order('data_sorteio', { ascending: false });
+        // Conta cupons por sorteio
+        const ids = (data || []).map(s => s.id);
+        let contagem = {};
+        if (ids.length) {
+            const { data: cupons } = await db.from('cupons_sorteio').select('sorteio_id, user_id').in('sorteio_id', ids);
+            (cupons || []).forEach(c => {
+                if (!contagem[c.sorteio_id]) contagem[c.sorteio_id] = { total: 0, unicos: new Set() };
+                contagem[c.sorteio_id].total++;
+                contagem[c.sorteio_id].unicos.add(c.user_id);
+            });
+        }
+
+        const el = document.getElementById('listaSorteios');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum sorteio criado</h3><p>Crie um sorteio para o mês atual.</p></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Sorteio</th><th>Prêmio</th><th>Data</th><th>Cupons</th><th>Participantes</th><th>Vencedor</th><th>Ações</th></tr></thead><tbody>${data.map(s => `
+            <tr>
+                <td><strong>${escapeHtml(s.titulo)}</strong>${s.descricao ? `<div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml(s.descricao.slice(0, 60))}</div>` : ''}</td>
+                <td>${escapeHtml(s.premio)}</td>
+                <td style="font-size:.82rem">${new Date(s.data_sorteio).toLocaleDateString('pt-BR')}</td>
+                <td>${contagem[s.id]?.total || 0}</td>
+                <td>${contagem[s.id]?.unicos.size || 0}</td>
+                <td>${s.vencedor_nome ? `🏆 <strong>${escapeHtml(s.vencedor_nome)}</strong>` : (s.encerrado ? '— sem cupons' : '—')}</td>
+                <td>
+                    ${!s.encerrado ? `<button class="btn btn-success btn-sm" onclick="executarSorteio('${s.id}','${escapeHtml(s.titulo).replace(/'/g,'')}')">🎲 Sortear</button>` : ''}
+                    <button class="btn btn-ghost btn-sm" onclick="verCupons('${s.id}','${escapeHtml(s.titulo).replace(/'/g,'')}')">📋 Ver cupons</button>
+                    ${!s.encerrado ? `<button class="btn btn-danger btn-sm" onclick="excluirSorteio('${s.id}')">🗑️</button>` : ''}
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovoSorteio() {
+    const proxMes = new Date();
+    proxMes.setMonth(proxMes.getMonth() + 1);
+    const dataDefault = proxMes.toISOString().slice(0, 10);
+    const html = `
+        <div class="form-group"><label>Título do sorteio *</label><input type="text" id="sorTit" placeholder="Ex: Sorteio de Dezembro/2026"></div>
+        <div class="form-group"><label>Prêmio *</label><input type="text" id="sorPrem" placeholder="Ex: R$ 200 em vouchers"></div>
+        <div class="form-group"><label>Descrição</label><textarea id="sorDesc" rows="2" placeholder="Regras, restrições, etc."></textarea></div>
+        <div class="form-group"><label>Data do sorteio *</label><input type="date" id="sorData" value="${dataDefault}"></div>
+        <div class="form-group">
+            <label>Imagem do prêmio (opcional)</label>
+            <input type="hidden" id="sorImg">
+            <div data-conecta-upload data-target="#sorImg" data-folder="sorteios" data-label="Imagem do prêmio" data-resize-w="800" data-resize-h="500" data-fit="cover"></div>
+        </div>
+        <div style="background:#FEF3C7;padding:.7rem 1rem;border-radius:8px;font-size:.78rem">
+            ℹ️ Cada chamado concluído enquanto este sorteio estiver ativo gera <strong>1 cupom</strong> para o solicitante. Quanto mais a pessoa usa a plataforma, mais chances tem.
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarSorteio()">💾 Criar sorteio</button>
+        </div>`;
+    abrirModal('Novo sorteio mensal', html);
+}
+
+async function salvarSorteio() {
+    const dados = {
+        titulo: document.getElementById('sorTit').value,
+        premio: document.getElementById('sorPrem').value,
+        descricao: document.getElementById('sorDesc').value || null,
+        data_sorteio: document.getElementById('sorData').value,
+        imagem_url: document.getElementById('sorImg').value || null
+    };
+    if (!dados.titulo || !dados.premio || !dados.data_sorteio) { toast('Título, prêmio e data são obrigatórios', 'error'); return; }
+    try {
+        await db.from('sorteios').insert([dados]);
+        fecharModal(); toast('✅ Sorteio criado!', 'success'); carregarSorteios();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function executarSorteio(sorteioId, titulo) {
+    if (!confirm(`Realizar o sorteio "${titulo}" agora? Esta ação é definitiva.`)) return;
+    try {
+        const { data: vencedorId } = await db.rpc('realizar_sorteio', { p_sorteio: sorteioId });
+        if (!vencedorId) {
+            toast('⚠️ Nenhum cupom encontrado. Sorteio encerrado sem vencedor.', 'error');
+            await db.from('sorteios').update({ encerrado: true }).eq('id', sorteioId);
+        } else {
+            // Notifica no mural
+            const { data: perf } = await db.from('perfis').select('nome').eq('id', vencedorId).single();
+            await db.from('mural_eventos').insert([{
+                user_id: vencedorId,
+                tipo: 'sorteio_vencedor',
+                titulo: `Ganhou o sorteio "${titulo}"`,
+                detalhe: `${perf?.nome || 'Usuário'} foi o sorteado!`,
+                icone: '🎉',
+                cor: '#FFB81C'
+            }]);
+            toast(`🎉 Vencedor: ${perf?.nome || vencedorId}`, 'success');
+        }
+        carregarSorteios();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function verCupons(sorteioId, titulo) {
+    const { data } = await db.from('cupons_sorteio').select('*, perfis:user_id(nome, whatsapp)').eq('sorteio_id', sorteioId).order('criado_em', { ascending: false });
+    // Agrupa por usuário
+    const grupos = {};
+    (data || []).forEach(c => {
+        const id = c.user_id;
+        if (!grupos[id]) grupos[id] = { nome: c.perfis?.nome || id.slice(0, 8), whatsapp: c.perfis?.whatsapp, cupons: [] };
+        grupos[id].cupons.push(c);
+    });
+    const lista = Object.values(grupos).sort((a, b) => b.cupons.length - a.cupons.length);
+
+    const html = `
+        <p style="color:var(--cn-mute);font-size:.85rem;margin-bottom:1rem"><strong>${data?.length || 0}</strong> cupons emitidos para <strong>${lista.length}</strong> participantes únicos.</p>
+        ${lista.length === 0 ? '<p style="color:var(--cn-mute)">Nenhum cupom ainda. Conclua chamados pra gerar cupons.</p>' : ''}
+        <div style="max-height:400px;overflow-y:auto">
+            ${lista.map((g, i) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem .9rem;border-bottom:1px solid var(--cn-line);font-size:.88rem">
+                    <div>
+                        <strong>${i+1}. ${escapeHtml(g.nome)}</strong>
+                        ${g.whatsapp ? `<div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml(g.whatsapp)}</div>` : ''}
+                    </div>
+                    <div style="font-family:var(--cn-font-display);font-weight:700;color:var(--cn-primary)">${g.cupons.length} ${g.cupons.length === 1 ? 'cupom' : 'cupons'}</div>
+                </div>
+            `).join('')}
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-primary" onclick="fecharModal()">Fechar</button>
+        </div>`;
+    abrirModal(`📋 Cupons — ${titulo}`, html);
+}
+
+async function excluirSorteio(id) {
+    if (!confirm('Excluir sorteio? Todos os cupons emitidos serão apagados.')) return;
+    try { await db.from('sorteios').delete().eq('id', id); toast('Excluído', 'success'); carregarSorteios(); }
     catch (e) { toast('Erro: ' + e.message, 'error'); }
 }
 
