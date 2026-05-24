@@ -134,6 +134,7 @@ tr:hover td { background: var(--cn-bone); }
             <button class="nav-item" onclick="showTab('config-site',this)">⚙️ Configurações do site</button>
             <button class="nav-item" onclick="showTab('config-apoio',this)">🏛️ Apoio institucional</button>
             <button class="nav-item" onclick="showTab('config-contato',this)">📞 Contato & redes</button>
+            <button class="nav-item" onclick="showTab('carrossel',this)">🎬 Carrossel do Hero</button>
             <button class="nav-item" onclick="showTab('faq',this)">🤖 Assistente / FAQ</button>
         </div>
         <div class="sb-section">
@@ -319,6 +320,34 @@ tr:hover td { background: var(--cn-bone); }
             </div>
         </section>
 
+        <!-- CARROSSEL DO HERO -->
+        <section class="section" id="section-carrossel">
+            <h1 class="page-title">🎬 Carrossel do Hero</h1>
+            <p class="page-sub">Imagens que rodam de fundo na home. Pode misturar fotos da cidade/eventos com artigos publicados (clique do artigo leva pra leitura).</p>
+
+            <div class="card">
+                <div class="card-title">Configurações
+                    <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:.78rem;cursor:pointer"><input type="checkbox" data-config-bool="hero_carrossel_ativo" style="width:auto"> Carrossel ativo</label>
+                </div>
+                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:.8rem">Quando desativado, a home não mostra o carrossel (mantém só o gradiente verde de fundo).</p>
+                <button class="btn btn-primary btn-sm" onclick="salvarConfig()">💾 Salvar configurações</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📷 Imagens estáticas (fotos da cidade, eventos, comunidade)
+                    <button class="btn btn-primary btn-sm" onclick="abrirNovaHeroImg()">+ Nova imagem</button>
+                </div>
+                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">Recomendado: <strong>1920×900px</strong> (paisagem). Imagens menores serão ampliadas com perda de qualidade.</p>
+                <div id="listaHeroImg"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📰 Artigos no carrossel</div>
+                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">Marque os artigos publicados que devem aparecer no carrossel da home. Eles precisam ter imagem de capa.</p>
+                <div id="listaArtigosCarrossel"></div>
+            </div>
+        </section>
+
         <!-- APROVAÇÕES -->
         <section class="section" id="section-aprov-vagas"><h1 class="page-title">💼 Vagas pendentes</h1><p class="page-sub">Vagas aguardando aprovação.</p><div id="lista-aprov-vagas"></div></section>
         <section class="section" id="section-aprov-produtos"><h1 class="page-title">🔧 Serviços pendentes</h1><p class="page-sub">Serviços aguardando aprovação.</p><div id="lista-aprov-produtos"></div></section>
@@ -450,6 +479,7 @@ const loaders = {
     'config-site': () => carregarConfig(),
     'config-apoio': () => carregarConfig(),
     'config-contato': () => carregarConfig(),
+    'carrossel': carregarCarrosselAdmin,
     'faq': carregarFAQ,
     'aprov-vagas': carregarAprovVagas,
     'aprov-produtos': carregarAprovProdutos,
@@ -1076,43 +1106,341 @@ async function carregarCursos() {
 }
 
 function abrirNovoCurso(c) {
-    const cur = c || { nome: '', descricao: '', categoria: '', carga_horaria: 0, gratis: true, publicado: false };
+    const cur = c || { nome: '', descricao: '', categoria: '', carga_horaria: 0, gratis: true, publicado: false, slug: '', instrutor_nome: '', instrutor_bio: '', nivel: 'iniciante', certificado_ativo: true, imagem_capa: '' };
     const html = `
-        <div class="form-group"><label>Nome do curso *</label><input type="text" id="curNome" value="${escapeHtml(cur.nome)}"></div>
+        <div class="form-group"><label>Nome do curso *</label><input type="text" id="curNome" value="${escapeHtml(cur.nome)}" oninput="if(!document.getElementById('curSlug').value)document.getElementById('curSlug').value=this.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')"></div>
+        <div class="form-row">
+            <div class="form-group"><label>Slug (URL) *</label><input type="text" id="curSlug" value="${escapeHtml(cur.slug || '')}"></div>
+            <div class="form-group"><label>Nível</label><select id="curNiv"><option value="iniciante" ${cur.nivel==='iniciante'?'selected':''}>Iniciante</option><option value="intermediario" ${cur.nivel==='intermediario'?'selected':''}>Intermediário</option><option value="avancado" ${cur.nivel==='avancado'?'selected':''}>Avançado</option></select></div>
+        </div>
         <div class="form-row">
             <div class="form-group"><label>Categoria</label><input type="text" id="curCat" value="${escapeHtml(cur.categoria || '')}" placeholder="ex: Empreendedorismo"></div>
             <div class="form-group"><label>Carga horária (horas)</label><input type="number" id="curCH" value="${cur.carga_horaria || 0}"></div>
         </div>
         <div class="form-group"><label>Descrição</label><textarea id="curDesc" rows="3">${escapeHtml(cur.descricao || '')}</textarea></div>
+        <div class="form-group">
+            <label>Imagem de capa do curso</label>
+            <input type="hidden" id="curImg" value="${escapeHtml(cur.imagem_capa || '')}">
+            <div data-conecta-upload data-target="#curImg" data-folder="cursos" data-label="Capa do curso" data-resize-w="1200" data-resize-h="630" data-fit="cover" data-initial="${escapeHtml(cur.imagem_capa || '')}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Nome do instrutor</label><input type="text" id="curInst" value="${escapeHtml(cur.instrutor_nome || '')}"></div>
+            <div class="form-group"><label>Bio do instrutor</label><input type="text" id="curBio" value="${escapeHtml(cur.instrutor_bio || '')}" placeholder="Ex: Especialista em..."></div>
+        </div>
         <div class="form-row">
             <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="curGratis" ${cur.gratis !== false ? 'checked' : ''} style="width:auto"> Gratuito</label></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="curCert" ${cur.certificado_ativo !== false ? 'checked' : ''} style="width:auto"> Emitir certificado</label></div>
             <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="curPub" ${cur.publicado ? 'checked' : ''} style="width:auto"> Publicar</label></div>
         </div>
+        ${cur.id ? `
+            <div style="background:var(--cn-bone);padding:1rem;border-radius:10px;margin-top:1rem">
+                <strong style="display:block;margin-bottom:.5rem">📚 Módulos e aulas</strong>
+                <p style="font-size:.78rem;color:var(--cn-mute);margin-bottom:.6rem">Salve as informações básicas primeiro, depois gerencie a estrutura do curso.</p>
+                <button class="btn btn-primary btn-sm" type="button" onclick="abrirGestaoCurso('${cur.id}')">📖 Gerenciar módulos e aulas →</button>
+            </div>` : '<p style="font-size:.78rem;color:var(--cn-mute);margin-top:1rem">💡 Salve primeiro pra liberar a aba de módulos e aulas.</p>'}
         <div class="modal-actions">
             <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
             <button class="btn btn-primary" onclick="salvarCurso('${cur.id || ''}')">💾 Salvar</button>
         </div>`;
-    abrirModal(cur.id ? 'Editar curso' : 'Novo curso', html);
+    abrirModal(cur.id ? `Editar: ${cur.nome}` : 'Novo curso', html);
 }
-
-async function editarCurso(id) { const { data } = await db.from('cursos').select('*').eq('id', id).single(); if (data) abrirNovoCurso(data); }
 
 async function salvarCurso(id) {
     const dados = {
         nome: document.getElementById('curNome').value,
+        slug: document.getElementById('curSlug').value,
         descricao: document.getElementById('curDesc').value || null,
         categoria: document.getElementById('curCat').value || null,
         carga_horaria: parseInt(document.getElementById('curCH').value) || null,
         gratis: document.getElementById('curGratis').checked,
-        publicado: document.getElementById('curPub').checked
+        publicado: document.getElementById('curPub').checked,
+        instrutor_nome: document.getElementById('curInst').value || null,
+        instrutor_bio: document.getElementById('curBio').value || null,
+        nivel: document.getElementById('curNiv').value,
+        certificado_ativo: document.getElementById('curCert').checked,
+        imagem_capa: document.getElementById('curImg').value || null
     };
-    if (!dados.nome) { toast('Nome é obrigatório', 'error'); return; }
+    if (!dados.nome || !dados.slug) { toast('Nome e slug são obrigatórios', 'error'); return; }
     try {
         if (id) await db.from('cursos').update(dados).eq('id', id);
-        else await db.from('cursos').insert([dados]);
+        else {
+            const { data } = await db.from('cursos').insert([dados]).select().single();
+            if (data) { fecharModal(); toast('✅ Curso criado! Agora você pode adicionar módulos.', 'success'); abrirGestaoCurso(data.id); carregarCursos(); return; }
+        }
         fecharModal(); toast('✅ Salvo!', 'success'); carregarCursos();
     } catch (e) { toast('Erro: ' + e.message, 'error'); }
 }
+
+// ═══ GESTÃO DE MÓDULOS E AULAS ═══
+async function abrirGestaoCurso(cursoId) {
+    const { data: curso } = await db.from('cursos').select('*').eq('id', cursoId).single();
+    const { data: modulos } = await db.from('modulos').select('*').eq('curso_id', cursoId).order('ordem');
+
+    let modulosHtml = '';
+    for (const m of (modulos || [])) {
+        const { data: aulas } = await db.from('aulas').select('*').eq('modulo_id', m.id).order('ordem');
+        const aulasHtml = (aulas || []).map(a => `
+            <div style="background:#fff;border:1px solid var(--cn-line);border-radius:8px;padding:.7rem 1rem;margin-bottom:.4rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem">
+                <div style="flex:1;min-width:0">
+                    <div style="font-weight:600;font-size:.88rem">${a.ordem}. ${escapeHtml(a.titulo)}</div>
+                    <div style="font-size:.72rem;color:var(--cn-mute)">${a.video_url ? '🎥 ' : ''}${a.audio_url ? '🎧 ' : ''}${a.conteudo ? '📝 ' : ''}${a.video_duracao_min ? a.video_duracao_min + ' min' : ''} ${!a.publicada ? '· <span style="color:#A0282E">RASCUNHO</span>' : ''}</div>
+                </div>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="abrirAula('${a.id}','${m.id}')">✏️</button>
+                <button class="btn btn-danger btn-sm" type="button" onclick="excluirAula('${a.id}', '${cursoId}')">🗑️</button>
+            </div>
+        `).join('');
+
+        modulosHtml += `
+            <div style="background:var(--cn-bone);border-radius:10px;padding:1.2rem;margin-bottom:1rem">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">
+                    <strong style="font-family:var(--cn-font-display);font-size:1rem">📁 ${m.ordem}. ${escapeHtml(m.titulo)}</strong>
+                    <div>
+                        <button class="btn btn-ghost btn-sm" type="button" onclick="editarModulo('${m.id}','${cursoId}')">✏️</button>
+                        <button class="btn btn-danger btn-sm" type="button" onclick="excluirModulo('${m.id}', '${cursoId}')">🗑️</button>
+                    </div>
+                </div>
+                ${m.descricao ? `<p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:.8rem">${escapeHtml(m.descricao)}</p>` : ''}
+                ${aulasHtml || '<p style="font-size:.78rem;color:var(--cn-mute);margin-bottom:.6rem">Sem aulas neste módulo ainda.</p>'}
+                <button class="btn btn-primary btn-sm" type="button" onclick="abrirAula('','${m.id}')" style="margin-top:.5rem">+ Nova aula</button>
+            </div>
+        `;
+    }
+
+    const html = `
+        <h4 style="margin:0 0 .8rem;font-family:var(--cn-font-display)">${escapeHtml(curso.nome)}</h4>
+        <p style="color:var(--cn-mute);font-size:.85rem;margin-bottom:1.5rem">Organize o curso em módulos e aulas. Cada aula pode ter vídeo (YouTube/Vimeo/upload), áudio, texto e materiais (PDF, links).</p>
+        ${modulosHtml || '<div class="empty"><h3>Nenhum módulo</h3><p>Comece criando o primeiro módulo do curso.</p></div>'}
+        <button class="btn btn-primary" type="button" onclick="abrirModulo('','${cursoId}')" style="margin-top:1rem">+ Novo módulo</button>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Fechar</button>
+        </div>
+    `;
+    abrirModal('📖 Estrutura do curso', html);
+}
+
+function abrirModulo(modId, cursoId) {
+    const editar = !!modId;
+    const html = `
+        <div class="form-group"><label>Título do módulo *</label><input type="text" id="modTit" placeholder="Ex: Introdução"></div>
+        <div class="form-group"><label>Descrição</label><textarea id="modDesc" rows="2"></textarea></div>
+        <div class="form-group"><label>Ordem</label><input type="number" id="modOrd" value="0"></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="abrirGestaoCurso('${cursoId}')">← Voltar</button>
+            <button class="btn btn-primary" onclick="salvarModulo('${modId}','${cursoId}')">💾 Salvar</button>
+        </div>
+    `;
+    abrirModal(editar ? 'Editar módulo' : 'Novo módulo', html);
+    if (editar) {
+        db.from('modulos').select('*').eq('id', modId).single().then(({data}) => {
+            if (data) {
+                document.getElementById('modTit').value = data.titulo || '';
+                document.getElementById('modDesc').value = data.descricao || '';
+                document.getElementById('modOrd').value = data.ordem || 0;
+            }
+        });
+    }
+}
+
+async function editarModulo(modId, cursoId) { abrirModulo(modId, cursoId); }
+
+async function salvarModulo(modId, cursoId) {
+    const dados = {
+        curso_id: cursoId,
+        titulo: document.getElementById('modTit').value,
+        descricao: document.getElementById('modDesc').value || null,
+        ordem: parseInt(document.getElementById('modOrd').value) || 0
+    };
+    if (!dados.titulo) { toast('Título é obrigatório', 'error'); return; }
+    try {
+        if (modId) await db.from('modulos').update(dados).eq('id', modId);
+        else await db.from('modulos').insert([dados]);
+        toast('✅ Módulo salvo', 'success');
+        abrirGestaoCurso(cursoId);
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirModulo(modId, cursoId) {
+    if (!confirm('Excluir módulo? Todas as aulas dele serão apagadas também.')) return;
+    try { await db.from('modulos').delete().eq('id', modId); toast('Excluído', 'success'); abrirGestaoCurso(cursoId); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function abrirAula(aulaId, moduloId) {
+    let aula = { titulo: '', descricao: '', video_tipo: 'youtube', video_url: '', video_duracao_min: 0, audio_url: '', conteudo: '', ordem: 0, publicada: true };
+    if (aulaId) {
+        const { data } = await db.from('aulas').select('*').eq('id', aulaId).single();
+        if (data) aula = data;
+    }
+
+    // Materiais existentes
+    let materiais = [];
+    if (aulaId) {
+        const { data } = await db.from('materiais').select('*').eq('aula_id', aulaId).order('ordem');
+        materiais = data || [];
+    }
+
+    const cursoData = await db.from('modulos').select('curso_id').eq('id', moduloId).single();
+    const cursoId = cursoData?.data?.curso_id;
+
+    const matHtml = materiais.map(m => `
+        <div style="background:var(--cn-bone);padding:.6rem .8rem;border-radius:6px;margin-bottom:.4rem;display:flex;justify-content:space-between;align-items:center;font-size:.85rem">
+            <span>${iconeMat(m.tipo)} ${escapeHtml(m.titulo)}</span>
+            <button type="button" class="btn btn-danger btn-sm" onclick="excluirMaterial('${m.id}','${aulaId || ''}','${moduloId}')">🗑️</button>
+        </div>
+    `).join('');
+
+    const html = `
+        <div class="form-group"><label>Título da aula *</label><input type="text" id="aulaTit" value="${escapeHtml(aula.titulo)}"></div>
+        <div class="form-group"><label>Descrição curta</label><textarea id="aulaDesc" rows="2">${escapeHtml(aula.descricao || '')}</textarea></div>
+
+        <div style="background:#FEF3C7;padding:.8rem 1rem;border-radius:8px;margin:1rem 0;font-size:.82rem">
+            <strong>🎥 Vídeo</strong> (opcional)
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Fonte do vídeo</label><select id="aulaVTipo">
+                <option value="">— Sem vídeo —</option>
+                <option value="youtube" ${aula.video_tipo === 'youtube' ? 'selected' : ''}>YouTube</option>
+                <option value="vimeo" ${aula.video_tipo === 'vimeo' ? 'selected' : ''}>Vimeo</option>
+                <option value="upload" ${aula.video_tipo === 'upload' ? 'selected' : ''}>Upload (arquivo MP4)</option>
+            </select></div>
+            <div class="form-group"><label>Duração (minutos)</label><input type="number" id="aulaDur" value="${aula.video_duracao_min || 0}"></div>
+        </div>
+        <div class="form-group" id="aulaVUrlWrap">
+            <label>URL do vídeo / arquivo</label>
+            <input type="text" id="aulaVUrl" value="${escapeHtml(aula.video_url || '')}" placeholder="Cole a URL completa do YouTube/Vimeo ou faça upload">
+            <div id="aulaVUpWrap" style="margin-top:.6rem;display:${aula.video_tipo === 'upload' ? 'block' : 'none'}">
+                <div data-conecta-upload data-target="#aulaVUrl" data-folder="aulas-video" data-label="Vídeo MP4 (até 100MB)" data-initial="${escapeHtml(aula.video_url || '')}"></div>
+                <small style="color:var(--cn-mute)">⚠️ Vídeos grandes podem demorar pra subir. Recomendamos YouTube pra arquivos longos.</small>
+            </div>
+        </div>
+
+        <div style="background:#FEF3C7;padding:.8rem 1rem;border-radius:8px;margin:1rem 0;font-size:.82rem">
+            <strong>🎧 Áudio</strong> (opcional)
+        </div>
+        <div class="form-group">
+            <label>Arquivo de áudio (MP3)</label>
+            <input type="text" id="aulaAUrl" value="${escapeHtml(aula.audio_url || '')}" placeholder="Cole URL ou faça upload">
+            <div style="margin-top:.6rem">
+                <div data-conecta-upload data-target="#aulaAUrl" data-folder="aulas-audio" data-label="Áudio MP3" data-initial="${escapeHtml(aula.audio_url || '')}"></div>
+            </div>
+        </div>
+
+        <div style="background:#FEF3C7;padding:.8rem 1rem;border-radius:8px;margin:1rem 0;font-size:.82rem">
+            <strong>📝 Conteúdo escrito</strong> (opcional) — aparece embaixo do vídeo
+        </div>
+        <div class="form-group"><textarea id="aulaCont" rows="6" placeholder="HTML simples ou texto. Suporta &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;a&gt;...">${escapeHtml(aula.conteudo || '')}</textarea></div>
+
+        <div style="background:#FEF3C7;padding:.8rem 1rem;border-radius:8px;margin:1rem 0;font-size:.82rem">
+            <strong>📎 Materiais complementares</strong>
+        </div>
+        ${aulaId ? `
+            <div id="aulaMatLista">${matHtml || '<p style="font-size:.78rem;color:var(--cn-mute)">Sem materiais ainda.</p>'}</div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="abrirNovoMaterial('${aulaId}','${moduloId}')" style="margin-top:.6rem">+ Adicionar material</button>
+        ` : '<p style="font-size:.78rem;color:var(--cn-mute)">Salve a aula primeiro pra adicionar materiais.</p>'}
+
+        <div class="form-row" style="margin-top:1rem">
+            <div class="form-group"><label>Ordem (menor = primeiro)</label><input type="number" id="aulaOrd" value="${aula.ordem || 0}"></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="aulaPub" ${aula.publicada !== false ? 'checked' : ''} style="width:auto"> Publicada</label></div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="abrirGestaoCurso('${cursoId}')">← Voltar</button>
+            <button class="btn btn-primary" onclick="salvarAula('${aulaId || ''}','${moduloId}')">💾 Salvar aula</button>
+        </div>
+    `;
+    abrirModal(aulaId ? 'Editar aula' : 'Nova aula', html);
+
+    // Toggle upload box conforme tipo de vídeo
+    document.getElementById('aulaVTipo').addEventListener('change', e => {
+        document.getElementById('aulaVUpWrap').style.display = e.target.value === 'upload' ? 'block' : 'none';
+    });
+}
+
+function iconeMat(t) { return ({ pdf:'📄', link:'🔗', imagem:'🖼️', planilha:'📊', documento:'📝' })[t] || '📎'; }
+
+async function salvarAula(aulaId, moduloId) {
+    const dados = {
+        modulo_id: moduloId,
+        titulo: document.getElementById('aulaTit').value,
+        descricao: document.getElementById('aulaDesc').value || null,
+        video_tipo: document.getElementById('aulaVTipo').value || null,
+        video_url: document.getElementById('aulaVUrl').value || null,
+        video_duracao_min: parseInt(document.getElementById('aulaDur').value) || null,
+        audio_url: document.getElementById('aulaAUrl').value || null,
+        conteudo: document.getElementById('aulaCont').value || null,
+        ordem: parseInt(document.getElementById('aulaOrd').value) || 0,
+        publicada: document.getElementById('aulaPub').checked
+    };
+    if (!dados.titulo) { toast('Título é obrigatório', 'error'); return; }
+    try {
+        const cursoData = await db.from('modulos').select('curso_id').eq('id', moduloId).single();
+        const cursoId = cursoData?.data?.curso_id;
+        if (aulaId) await db.from('aulas').update(dados).eq('id', aulaId);
+        else {
+            const { data } = await db.from('aulas').insert([dados]).select().single();
+            if (data) aulaId = data.id;
+        }
+        toast('✅ Aula salva', 'success');
+        abrirAula(aulaId, moduloId);
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirAula(aulaId, cursoId) {
+    if (!confirm('Excluir aula?')) return;
+    try { await db.from('aulas').delete().eq('id', aulaId); toast('Excluída', 'success'); abrirGestaoCurso(cursoId); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovoMaterial(aulaId, moduloId) {
+    const html = `
+        <div class="form-group"><label>Título do material *</label><input type="text" id="matTit" placeholder="Ex: Apostila do módulo 1"></div>
+        <div class="form-group"><label>Tipo *</label><select id="matTipo">
+            <option value="pdf">📄 PDF (aparece embutido na aula)</option>
+            <option value="link">🔗 Link externo</option>
+            <option value="imagem">🖼️ Imagem</option>
+            <option value="planilha">📊 Planilha</option>
+            <option value="documento">📝 Documento Word</option>
+            <option value="outro">📎 Outro</option>
+        </select></div>
+        <div class="form-group">
+            <label>URL ou upload do arquivo</label>
+            <input type="text" id="matUrl" placeholder="Cole a URL ou faça upload">
+            <div style="margin-top:.6rem">
+                <div data-conecta-upload data-target="#matUrl" data-folder="materiais" data-label="Arquivo do material"></div>
+            </div>
+        </div>
+        <div class="form-group"><label>Ordem</label><input type="number" id="matOrd" value="0"></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="abrirAula('${aulaId}','${moduloId}')">← Voltar</button>
+            <button class="btn btn-primary" onclick="salvarMaterial('${aulaId}','${moduloId}')">💾 Salvar</button>
+        </div>
+    `;
+    abrirModal('Novo material', html);
+}
+
+async function salvarMaterial(aulaId, moduloId) {
+    const dados = {
+        aula_id: aulaId,
+        titulo: document.getElementById('matTit').value,
+        tipo: document.getElementById('matTipo').value,
+        url: document.getElementById('matUrl').value,
+        ordem: parseInt(document.getElementById('matOrd').value) || 0
+    };
+    if (!dados.titulo || !dados.url) { toast('Título e URL/arquivo são obrigatórios', 'error'); return; }
+    try {
+        await db.from('materiais').insert([dados]);
+        toast('✅ Material salvo', 'success');
+        abrirAula(aulaId, moduloId);
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirMaterial(matId, aulaId, moduloId) {
+    if (!confirm('Excluir material?')) return;
+    try { await db.from('materiais').delete().eq('id', matId); toast('Excluído', 'success'); abrirAula(aulaId, moduloId); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function editarCurso(id) { const { data } = await db.from('cursos').select('*').eq('id', id).single(); if (data) abrirNovoCurso(data); }
 
 async function excluirCurso(id) {
     if (!confirm('Excluir este curso?')) return;
@@ -1178,6 +1506,119 @@ async function salvarVoucher() {
 async function excluirVoucher(id) {
     if (!confirm('Excluir voucher?')) return;
     try { await db.from('vouchers').delete().eq('id', id); toast('Excluído', 'success'); carregarVouchers(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ CARROSSEL DO HERO (admin) ═══
+async function carregarCarrosselAdmin() {
+    await carregarConfig(); // pra trazer o checkbox de ativo
+    // Imagens estáticas
+    try {
+        const { data } = await db.from('hero_imagens').select('*').order('ordem');
+        const el = document.getElementById('listaHeroImg');
+        if (!data?.length) {
+            el.innerHTML = '<div class="empty"><h3>Nenhuma imagem estática</h3><p>Adicione fotos da cidade, eventos, comunidade.</p></div>';
+        } else {
+            el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Preview</th><th>Título</th><th>Link</th><th>Ordem</th><th>Ativa</th><th>Ações</th></tr></thead><tbody>${data.map(h => `
+                <tr>
+                    <td><img src="${escapeHtml(h.imagem_url)}" style="width:80px;height:50px;object-fit:cover;border-radius:6px" alt=""></td>
+                    <td><strong>${escapeHtml(h.titulo || 'Sem título')}</strong><div style="color:var(--cn-mute);font-size:.78rem">${escapeHtml((h.legenda||'').slice(0,60))}</div></td>
+                    <td style="font-size:.78rem">${h.link ? escapeHtml(h.link.slice(0,40)) : '—'}</td>
+                    <td>${h.ordem}</td>
+                    <td><span class="status ${h.ativa ? 'status-aprovado' : 'status-rejeitado'}">${h.ativa ? 'Sim' : 'Não'}</span></td>
+                    <td>
+                        <button class="btn btn-ghost btn-sm" onclick="editarHeroImg('${h.id}')">✏️</button>
+                        <button class="btn btn-danger btn-sm" onclick="excluirHeroImg('${h.id}')">🗑️</button>
+                    </td>
+                </tr>`).join('')}</tbody></table></div>`;
+        }
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+
+    // Artigos disponíveis pra carrossel
+    try {
+        const { data } = await db.from('artigos').select('id, titulo, slug, imagem_url, no_carrossel, ordem_carrossel, publicado').eq('publicado', true).order('criado_em', { ascending: false });
+        const el = document.getElementById('listaArtigosCarrossel');
+        const comImagem = (data || []).filter(a => a.imagem_url);
+        const semImagem = (data || []).filter(a => !a.imagem_url);
+        if (!comImagem.length) {
+            el.innerHTML = '<div class="empty"><h3>Nenhum artigo com imagem de capa publicado</h3><p>Publique artigos e dê imagem de capa pra eles aparecerem aqui.</p></div>';
+        } else {
+            el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Capa</th><th>Artigo</th><th>No carrossel?</th><th>Ordem</th></tr></thead><tbody>${comImagem.map(a => `
+                <tr>
+                    <td><img src="${escapeHtml(a.imagem_url)}" style="width:80px;height:50px;object-fit:cover;border-radius:6px" alt=""></td>
+                    <td><strong>${escapeHtml(a.titulo)}</strong><div style="color:var(--cn-mute);font-size:.78rem">/${a.slug}</div></td>
+                    <td><label class="check-row" style="display:flex;align-items:center;gap:6px"><input type="checkbox" onchange="toggleArtCarrossel('${a.id}', this.checked)" ${a.no_carrossel ? 'checked' : ''} style="width:auto"> ${a.no_carrossel ? 'Sim' : 'Não'}</label></td>
+                    <td><input type="number" value="${a.ordem_carrossel || 0}" onchange="setOrdemArtCarrossel('${a.id}', this.value)" style="width:70px"></td>
+                </tr>`).join('')}</tbody></table></div>
+                ${semImagem.length ? `<p style="margin-top:1rem;font-size:.78rem;color:var(--cn-mute)">⚠️ ${semImagem.length} artigo(s) publicado(s) sem imagem de capa não aparecem aqui. Adicione imagem em "Artigos" pra liberar.</p>` : ''}`;
+        }
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovaHeroImg(h) {
+    const img = h || { imagem_url: '', titulo: '', legenda: '', link: '', ordem: 0, ativa: true };
+    const html = `
+        <div class="form-group">
+            <label>Imagem (recomendado 1920×900px)</label>
+            <input type="hidden" id="hiUrl" value="${escapeHtml(img.imagem_url)}">
+            <div data-conecta-upload
+                 data-target="#hiUrl"
+                 data-folder="hero"
+                 data-label="Foto pro carrossel"
+                 data-resize-w="1920"
+                 data-resize-h="900"
+                 data-fit="cover"
+                 data-initial="${escapeHtml(img.imagem_url)}"></div>
+        </div>
+        <div class="form-group"><label>Título <span class="opt">(aparece em pequeno na legenda)</span></label><input type="text" id="hiTit" value="${escapeHtml(img.titulo || '')}" placeholder="Ex: Praça da Matriz"></div>
+        <div class="form-group"><label>Legenda extra <span class="opt">(opcional)</span></label><input type="text" id="hiLeg" value="${escapeHtml(img.legenda || '')}"></div>
+        <div class="form-group"><label>Link ao clicar <span class="opt">(opcional)</span></label><input type="text" id="hiLnk" value="${escapeHtml(img.link || '')}" placeholder="Ex: artigos.html?slug=meu-artigo ou https://..."></div>
+        <div class="form-row">
+            <div class="form-group"><label>Ordem (menor = primeiro)</label><input type="number" id="hiOrd" value="${img.ordem || 0}"></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="hiAtv" ${img.ativa !== false ? 'checked' : ''} style="width:auto"> Ativa</label></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarHeroImg('${img.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(img.id ? 'Editar imagem do carrossel' : 'Nova imagem', html);
+}
+
+async function editarHeroImg(id) {
+    const { data } = await db.from('hero_imagens').select('*').eq('id', id).single();
+    if (data) abrirNovaHeroImg(data);
+}
+
+async function salvarHeroImg(id) {
+    const dados = {
+        imagem_url: document.getElementById('hiUrl').value,
+        titulo: document.getElementById('hiTit').value || null,
+        legenda: document.getElementById('hiLeg').value || null,
+        link: document.getElementById('hiLnk').value || null,
+        ordem: parseInt(document.getElementById('hiOrd').value) || 0,
+        ativa: document.getElementById('hiAtv').checked
+    };
+    if (!dados.imagem_url) { toast('Suba a imagem antes de salvar', 'error'); return; }
+    try {
+        if (id) await db.from('hero_imagens').update(dados).eq('id', id);
+        else await db.from('hero_imagens').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarCarrosselAdmin();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirHeroImg(id) {
+    if (!confirm('Excluir esta imagem?')) return;
+    try { await db.from('hero_imagens').delete().eq('id', id); toast('Excluída', 'success'); carregarCarrosselAdmin(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function toggleArtCarrossel(id, val) {
+    try { await db.from('artigos').update({ no_carrossel: val }).eq('id', id); toast(val ? '✅ No carrossel' : '— Removido', 'success'); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function setOrdemArtCarrossel(id, val) {
+    try { await db.from('artigos').update({ ordem_carrossel: parseInt(val) || 0 }).eq('id', id); }
     catch (e) { toast('Erro: ' + e.message, 'error'); }
 }
 
