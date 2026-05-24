@@ -98,10 +98,44 @@ section.block-tinted { background: #fff; }
 .block-head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap; }
 .block-link { color: #0F5132; font-weight: 600; font-size: .9rem; text-decoration: none; }
 
-.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; }
-.cat-item { background: #fff; border: 1px solid #E3DFD3; border-radius: 14px; padding: 1.4rem 1rem; text-align: center; text-decoration: none; color: #0B1F1A; transition: .25s; display: flex; flex-direction: column; align-items: center; gap: .6rem; cursor: pointer; }
-.cat-item:hover { border-color: #0F5132; transform: translateY(-3px); box-shadow: 0 16px 40px rgba(11,31,26,.12); }
-.cat-bullet { width: 56px; height: 56px; border-radius: 50%; background: #E6F2EC; color: #0F5132; font-family: 'Sora',sans-serif; font-weight: 700; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.2rem; }
+
+/* LAYOUT 2 colunas: categorias + notícias insta */
+.cat-noticias-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 2rem; align-items: start; }
+
+/* MURAL de eventos */
+.mural-strip { background: linear-gradient(90deg, rgba(15,81,50,.06), rgba(255,184,28,.08)); border-top: 1px solid var(--cn-line); border-bottom: 1px solid var(--cn-line); padding: 1rem 0; overflow: hidden; margin: 2rem 0; position: relative; }
+.mural-strip::before { content: '✨ COMUNIDADE'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--cn-bone); padding: 0 1rem; font-size: .65rem; font-weight: 700; letter-spacing: .15em; color: var(--cn-primary); }
+.mural-track { display: flex; gap: 1.5rem; animation: muralScroll 50s linear infinite; }
+.mural-track:hover { animation-play-state: paused; }
+@keyframes muralScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+.mural-item { display: flex; align-items: center; gap: .6rem; padding: .4rem .9rem; background: #fff; border: 1px solid var(--cn-line); border-radius: 24px; white-space: nowrap; font-size: .82rem; flex-shrink: 0; }
+.mural-item-icon { font-size: 1.1rem; line-height: 1; }
+.mural-item strong { font-weight: 700; }
+.mural-item .mural-time { color: var(--cn-mute); font-size: .68rem; }
+.noticias-box { background: var(--cn-paper); border: 1px solid #E3DFD3; border-radius: 16px; padding: 1.3rem; position: sticky; top: 80px; }
+.noticias-box-head { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; padding-bottom: .8rem; border-bottom: 1px solid #E3DFD3; }
+.noticias-box-head svg { width: 22px; height: 22px; color: #E1306C; flex-shrink: 0; }
+.noticias-box-head h3 { font-family: 'Sora',sans-serif; font-size: 1rem; font-weight: 700; margin: 0; flex: 1; }
+.noticias-box-head a { font-size: .72rem; color: var(--cn-mute); text-decoration: none; }
+.noticias-box-head a:hover { color: var(--cn-primary); }
+.noticia-item { display: block; text-decoration: none; color: inherit; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #F0EBE0; transition: .2s; }
+.noticia-item:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.noticia-item:hover { transform: translateX(2px); }
+.noticia-thumb { width: 100%; aspect-ratio: 1/1; background-size: cover; background-position: center; border-radius: 10px; margin-bottom: .6rem; }
+.noticia-leg { font-size: .82rem; color: var(--cn-ink); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.noticia-date { font-size: .68rem; color: var(--cn-mute); margin-top: 4px; }
+@media (max-width: 900px) {
+    .cat-noticias-wrap { grid-template-columns: 1fr; }
+    .noticias-box { position: static; }
+}
+.cat-item { background: #fff; border: 1px solid #E3DFD3; border-radius: 16px; padding: 0; text-align: left; text-decoration: none; color: #0B1F1A; transition: .25s; display: block; cursor: pointer; overflow: hidden; }
+.cat-item:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(11,31,26,.15); }
+.cat-img { width: 100%; height: 140px; background-size: cover; background-position: center; background-color: #E6F2EC; position: relative; }
+.cat-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,31,26,0) 50%, rgba(11,31,26,.55) 100%); }
+.cat-body { padding: 1rem 1.1rem 1.1rem; }
+.cat-label { font-family: 'Sora',sans-serif; font-size: .95rem; font-weight: 700; margin-bottom: 4px; }
+.cat-count { font-size: .72rem; color: #6B7280; }
 .cat-label { font-size: .85rem; font-weight: 600; }
 .cat-count { font-size: .72rem; color: #6B7280; }
 
@@ -303,9 +337,24 @@ section.block-tinted { background: #fff; }
             <div class="block-eyebrow">Navegue por categoria</div>
             <h2 class="block-title">Encontre rápido o que você precisa</h2>
         </div>
-        <div class="cat-grid" id="catGrid"></div>
+        <div class="cat-noticias-wrap">
+            <div class="cat-grid" id="catGrid"></div>
+            <aside class="noticias-box" id="noticiasBox" style="display:none">
+                <div class="noticias-box-head">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                    <h3 id="noticiasTitulo">Notícias de Viana</h3>
+                    <a href="#" id="noticiasMaisLink" target="_blank" rel="noopener">ver +</a>
+                </div>
+                <div id="noticiasLista"></div>
+            </aside>
+        </div>
     </div>
 </section>
+
+<!-- MURAL DE EVENTOS DA COMUNIDADE -->
+<div class="mural-strip" id="muralStrip" style="display:none">
+    <div class="mural-track" id="muralTrack"></div>
+</div>
 
 <section class="block block-tinted">
     <div class="block-inner">
@@ -429,7 +478,9 @@ section.block-tinted { background: #fff; }
 <div data-conecta-chatbot></div>
 
 <!-- FAB WhatsApp flutuante (preenchido se admin configurou) -->
-<a class="fab-whatsapp hidden" id="fabWhatsapp" href="#" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">💬</a>
+<a class="fab-whatsapp hidden" id="fabWhatsapp" href="#" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
 
 <script src="conecta-session.js"></script>
 <script src="conecta-shared.js"></script>
@@ -457,31 +508,36 @@ async function carregarSiteConfig() {
         topbar.innerHTML = `
             <div class="topbar-brasao">${brasao}</div>
             <span>Plataforma de inclusão produtiva — em parceria com <strong>${escapeHtml(siteConfig.apoio_prefeitura_nome)}</strong></span>
-            <span class="topbar-selo">★ Apoio Oficial</span>
         `;
     }
 
     // Hero
     if (siteConfig.hero_tag) document.getElementById('heroTag').textContent = siteConfig.hero_tag;
-    else document.getElementById('heroTag').textContent = '★ Plataforma Oficial';
+    else document.getElementById('heroTag').style.display = 'none';
     if (siteConfig.hero_titulo) document.getElementById('heroTitulo').innerHTML = siteConfig.hero_titulo;
     else document.getElementById('heroTitulo').innerHTML = 'Conectando pessoas a <em>oportunidades reais</em>.';
     if (siteConfig.hero_subtitulo) document.getElementById('heroSub').textContent = siteConfig.hero_subtitulo;
     else document.getElementById('heroSub').textContent = 'Plataforma gratuita de empregos, serviços e capacitação. Atribuição de chamados feita pela nossa equipe.';
 
-    // Chips de contato no hero
+    // Chips de contato no hero (com ícones SVG reais)
     const chipsEl = document.getElementById('contactChips');
     const chips = [];
+    const SVG_WPP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>`;
+    const SVG_INSTA = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>`;
+    const SVG_MAIL = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`;
+    const SVG_FB = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg>`;
+    const SVG_PHONE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>`;
+
     if (siteConfig.contato_whatsapp) {
         const wpp = siteConfig.contato_whatsapp.replace(/\D/g,'');
-        chips.push(`<a class="contact-chip whatsapp" href="https://wa.me/${wpp}" target="_blank" rel="noopener"><span class="contact-chip-icon">💬</span> WhatsApp</a>`);
+        chips.push(`<a class="contact-chip whatsapp" href="https://wa.me/${wpp}" target="_blank" rel="noopener">${SVG_WPP} WhatsApp</a>`);
     }
     if (siteConfig.contato_instagram) {
         const ig = siteConfig.contato_instagram.replace(/^@/,'');
-        chips.push(`<a class="contact-chip instagram" href="https://instagram.com/${ig}" target="_blank" rel="noopener"><span class="contact-chip-icon">📷</span> @${escapeHtml(ig)}</a>`);
+        chips.push(`<a class="contact-chip instagram" href="https://instagram.com/${ig}" target="_blank" rel="noopener">${SVG_INSTA} @${escapeHtml(ig)}</a>`);
     }
     if (siteConfig.contato_email) {
-        chips.push(`<a class="contact-chip email" href="mailto:${escapeHtml(siteConfig.contato_email)}"><span class="contact-chip-icon">✉️</span> Fale por e-mail</a>`);
+        chips.push(`<a class="contact-chip email" href="mailto:${escapeHtml(siteConfig.contato_email)}">${SVG_MAIL} Fale por e-mail</a>`);
     }
     chipsEl.innerHTML = chips.join('');
 
@@ -500,7 +556,6 @@ async function carregarSiteConfig() {
                 <div class="hero-card-nome">${escapeHtml(siteConfig.apoio_prefeito_nome)}</div>
                 <div class="hero-card-cargo">${escapeHtml(siteConfig.apoio_prefeito_cargo || 'Prefeito Municipal')}</div>
                 ${quote}
-                <div class="hero-card-selo">★ Apoio Oficial</div>
             </div>
         `;
     }
@@ -586,13 +641,13 @@ async function carregarSiteConfig() {
         }
     }
 
-    // FALE CONOSCO — cards grandes
+    // FALE CONOSCO — cards grandes (com SVGs reais)
     const faleCards = [];
     if (siteConfig.contato_whatsapp) {
         const wpp = siteConfig.contato_whatsapp.replace(/\D/g,'');
         const wppFmt = wpp.length === 13 ? `+${wpp.slice(0,2)} (${wpp.slice(2,4)}) ${wpp.slice(4,9)}-${wpp.slice(9)}` : wpp;
         faleCards.push(`<a class="fale-card whatsapp" href="https://wa.me/${wpp}" target="_blank" rel="noopener">
-            <div class="fale-card-icon">💬</div>
+            <div class="fale-card-icon">${SVG_WPP}</div>
             <div class="fale-card-titulo">WhatsApp</div>
             <div class="fale-card-valor">${escapeHtml(wppFmt)}</div>
         </a>`);
@@ -600,21 +655,21 @@ async function carregarSiteConfig() {
     if (siteConfig.contato_instagram) {
         const ig = siteConfig.contato_instagram.replace(/^@/,'');
         faleCards.push(`<a class="fale-card instagram" href="https://instagram.com/${ig}" target="_blank" rel="noopener">
-            <div class="fale-card-icon">📷</div>
+            <div class="fale-card-icon">${SVG_INSTA}</div>
             <div class="fale-card-titulo">Instagram</div>
             <div class="fale-card-valor">@${escapeHtml(ig)}</div>
         </a>`);
     }
     if (siteConfig.contato_email) {
         faleCards.push(`<a class="fale-card email" href="mailto:${escapeHtml(siteConfig.contato_email)}">
-            <div class="fale-card-icon">✉️</div>
+            <div class="fale-card-icon">${SVG_MAIL}</div>
             <div class="fale-card-titulo">E-mail</div>
             <div class="fale-card-valor">${escapeHtml(siteConfig.contato_email)}</div>
         </a>`);
     }
     if (siteConfig.contato_telefone) {
         faleCards.push(`<a class="fale-card telefone" href="tel:${escapeHtml(siteConfig.contato_telefone.replace(/\D/g,''))}">
-            <div class="fale-card-icon">📞</div>
+            <div class="fale-card-icon">${SVG_PHONE}</div>
             <div class="fale-card-titulo">Telefone</div>
             <div class="fale-card-valor">${escapeHtml(siteConfig.contato_telefone)}</div>
         </a>`);
@@ -626,14 +681,14 @@ async function carregarSiteConfig() {
 }
 
 const CATEGORIAS = [
-    { nome: 'Hidráulica', letra: 'H', href: 'marketplace.html?cat=Hidr%C3%A1ulica' },
-    { nome: 'Elétrica', letra: 'E', href: 'marketplace.html?cat=El%C3%A9trica' },
-    { nome: 'Construção', letra: 'C', href: 'marketplace.html?cat=Constru%C3%A7%C3%A3o' },
-    { nome: 'Limpeza', letra: 'L', href: 'marketplace.html?cat=Limpeza' },
-    { nome: 'Beleza', letra: 'B', href: 'marketplace.html?cat=Beleza' },
-    { nome: 'Educação', letra: 'A', href: 'marketplace.html?cat=Educa%C3%A7%C3%A3o' },
-    { nome: 'Pet', letra: 'P', href: 'marketplace.html?cat=Pet' },
-    { nome: 'Vagas', letra: 'V', href: 'vagas.html' }
+    { nome: 'Hidráulica', img: 'https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=600&h=400&fit=crop', href: 'marketplace.html?cat=Hidr%C3%A1ulica' },
+    { nome: 'Elétrica', img: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=600&h=400&fit=crop', href: 'marketplace.html?cat=El%C3%A9trica' },
+    { nome: 'Construção', img: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=600&h=400&fit=crop', href: 'marketplace.html?cat=Constru%C3%A7%C3%A3o' },
+    { nome: 'Limpeza', img: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&h=400&fit=crop', href: 'marketplace.html?cat=Limpeza' },
+    { nome: 'Beleza', img: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&h=400&fit=crop', href: 'marketplace.html?cat=Beleza' },
+    { nome: 'Educação', img: 'https://images.unsplash.com/photo-1497486751825-1233686d5d80?w=600&h=400&fit=crop', href: 'marketplace.html?cat=Educa%C3%A7%C3%A3o' },
+    { nome: 'Pet', img: 'https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=600&h=400&fit=crop', href: 'marketplace.html?cat=Pet' },
+    { nome: 'Vagas', img: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=600&h=400&fit=crop', href: 'vagas.html' }
 ];
 
 async function carregarCategorias() {
@@ -650,7 +705,13 @@ async function carregarCategorias() {
         const label = c.nome === 'Vagas'
             ? (count > 0 ? `${count} disponíveis` : 'Ver vagas')
             : (count > 0 ? `${count} ${count === 1 ? 'prestador' : 'prestadores'}` : 'Ver categoria');
-        return `<a class="cat-item" href="${c.href}"><div class="cat-bullet">${c.letra}</div><div class="cat-label">${c.nome}</div><div class="cat-count">${label}</div></a>`;
+        return `<a class="cat-item" href="${c.href}">
+            <div class="cat-img" style="background-image:url('${c.img}')"></div>
+            <div class="cat-body">
+                <div class="cat-label">${c.nome}</div>
+                <div class="cat-count">${label}</div>
+            </div>
+        </a>`;
     }).join('');
 }
 
@@ -750,9 +811,74 @@ if (db) {
     carregarSiteConfig();
     carregarCarrossel();
     carregarCategorias();
+    carregarNoticiasInsta();
+    carregarMural();
     carregarOportunidades();
     carregarArtigos();
     carregarParceiros();
+}
+
+// ═══ MURAL DE EVENTOS ═══
+async function carregarMural() {
+    try {
+        const { data } = await db.from('mural_eventos').select('*, perfis:user_id(nome)').order('criado_em', { ascending: false }).limit(20);
+        if (!data?.length) return;
+
+        const track = document.getElementById('muralTrack');
+        const items = data.map(e => {
+            const nome = e.perfis?.nome || 'Alguém';
+            const tempo = tempoRelativo(e.criado_em);
+            return `<div class="mural-item">
+                <span class="mural-item-icon">${escapeHtml(e.icone || '⭐')}</span>
+                <span><strong>${escapeHtml(nome)}</strong> ${escapeHtml(e.titulo)}</span>
+                <span class="mural-time">${tempo}</span>
+            </div>`;
+        }).join('');
+        // Duplica pra fazer loop infinito
+        track.innerHTML = items + items;
+        document.getElementById('muralStrip').style.display = 'block';
+    } catch (e) { console.warn('Mural:', e); }
+}
+
+function tempoRelativo(d) {
+    const diff = (Date.now() - new Date(d).getTime()) / 1000;
+    if (diff < 60) return 'agora';
+    if (diff < 3600) return Math.floor(diff/60) + ' min';
+    if (diff < 86400) return Math.floor(diff/3600) + 'h';
+    if (diff < 2592000) return Math.floor(diff/86400) + 'd';
+    return Math.floor(diff/2592000) + 'm';
+}
+
+// ═══ NOTÍCIAS DO INSTAGRAM (sidebar do index) ═══
+async function carregarNoticiasInsta() {
+    try {
+        const [noticiasRes, cfgRes] = await Promise.all([
+            db.from('noticias_insta').select('*').eq('ativa', true).order('ordem').order('publicado_em', { ascending: false }).limit(4),
+            db.from('site_config').select('chave, valor').in('chave', ['show_noticias_insta','noticias_insta_titulo','contato_instagram'])
+        ]);
+        const cfg = {}; (cfgRes.data || []).forEach(x => cfg[x.chave] = x.valor);
+        if (cfg.show_noticias_insta === 'false') return;
+
+        const lista = noticiasRes.data || [];
+        if (!lista.length) return;
+
+        document.getElementById('noticiasTitulo').textContent = cfg.noticias_insta_titulo || 'Notícias de Viana';
+        if (cfg.contato_instagram) {
+            document.getElementById('noticiasMaisLink').href = `https://instagram.com/${cfg.contato_instagram.replace(/^@/,'')}`;
+        } else {
+            document.getElementById('noticiasMaisLink').style.display = 'none';
+        }
+
+        document.getElementById('noticiasLista').innerHTML = lista.map(n => `
+            <a class="noticia-item" href="${escapeHtml(n.link_instagram || '#')}" ${n.link_instagram ? 'target="_blank" rel="noopener"' : ''}>
+                <div class="noticia-thumb" style="background-image:url('${escapeHtml(n.imagem_url)}')"></div>
+                ${n.legenda ? `<div class="noticia-leg">${escapeHtml(n.legenda)}</div>` : ''}
+                <div class="noticia-date">${new Date(n.publicado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</div>
+            </a>
+        `).join('');
+
+        document.getElementById('noticiasBox').style.display = 'block';
+    } catch (e) { console.warn('Notícias:', e); }
 }
 
 // ═══ CARROSSEL DO HERO ═══
