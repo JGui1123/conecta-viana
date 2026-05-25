@@ -410,7 +410,40 @@ tr:hover td { background: var(--cn-bone); }
         <!-- ISS / VERIFICAÇÃO FISCAL -->
         <section class="section" id="section-iss">
             <h1 class="page-title">📋 Verificação fiscal (ISS)</h1>
-            <p class="page-sub">Marque prestadores que comprovaram pagamento do ISS / MEI em dia. Eles ganham selo "Fiscalmente verificado" e multiplicador de pontos. <strong>Ferramenta de incentivo à regularização — não substitui fiscalização oficial.</strong></p>
+            <p class="page-sub">Marque prestadores que comprovaram pagamento do ISS / MEI em dia. Eles ganham selo "Fiscalmente verificado", multiplicador de pontos e acesso a chamados restritos. <strong>Ferramenta de incentivo à regularização — não substitui fiscalização oficial.</strong></p>
+
+            <div class="card">
+                <div class="card-title">⚙️ Regras de pressão fiscal</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>💰 Limite de valor (R$) para não-verificados</label>
+                        <input type="number" data-config="iss_limite_valor" step="0.01">
+                        <p style="font-size:.72rem;color:var(--cn-mute);margin-top:.3rem">Prestadores sem ISS não podem aceitar chamados com valor estimado acima deste limite.</p>
+                    </div>
+                    <div class="form-group" style="background:#FEF3C7;padding:.7rem 1rem;border-radius:8px">
+                        <label class="check-row" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                            <input type="checkbox" data-config-bool="iss_oficial_prefeitura_so_verificado" style="width:auto">
+                            <span>🏛️ Chamados oficiais da prefeitura <strong>só pra verificados</strong></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="check-row" style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                            <input type="checkbox" data-config-bool="iss_mostrar_selo_publico" style="width:auto">
+                            <span>Mostrar selo no perfil público</span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="check-row" style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                            <input type="checkbox" data-config-bool="iss_avisar_solicitante" style="width:auto">
+                            <span>Avisar solicitante sobre verificação</span>
+                        </label>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="salvarConfig()">💾 Salvar regras</button>
+            </div>
+
             <div class="card">
                 <div class="card-title">Prestadores cadastrados
                     <div style="display:flex;gap:.5rem">
@@ -916,15 +949,17 @@ async function carregarChamados() {
         if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum chamado</h3></div>'; return; }
         const statusLbl = { aberto: 'Aguardando atribuição', em_atendimento: 'Em atendimento', concluido: 'Concluído', cancelado: 'Cancelado' };
         const statusCls = { aberto: 'status-pendente', em_atendimento: 'status-ativo', concluido: 'status-aprovado', cancelado: 'status-rejeitado' };
-        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Chamado</th><th>Categoria</th><th>Solicitante</th><th>Local</th><th>Status</th><th>Atribuído a</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Chamado</th><th>Categoria</th><th>Solicitante</th><th>Local</th><th>Valor</th><th>Status</th><th>Atribuído a</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
             <tr>
-                <td><strong>${escapeHtml(c.titulo)}</strong><div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml((c.descricao || '').slice(0,80))}…</div></td>
+                <td><strong>${escapeHtml(c.titulo)}</strong>${c.oficial_prefeitura ? ' <span style="background:#FEF3C7;color:#92400E;font-size:.65rem;padding:2px 7px;border-radius:8px;font-weight:700">🏛️ OFICIAL</span>' : ''}<div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml((c.descricao || '').slice(0,80))}…</div></td>
                 <td>${escapeHtml(c.categoria || '—')}</td>
                 <td>${escapeHtml(c.solicitante || '—')}<br><small style="color:var(--cn-mute)">${escapeHtml(c.whatsapp || '')}</small></td>
                 <td>${escapeHtml(c.bairro || '')}, ${escapeHtml(c.cidade || '')}</td>
+                <td style="font-size:.82rem">${c.valor_estimado ? 'R$ ' + c.valor_estimado : '—'}</td>
                 <td><span class="status ${statusCls[c.status]}">${statusLbl[c.status]}</span></td>
                 <td style="font-size:.78rem">${escapeHtml(c.atribuido_nome || '—')}</td>
                 <td>
+                    <button class="btn btn-ghost btn-sm" onclick="editarChamado('${c.id}')">✏️</button>
                     ${c.status === 'aberto' ? `<button class="btn btn-primary btn-sm" onclick="atribuirChamado('${c.id}','${escapeHtml(c.titulo).replace(/'/g,'')}','${escapeHtml(c.categoria||'')}')">⚡ Atribuir</button>` : ''}
                     ${c.status === 'em_atendimento' ? `<button class="btn btn-success btn-sm" onclick="concluirChamado('${c.id}')">✅</button>` : ''}
                     <button class="btn btn-danger btn-sm" onclick="excluirChamado('${c.id}')">🗑️</button>
@@ -933,10 +968,59 @@ async function carregarChamados() {
     } catch (e) { toast('Erro: ' + e.message, 'error'); }
 }
 
+async function editarChamado(id) {
+    const { data: c } = await db.from('chamados').select('*').eq('id', id).single();
+    if (!c) return;
+    const html = `
+        <div class="form-group"><label>Título *</label><input type="text" id="chTit" value="${escapeHtml(c.titulo)}"></div>
+        <div class="form-group"><label>Descrição</label><textarea id="chDesc" rows="3">${escapeHtml(c.descricao || '')}</textarea></div>
+        <div class="form-row">
+            <div class="form-group"><label>Categoria</label><input type="text" id="chCat" value="${escapeHtml(c.categoria || '')}"></div>
+            <div class="form-group"><label>💰 Valor estimado (R$) <span class="opt">opcional</span></label><input type="number" id="chVal" step="0.01" value="${c.valor_estimado || ''}" placeholder="ex: 150.00"></div>
+        </div>
+        <div style="background:#FEF3C7;border-radius:10px;padding:1rem;margin:1rem 0">
+            <label class="check-row" style="display:flex;align-items:center;gap:8px;font-size:.95rem;cursor:pointer">
+                <input type="checkbox" id="chOficial" ${c.oficial_prefeitura ? 'checked' : ''} style="width:18px;height:18px">
+                <span><strong>🏛️ Chamado oficial da prefeitura</strong></span>
+            </label>
+            <p style="font-size:.78rem;color:var(--cn-mute);margin:.5rem 0 0;padding-left:26px">Marcado: apenas prestadores com ISS verificado podem ser atribuídos. Use para serviços contratados pela administração municipal.</p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarChamado('${id}')">💾 Salvar</button>
+        </div>
+    `;
+    abrirModal('Editar chamado', html);
+}
+
+async function salvarChamado(id) {
+    const dados = {
+        titulo: document.getElementById('chTit').value,
+        descricao: document.getElementById('chDesc').value || null,
+        categoria: document.getElementById('chCat').value || null,
+        valor_estimado: parseFloat(document.getElementById('chVal').value) || null,
+        oficial_prefeitura: document.getElementById('chOficial').checked
+    };
+    if (!dados.titulo) { toast('Título é obrigatório', 'error'); return; }
+    try {
+        await db.from('chamados').update(dados).eq('id', id);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarChamados();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
 async function atribuirChamado(chamadoId, titulo, categoria) {
+    // Carrega chamado completo (pra saber se é oficial, valor, etc)
+    const { data: chamado } = await db.from('chamados').select('*').eq('id', chamadoId).single();
+
+    // Lê configurações ISS
+    const { data: cfgs } = await db.from('site_config').select('chave, valor').in('chave', ['iss_limite_valor','iss_oficial_prefeitura_so_verificado']);
+    const cfg = {}; (cfgs || []).forEach(x => cfg[x.chave] = x.valor);
+    const limite = parseFloat(cfg.iss_limite_valor) || 200;
+    const soVerif = cfg.iss_oficial_prefeitura_so_verificado === 'true';
+
     let prestadores = [];
     try {
-        const { data } = await db.from('perfis').select('id, nome, area, cidade, bairro').in('tipo_perfil', ['autonomo', 'empresa']).eq('bloqueado', false).order('nome');
+        const { data } = await db.from('perfis').select('id, nome, area, cidade, bairro, iss_em_dia').in('tipo_perfil', ['autonomo', 'empresa']).eq('bloqueado', false).order('nome');
         prestadores = data || [];
     } catch (_) {}
 
@@ -945,25 +1029,54 @@ async function atribuirChamado(chamadoId, titulo, categoria) {
         return;
     }
 
-    prestadores.sort((a, b) => {
-        const aM = (a.area || '').toLowerCase().includes(categoria.toLowerCase()) ? 0 : 1;
-        const bM = (b.area || '').toLowerCase().includes(categoria.toLowerCase()) ? 0 : 1;
-        return aM - bM;
+    // Marca elegibilidade de cada prestador
+    prestadores = prestadores.map(p => {
+        let elegivel = true;
+        let motivo = null;
+        if (!p.iss_em_dia) {
+            if (chamado.oficial_prefeitura && soVerif) {
+                elegivel = false;
+                motivo = 'Chamado oficial da prefeitura — apenas verificados';
+            } else if (chamado.valor_estimado && chamado.valor_estimado > limite) {
+                elegivel = false;
+                motivo = `Valor R$ ${chamado.valor_estimado} > limite R$ ${limite} para não-verificados`;
+            }
+        }
+        const compat = (p.area || '').toLowerCase().includes(categoria.toLowerCase());
+        return { ...p, elegivel, motivo, compat };
     });
+
+    // Ordena: elegíveis com área compatível primeiro, depois elegíveis, depois bloqueados
+    prestadores.sort((a, b) => {
+        if (a.elegivel !== b.elegivel) return a.elegivel ? -1 : 1;
+        if (a.compat !== b.compat) return a.compat ? -1 : 1;
+        return 0;
+    });
+
+    const alertaOficial = chamado.oficial_prefeitura ? '<div style="background:#FEF3C7;border-left:4px solid #FFB81C;padding:.7rem 1rem;border-radius:6px;margin-bottom:1rem;font-size:.82rem">🏛️ <strong>Chamado oficial da prefeitura.</strong> Apenas prestadores com ISS em dia podem aceitar.</div>' : '';
+    const alertaValor = chamado.valor_estimado ? `<div style="background:#E0F2FE;padding:.6rem 1rem;border-radius:6px;margin-bottom:1rem;font-size:.82rem">💰 Valor estimado: <strong>R$ ${chamado.valor_estimado}</strong>${chamado.valor_estimado > limite ? ` — acima de R$ ${limite}, exige ISS` : ''}</div>` : '';
 
     const html = `
         <p style="color:var(--cn-mute);font-size:.88rem;margin-bottom:1rem">Chamado: <strong>${titulo}</strong><br>Categoria: ${categoria}</p>
+        ${alertaOficial}
+        ${alertaValor}
         <label>Buscar prestador:</label>
         <input type="text" id="buscaPrest" oninput="filtrarPrest()" placeholder="Nome ou área...">
         <div id="listaPrest" style="margin-top:1rem;max-height:360px;overflow-y:auto">
             ${prestadores.map(p => {
-                const compat = (p.area || '').toLowerCase().includes(categoria.toLowerCase());
-                return `<div class="prest-row" data-busca="${escapeHtml((p.nome + ' ' + (p.area||'')).toLowerCase())}" style="display:flex;justify-content:space-between;align-items:center;padding:.7rem .9rem;border:1.5px solid transparent;border-radius:8px;cursor:pointer" onclick="confirmarAtribuicao('${chamadoId}','${p.id}','${escapeHtml(p.nome).replace(/'/g,'')}')" onmouseover="this.style.background='var(--cn-primary-l)';this.style.borderColor='var(--cn-primary)'" onmouseout="this.style.background='';this.style.borderColor='transparent'">
-                    <div>
-                        <div style="font-weight:600;font-size:.92rem">${escapeHtml(p.nome)} ${compat ? '<span style="color:var(--cn-success);font-size:.7rem;background:#D1FAE5;padding:2px 7px;border-radius:10px;margin-left:6px">✓ Mesma área</span>' : ''}</div>
+                const opacity = p.elegivel ? 1 : .55;
+                const onclick = p.elegivel ? `onclick="confirmarAtribuicao('${chamadoId}','${p.id}','${escapeHtml(p.nome).replace(/'/g,'')}')"` : '';
+                return `<div class="prest-row" data-busca="${escapeHtml((p.nome + ' ' + (p.area||'')).toLowerCase())}" style="display:flex;justify-content:space-between;align-items:center;padding:.7rem .9rem;border:1.5px solid transparent;border-radius:8px;cursor:${p.elegivel?'pointer':'not-allowed'};opacity:${opacity}" ${onclick} ${p.elegivel ? `onmouseover="this.style.background='var(--cn-primary-l)';this.style.borderColor='var(--cn-primary)'" onmouseout="this.style.background='';this.style.borderColor='transparent'"` : ''}>
+                    <div style="flex:1;min-width:0">
+                        <div style="font-weight:600;font-size:.92rem">
+                            ${escapeHtml(p.nome)}
+                            ${p.iss_em_dia ? '<span style="color:var(--cn-success);font-size:.7rem;background:#D1FAE5;padding:2px 7px;border-radius:10px;margin-left:6px">✓ ISS</span>' : '<span style="color:var(--cn-bordo);font-size:.7rem;background:#FEE2E2;padding:2px 7px;border-radius:10px;margin-left:6px">⚠️ Não verificado</span>'}
+                            ${p.compat ? '<span style="color:var(--cn-primary);font-size:.7rem;background:var(--cn-primary-l);padding:2px 7px;border-radius:10px;margin-left:6px">✓ Mesma área</span>' : ''}
+                        </div>
                         <div style="font-size:.78rem;color:var(--cn-mute)">${escapeHtml(p.area || 'Área não informada')} · ${escapeHtml(p.bairro || '')} ${escapeHtml(p.cidade || '')}</div>
+                        ${p.motivo ? `<div style="font-size:.72rem;color:var(--cn-bordo);margin-top:3px">🚫 ${p.motivo}</div>` : ''}
                     </div>
-                    <div style="color:var(--cn-primary);font-weight:700;font-size:.8rem">Atribuir →</div>
+                    <div style="color:${p.elegivel?'var(--cn-primary)':'var(--cn-mute)'};font-weight:700;font-size:.8rem">${p.elegivel ? 'Atribuir →' : 'Indisponível'}</div>
                 </div>`;
             }).join('')}
         </div>
@@ -2024,6 +2137,7 @@ async function confirmarAtribuirPontos() {
 // ═══════════════════════════════════════════════════════════════
 let filtroIss = null;
 async function carregarISS() {
+    await carregarConfig();
     try {
         let q = db.from('perfis').select('*').in('tipo_perfil', ['autonomo','empresa']).order('nome');
         if (filtroIss === true) q = q.eq('iss_em_dia', true);
