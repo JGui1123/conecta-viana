@@ -244,12 +244,33 @@
         placeholder.outerHTML = `
         <button class="cn-chat-fab" id="cnChatFab" onclick="window.conectaToggleFaq()" aria-label="Abrir assistente">
             <span class="cn-chat-pulse"></span>
-            💬
+            <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Antena com bolinha -->
+                <circle cx="32" cy="6" r="3" fill="currentColor"/>
+                <rect x="30.5" y="8" width="3" height="6" fill="currentColor"/>
+                <!-- Cabeça -->
+                <rect x="12" y="14" width="40" height="34" rx="8" fill="currentColor"/>
+                <!-- Visor (olhos em recorte branco) -->
+                <rect x="18" y="22" width="28" height="14" rx="4" fill="#FFFFFF"/>
+                <!-- Pupilas -->
+                <circle cx="25" cy="29" r="3" fill="currentColor"/>
+                <circle cx="39" cy="29" r="3" fill="currentColor"/>
+                <!-- Brilho nos olhos -->
+                <circle cx="26" cy="28" r="0.9" fill="#FFFFFF"/>
+                <circle cx="40" cy="28" r="0.9" fill="#FFFFFF"/>
+                <!-- Boca / grade -->
+                <rect x="24" y="40" width="16" height="4" rx="1.5" fill="#FFFFFF"/>
+                <!-- Orelhinhas laterais -->
+                <rect x="8" y="26" width="4" height="10" rx="1.5" fill="currentColor"/>
+                <rect x="52" y="26" width="4" height="10" rx="1.5" fill="currentColor"/>
+                <!-- Pescoço/corpo (só uma sugestão pra fechar embaixo) -->
+                <rect x="22" y="48" width="20" height="6" rx="2" fill="currentColor"/>
+            </svg>
         </button>
         <div class="cn-faq-panel" id="cnFaqPanel" role="dialog" aria-labelledby="cnFaqTitle">
             <div class="cn-faq-head">
                 <div class="cn-faq-head-l">
-                    <div class="cn-faq-avatar">C</div>
+                    <div class="cn-faq-avatar">🤖</div>
                     <div>
                         <div class="cn-faq-head-title" id="cnFaqTitle">Assistente Conecta</div>
                         <div class="cn-faq-head-sub">Tira dúvidas sobre a plataforma</div>
