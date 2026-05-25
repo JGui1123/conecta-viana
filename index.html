@@ -60,12 +60,9 @@ a { color: inherit; }
 
 /* Chips de contato no hero */
 .contact-chips { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: 2rem; }
-.contact-chip { display: inline-flex; align-items: center; gap: 9px; padding: .65rem 1.15rem; background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.18); border-radius: 26px; color: #fff; text-decoration: none; font-weight: 600; font-size: .87rem; transition: .25s; backdrop-filter: blur(8px); }
-.contact-chip:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.35); transform: translateY(-2px); }
-.contact-chip.whatsapp:hover { background: #25D366; border-color: #25D366; }
-.contact-chip.instagram:hover { background: linear-gradient(135deg, #833AB4, #FD1D1D, #FCAF45); border-color: transparent; }
-.contact-chip.email:hover { background: #FFB81C; color: #0B1F1A; border-color: #FFB81C; }
-.contact-chip-icon { font-size: 1.1rem; }
+.contact-chip { display: inline-flex; align-items: center; gap: 9px; padding: .55rem 1.05rem; background: #fff; border: 1.5px solid rgba(255,255,255,.95); border-radius: 26px; color: #0B1F1A; text-decoration: none; font-weight: 600; font-size: .87rem; transition: .25s; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.contact-chip:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+.contact-chip svg { display: block; flex-shrink: 0; }
 
 /* Hero direita: foto institucional */
 .hero-side { display: flex; justify-content: center; }
@@ -247,11 +244,8 @@ section.block-tinted { background: #fff; }
 .fale-card.email:hover { border-color: #FFB81C; }
 .fale-card.telefone::before { background: #A0282E; }
 .fale-card.telefone:hover { border-color: #A0282E; }
-.fale-card-icon { width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 1.2rem; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
-.fale-card.whatsapp .fale-card-icon { background: rgba(37,211,102,.15); color: #25D366; }
-.fale-card.instagram .fale-card-icon { background: linear-gradient(135deg, rgba(131,58,180,.15), rgba(253,29,29,.15)); color: #C13584; }
-.fale-card.email .fale-card-icon { background: rgba(255,184,28,.15); color: #D9A018; }
-.fale-card.telefone .fale-card-icon { background: rgba(160,40,46,.1); color: #A0282E; }
+.fale-card-icon { width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 1.2rem; display: flex; align-items: center; justify-content: center; background: #F8F5EE; }
+.fale-card-icon svg { display: block; }
 .fale-card-titulo { font-family: 'Sora',sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
 .fale-card-valor { color: #6B7280; font-size: .87rem; font-weight: 500; word-break: break-word; }
 
@@ -536,25 +530,39 @@ async function carregarSiteConfig() {
     if (siteConfig.hero_subtitulo) document.getElementById('heroSub').textContent = siteConfig.hero_subtitulo;
     else document.getElementById('heroSub').textContent = 'Plataforma gratuita de empregos, serviços e capacitação. Atribuição de chamados feita pela nossa equipe.';
 
-    // Chips de contato no hero (com ícones SVG reais)
+    // Chips de contato no hero (com ícones SVG reais — cores oficiais das marcas)
     const chipsEl = document.getElementById('contactChips');
     const chips = [];
-    const SVG_WPP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>`;
-    const SVG_INSTA = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>`;
-    const SVG_MAIL = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`;
-    const SVG_FB = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg>`;
-    const SVG_PHONE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>`;
+
+    function iconWhats(s) {
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>`;
+    }
+    function iconInsta(s) {
+        const id = 'ig_' + Math.random().toString(36).slice(2, 9);
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><defs><radialGradient id="${id}" cx="0.3" cy="1" r="1"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><path fill="url(#${id})" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069M12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0m0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324M12 16a4 4 0 110-8 4 4 0 010 8m6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881"/></svg>`;
+    }
+    function iconFb(s) {
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="#1877F2" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647"/></svg>`;
+    }
+    function iconMail(s) {
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path fill="#A0282E" d="M2 6c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2z"/><path d="M22 6 12 13 2 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+    }
+    function iconPhone(s) {
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="#0F5132"><path d="M19.23 15.26l-2.54-.29a1.99 1.99 0 0 0-1.64.57l-1.84 1.84a15.045 15.045 0 0 1-6.59-6.59l1.85-1.85c.43-.43.64-1.03.57-1.64l-.29-2.52a2.001 2.001 0 0 0-1.99-1.77H5.03c-1.13 0-2.07.94-2 2.07.53 8.54 7.36 15.36 15.89 15.89 1.13.07 2.07-.87 2.07-2v-1.73c.01-1.01-.75-1.86-1.76-1.98z"/></svg>`;
+    }
+    // exporta pra usar fora dessa função também
+    window._cnIcons = { whats: iconWhats, insta: iconInsta, fb: iconFb, mail: iconMail, phone: iconPhone };
 
     if (siteConfig.contato_whatsapp) {
         const wpp = siteConfig.contato_whatsapp.replace(/\D/g,'');
-        chips.push(`<a class="contact-chip whatsapp" href="https://wa.me/${wpp}" target="_blank" rel="noopener">${SVG_WPP} WhatsApp</a>`);
+        chips.push(`<a class="contact-chip whatsapp" href="https://wa.me/${wpp}" target="_blank" rel="noopener">${iconWhats(18)} WhatsApp</a>`);
     }
     if (siteConfig.contato_instagram) {
         const ig = siteConfig.contato_instagram.replace(/^@/,'');
-        chips.push(`<a class="contact-chip instagram" href="https://instagram.com/${ig}" target="_blank" rel="noopener">${SVG_INSTA} @${escapeHtml(ig)}</a>`);
+        chips.push(`<a class="contact-chip instagram" href="https://instagram.com/${ig}" target="_blank" rel="noopener">${iconInsta(18)} @${escapeHtml(ig)}</a>`);
     }
     if (siteConfig.contato_email) {
-        chips.push(`<a class="contact-chip email" href="mailto:${escapeHtml(siteConfig.contato_email)}">${SVG_MAIL} Fale por e-mail</a>`);
+        chips.push(`<a class="contact-chip email" href="mailto:${escapeHtml(siteConfig.contato_email)}">${iconMail(18)} Fale por e-mail</a>`);
     }
     chipsEl.innerHTML = chips.join('');
 
@@ -664,7 +672,7 @@ async function carregarSiteConfig() {
         const wpp = siteConfig.contato_whatsapp.replace(/\D/g,'');
         const wppFmt = wpp.length === 13 ? `+${wpp.slice(0,2)} (${wpp.slice(2,4)}) ${wpp.slice(4,9)}-${wpp.slice(9)}` : wpp;
         faleCards.push(`<a class="fale-card whatsapp" href="https://wa.me/${wpp}" target="_blank" rel="noopener">
-            <div class="fale-card-icon">${SVG_WPP}</div>
+            <div class="fale-card-icon">${iconWhats(36)}</div>
             <div class="fale-card-titulo">WhatsApp</div>
             <div class="fale-card-valor">${escapeHtml(wppFmt)}</div>
         </a>`);
@@ -672,21 +680,21 @@ async function carregarSiteConfig() {
     if (siteConfig.contato_instagram) {
         const ig = siteConfig.contato_instagram.replace(/^@/,'');
         faleCards.push(`<a class="fale-card instagram" href="https://instagram.com/${ig}" target="_blank" rel="noopener">
-            <div class="fale-card-icon">${SVG_INSTA}</div>
+            <div class="fale-card-icon">${iconInsta(36)}</div>
             <div class="fale-card-titulo">Instagram</div>
             <div class="fale-card-valor">@${escapeHtml(ig)}</div>
         </a>`);
     }
     if (siteConfig.contato_email) {
         faleCards.push(`<a class="fale-card email" href="mailto:${escapeHtml(siteConfig.contato_email)}">
-            <div class="fale-card-icon">${SVG_MAIL}</div>
+            <div class="fale-card-icon">${iconMail(36)}</div>
             <div class="fale-card-titulo">E-mail</div>
             <div class="fale-card-valor">${escapeHtml(siteConfig.contato_email)}</div>
         </a>`);
     }
     if (siteConfig.contato_telefone) {
         faleCards.push(`<a class="fale-card telefone" href="tel:${escapeHtml(siteConfig.contato_telefone.replace(/\D/g,''))}">
-            <div class="fale-card-icon">${SVG_PHONE}</div>
+            <div class="fale-card-icon">${iconPhone(36)}</div>
             <div class="fale-card-titulo">Telefone</div>
             <div class="fale-card-valor">${escapeHtml(siteConfig.contato_telefone)}</div>
         </a>`);
