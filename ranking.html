@@ -101,7 +101,7 @@ async function carregar(view) {
         document.getElementById('podium').innerHTML = ord.map((r, i) => `
             <div class="podium-card ${classes[i]}">
                 <div class="podium-pos ${classes[i]}">${r.posicao}º</div>
-                <div class="podium-avatar" style="${r.foto_perfil_url ? `background-image:url('${r.foto_perfil_url}')` : ''}">${!r.foto_perfil_url ? iniciais(r.nome) : ''}</div>
+                <div class="podium-avatar" style="${r.foto_url ? `background-image:url('${r.foto_url}')` : ''}">${!r.foto_url ? iniciais(r.nome) : ''}</div>
                 <div class="podium-nome">${escapeHtml(r.nome)}</div>
                 <div class="podium-pts">${r.pontos} pts</div>
                 <div class="podium-nivel ${nivelClass(r.nivel)}">${r.nivel}</div>
@@ -112,7 +112,7 @@ async function carregar(view) {
         document.getElementById('lista').innerHTML = restante.map(r => `
             <div class="r-row">
                 <div class="r-pos">${r.posicao}º</div>
-                <div class="r-avatar" style="${r.foto_perfil_url ? `background-image:url('${r.foto_perfil_url}')` : ''}">${!r.foto_perfil_url ? iniciais(r.nome) : ''}</div>
+                <div class="r-avatar" style="${r.foto_url ? `background-image:url('${r.foto_url}')` : ''}">${!r.foto_url ? iniciais(r.nome) : ''}</div>
                 <div class="r-info">
                     <div class="r-nome">${escapeHtml(r.nome)} ${r.iss_em_dia ? '<span class="iss-badge">✓ ISS</span>' : ''}${r.streak >= 7 ? ' <span style="font-size:.72rem">🔥' + r.streak + 'd</span>' : ''}${r.total_conquistas > 0 ? ' <span style="font-size:.72rem;color:#6B7280">· ' + r.total_conquistas + ' 🎖️</span>' : ''}</div>
                     <div class="r-meta">${escapeHtml(r.area || r.tipo_perfil || '')} ${r.cidade ? '· ' + escapeHtml(r.cidade) : ''} ${r.chamados_atendidos ? '· ' + r.chamados_atendidos + ' atendimentos' : ''}</div>
