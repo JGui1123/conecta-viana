@@ -33,7 +33,18 @@ a { color: inherit; }
 .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; background-size: cover; background-position: center; cursor: default; }
 .hero-slide.is-link { cursor: pointer; }
 .hero-slide.active { opacity: 1; }
-.hero-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(15,81,50,.88) 0%, rgba(31,138,86,.82) 100%); }
+/* Overlay mais leve — fotos ficam mais nítidas, mas mantém legibilidade do texto */
+.hero-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(15,81,50,.62) 0%, rgba(31,138,86,.55) 100%); }
+
+/* Setas discretas */
+.hero-carousel-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.18); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.6); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .25s; opacity: 0; padding: 0; }
+.hero:hover .hero-carousel-nav { opacity: .8; }
+.hero-carousel-nav:hover { background: rgba(0,0,0,.4); color: #fff; opacity: 1 !important; transform: translateY(-50%) scale(1.06); }
+.hero-carousel-nav.prev { left: 1.2rem; }
+.hero-carousel-nav.next { right: 1.2rem; }
+.hero-carousel-nav svg { width: 18px; height: 18px; }
+@media (max-width: 700px) { .hero-carousel-nav { display: none; } }
+
 .hero-carousel-dots { position: absolute; bottom: 1.2rem; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
 .hero-carousel-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.4); border: none; cursor: pointer; transition: .25s; padding: 0; }
 .hero-carousel-dot.active { background: #FFB81C; width: 28px; border-radius: 4px; }
@@ -274,6 +285,12 @@ section.block-tinted { background: #fff; }
 
 <section class="hero">
     <div class="hero-carousel" id="heroCarousel"></div>
+    <button class="hero-carousel-nav prev" id="heroPrev" type="button" aria-label="Slide anterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="hero-carousel-nav next" id="heroNext" type="button" aria-label="Próximo slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
     <div class="hero-carousel-dots" id="heroDots"></div>
     <div class="hero-slide-caption" id="heroCaption"></div>
     <div class="hero-inner">
@@ -975,6 +992,25 @@ async function carregarCarrossel() {
             resetTimer();
         });
     });
+
+    // Setas
+    const prevBtn = document.getElementById('heroPrev');
+    const nextBtn = document.getElementById('heroNext');
+    if (slides.length > 1) {
+        prevBtn.style.display = 'flex';
+        nextBtn.style.display = 'flex';
+        prevBtn.addEventListener('click', () => {
+            go((current - 1 + slides.length) % slides.length);
+            resetTimer();
+        });
+        nextBtn.addEventListener('click', () => {
+            next();
+            resetTimer();
+        });
+    } else {
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+    }
 
     // Click no slide com link → navega
     carouselEl.querySelectorAll('.hero-slide.is-link').forEach(el => {
