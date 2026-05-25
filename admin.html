@@ -1,368 +1,2596 @@
-/* ═══════════════════════════════════════════════════════════════
-   conecta-shared.js
-   Componentes compartilhados: navbar, footer, chatbot.
-   Tudo é renderizado a partir do site_config (Admin edita pelo painel).
-═══════════════════════════════════════════════════════════════ */
-(function () {
-    'use strict';
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Conecta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F5132">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="conecta-upload.js" defer></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bordo:#A0282E; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-danger:#EF4444; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; }
+* { box-sizing: border-box; }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+.layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+.sidebar { background: var(--cn-ink); color: #fff; padding: 1.5rem 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.sb-logo { display: flex; align-items: center; gap: 10px; padding: 0 1.5rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 1rem; text-decoration: none; color: #fff; }
+.sb-logo svg { width: 30px; height: 30px; }
+.sb-logo-txt { font-family: var(--cn-font-display); font-weight: 700; font-size: 1.05rem; }
+.sb-section { margin-bottom: 1rem; }
+.sb-section-title { font-size: .65rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 0 1.5rem; color: rgba(255,255,255,.35); margin-bottom: .4rem; margin-top: 1rem; }
+.nav-item { display: flex; align-items: center; gap: .65rem; padding: .6rem 1.5rem; color: rgba(255,255,255,.7); background: none; border: none; width: 100%; text-align: left; cursor: pointer; font-family: inherit; font-size: .85rem; transition: .15s; }
+.nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+.nav-item.active { background: rgba(255,184,28,.1); color: var(--cn-accent); border-left: 3px solid var(--cn-accent); }
+.badge-count { margin-left: auto; background: var(--cn-bordo); color: #fff; font-size: .68rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; min-width: 18px; text-align: center; }
+.badge-count:empty, .badge-count[data-c="0"] { display: none; }
+.sb-user { display: flex; align-items: center; gap: 10px; padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,.08); margin-top: 1rem; }
+.sb-user-av { width: 36px; height: 36px; border-radius: 50%; background: var(--cn-accent); color: var(--cn-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: var(--cn-font-display); }
+.sb-user-info { flex: 1; min-width: 0; }
+.sb-user-nome { font-size: .85rem; font-weight: 600; }
+.sb-user-role { font-size: .68rem; color: var(--cn-accent); text-transform: uppercase; letter-spacing: .08em; }
+.sb-logout { background: none; border: none; color: rgba(255,255,255,.5); cursor: pointer; font-size: 1.1rem; padding: 6px; }
 
-    const db = window.criarSupabaseClient ? window.criarSupabaseClient() : null;
-    let siteConfig = {};
-    let userLogado = false;
+.main { padding: 2rem 2.5rem; max-width: 1400px; }
+.section { display: none; }
+.section.active { display: block; }
+h1.page-title { font-family: var(--cn-font-display); font-size: 1.8rem; font-weight: 600; margin: 0 0 .4rem; letter-spacing: -.02em; }
+.page-sub { color: var(--cn-mute); margin-bottom: 2rem; line-height: 1.5; }
 
-    // ═══ HELPERS ═══
-    function injectCSS() {
-        if (document.getElementById('conecta-shared-css')) return;
-        const css = document.createElement('style');
-        css.id = 'conecta-shared-css';
-        css.textContent = `
-        :root {
-            --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC;
-            --cn-accent:#FFB81C; --cn-accent-d:#D9A018; --cn-accent-l:#FFF8E1;
-            --cn-bordo:#A0282E; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3;
-            --cn-mute:#6B7280; --cn-mute-2:#9CA3AF;
-            --cn-font-display:'Sora',system-ui,sans-serif; --cn-font-body:'Inter',system-ui,sans-serif;
-        }
-        .cn-nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 68px; background: rgba(248,245,238,.98); border-bottom: 1px solid var(--cn-line); backdrop-filter: blur(8px); }
-        .cn-logo-link { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-        .cn-logo-link svg { width: 36px; height: 36px; }
-        .cn-logo-txt { font-family: var(--cn-font-display); font-size: 1.3rem; font-weight: 700; color: var(--cn-ink); letter-spacing: -.02em; }
-        .cn-nav-links { display: flex; gap: 1.75rem; list-style: none; padding: 0; margin: 0; }
-        .cn-nav-links a { font-size: .9rem; color: var(--cn-mute); text-decoration: none; font-weight: 500; padding: 6px 0; transition: .2s; }
-        .cn-nav-links a:hover, .cn-nav-links a.active { color: var(--cn-primary); font-weight: 600; }
-        .cn-btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.4rem; border-radius: 8px; text-decoration: none; transition: .2s; border: none; cursor: pointer; font-family: inherit; }
-        .cn-btn-nav:hover { background: var(--cn-primary-d); }
+.card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.25rem; }
+.card-title { font-family: var(--cn-font-display); font-weight: 700; font-size: 1.05rem; margin: 0 0 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 1rem; margin-bottom: 2rem; }
+.kpi { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 12px; padding: 1.3rem; }
+.kpi-num { font-family: var(--cn-font-display); font-size: 1.9rem; font-weight: 700; }
+.kpi-lbl { font-size: .78rem; color: var(--cn-mute); margin-top: .3rem; }
 
-        .cn-mob-toggle { display: none; background: none; border: none; font-size: 1.5rem; color: var(--cn-ink); cursor: pointer; }
-        @media (max-width: 900px) {
-            .cn-nav-links { display: none; position: absolute; top: 68px; left: 0; right: 0; background: var(--cn-paper); flex-direction: column; padding: 1rem 2rem; border-bottom: 1px solid var(--cn-line); }
-            .cn-nav-links.open { display: flex; }
-            .cn-mob-toggle { display: block; }
-        }
+label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: 5px; color: var(--cn-ink); }
+label .opt { color: var(--cn-mute); font-weight: 400; font-size: .72rem; }
+input, select, textarea { width: 100%; padding: .65rem .85rem; border: 1.5px solid var(--cn-line); border-radius: 8px; font-family: inherit; font-size: .87rem; outline: none; background: var(--cn-paper); }
+input:focus, select:focus, textarea:focus { border-color: var(--cn-primary); }
+textarea { resize: vertical; min-height: 80px; }
+.form-group { margin-bottom: .9rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 
-        .cn-footer { background: var(--cn-ink); color: #fff; padding: 3.5rem 2rem 1.5rem; }
-        .cn-footer-inner { max-width: 1160px; margin: 0 auto; }
-        .cn-footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; padding-bottom: 2.5rem; border-bottom: 1px solid rgba(255,255,255,.08); }
-        .cn-footer-brand { max-width: 320px; }
-        .cn-footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
-        .cn-footer-logo span { font-family: var(--cn-font-display); font-weight: 700; font-size: 1.2rem; }
-        .cn-footer-desc { color: rgba(255,255,255,.55); font-size: .87rem; line-height: 1.7; }
-        .cn-footer-social { display: flex; gap: 8px; margin-top: 1.2rem; }
-        .cn-footer-social a { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 50%; color: rgba(255,255,255,.7); text-decoration: none; transition: .2s; font-size: 1rem; }
-        .cn-footer-social a:hover { background: var(--cn-accent); color: var(--cn-ink); border-color: var(--cn-accent); transform: translateY(-2px); }
-        .cn-footer-col h4 { font-family: var(--cn-font-display); font-size: .85rem; font-weight: 600; margin: 0 0 1rem; color: rgba(255,255,255,.9); letter-spacing: .04em; text-transform: uppercase; }
-        .cn-footer-col ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
-        .cn-footer-col a { color: rgba(255,255,255,.6); font-size: .87rem; text-decoration: none; transition: .15s; }
-        .cn-footer-col a:hover { color: var(--cn-accent); }
-        .cn-footer-bottom { padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; font-size: .82rem; color: rgba(255,255,255,.45); flex-wrap: wrap; gap: 1rem; }
-        .cn-footer-bottom a { color: rgba(255,255,255,.6); text-decoration: none; margin-left: 1rem; }
-        @media (max-width: 900px) {
-            .cn-footer-top { grid-template-columns: 1fr; gap: 1.5rem; }
-            .cn-footer-bottom { flex-direction: column; text-align: center; }
-        }
+.btn { padding: .7rem 1.4rem; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; font-family: var(--cn-font-display); font-size: .85rem; transition: .2s; text-decoration: none; display: inline-block; text-align: center; }
+.btn-primary { background: var(--cn-primary); color: #fff; }
+.btn-primary:hover { background: var(--cn-primary-d); }
+.btn-ghost { background: transparent; color: var(--cn-mute); border: 1.5px solid var(--cn-line); }
+.btn-ghost:hover { background: var(--cn-bone); }
+.btn-danger { background: var(--cn-bordo); color: #fff; }
+.btn-success { background: var(--cn-success); color: #fff; }
+.btn-sm { padding: .4rem .9rem; font-size: .72rem; }
 
-        /* CHATBOT */
-        .cn-chat-fab { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--cn-primary), #1F8A56); color: #fff; border: none; box-shadow: 0 12px 30px rgba(15,81,50,.4); cursor: pointer; font-size: 1.5rem; z-index: 700; display: flex; align-items: center; justify-content: center; transition: .25s; }
-        .cn-chat-fab:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 16px 40px rgba(15,81,50,.5); }
-        .cn-chat-fab.hidden { display: none; }
-        .cn-chat-pulse { position: absolute; width: 60px; height: 60px; border-radius: 50%; background: var(--cn-accent); opacity: .5; animation: cnPulse 2s ease-out infinite; pointer-events: none; }
-        @keyframes cnPulse { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.6); opacity: 0; } }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--cn-bone); padding: .7rem .9rem; text-align: left; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--cn-mute); border-bottom: 1px solid var(--cn-line); }
+td { padding: .8rem .9rem; border-bottom: 1px solid var(--cn-line); font-size: .85rem; vertical-align: top; }
+tr:hover td { background: var(--cn-bone); }
+.status { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.status-pendente { background: #FEF3C7; color: #92400E; }
+.status-aprovado { background: #D1FAE5; color: #065F46; }
+.status-rejeitado { background: #FEE2E2; color: #991B1B; }
+.status-ativo { background: #DBEAFE; color: #1E40AF; }
+.empty { text-align: center; padding: 2.5rem; color: var(--cn-mute); }
+.empty h3 { color: var(--cn-ink); font-family: var(--cn-font-display); margin-bottom: .3rem; }
 
-        .cn-faq-panel { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 380px; max-width: calc(100vw - 2rem); height: 540px; max-height: 80vh; background: #fff; border-radius: 18px; box-shadow: 0 24px 60px rgba(11,31,26,.3); display: none; flex-direction: column; z-index: 800; overflow: hidden; }
-        .cn-faq-panel.open { display: flex; }
-        .cn-faq-head { background: linear-gradient(135deg, var(--cn-primary), #1F8A56); color: #fff; padding: 1.2rem 1.4rem; display: flex; justify-content: space-between; align-items: center; }
-        .cn-faq-head-l { display: flex; gap: 10px; align-items: center; }
-        .cn-faq-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--cn-accent); color: var(--cn-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: var(--cn-font-display); }
-        .cn-faq-head-title { font-family: var(--cn-font-display); font-weight: 700; font-size: 1rem; }
-        .cn-faq-head-sub { font-size: .72rem; opacity: .85; margin-top: 2px; }
-        .cn-faq-close { background: none; border: none; color: #fff; cursor: pointer; font-size: 1.3rem; padding: 6px; }
-        .cn-faq-msgs { flex: 1; overflow-y: auto; padding: 1.2rem; background: var(--cn-bone); display: flex; flex-direction: column; gap: .7rem; }
-        .cn-faq-msg { max-width: 85%; padding: .7rem 1rem; border-radius: 14px; font-size: .87rem; line-height: 1.5; word-wrap: break-word; }
-        .cn-faq-msg.bot { background: #fff; color: var(--cn-ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--cn-line); }
-        .cn-faq-msg.user { background: var(--cn-primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-        .cn-faq-suggestions { padding: 1rem; border-top: 1px solid var(--cn-line); background: #fff; display: flex; flex-wrap: wrap; gap: .4rem; max-height: 180px; overflow-y: auto; }
-        .cn-faq-suggestions .label { width: 100%; font-size: .7rem; color: var(--cn-mute); font-weight: 600; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .08em; }
-        .cn-faq-chip { background: var(--cn-bone); border: 1px solid var(--cn-line); padding: 6px 12px; border-radius: 16px; font-size: .8rem; cursor: pointer; transition: .15s; font-family: inherit; color: var(--cn-ink); text-align: left; }
-        .cn-faq-chip:hover { background: var(--cn-primary-l); border-color: var(--cn-primary); color: var(--cn-primary); }
-        .cn-faq-input { padding: .8rem 1rem; border-top: 1px solid var(--cn-line); background: #fff; display: flex; gap: .5rem; }
-        .cn-faq-input input { flex: 1; padding: .6rem 1rem; border: 1.5px solid var(--cn-line); border-radius: 22px; outline: none; font-family: inherit; font-size: .87rem; }
-        .cn-faq-input input:focus { border-color: var(--cn-primary); }
-        .cn-faq-input button { background: var(--cn-primary); color: #fff; border: none; border-radius: 50%; width: 38px; height: 38px; cursor: pointer; font-size: .95rem; }
-        .cn-faq-empty { text-align: center; padding: 2rem 1rem; color: var(--cn-mute); font-size: .85rem; }
-        `;
-        document.head.appendChild(css);
-    }
+.toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--cn-ink); color: #fff; padding: 1rem 1.2rem; border-radius: 10px; box-shadow: 0 12px 30px rgba(11,31,26,.3); animation: tin .3s; z-index: 9000; max-width: 380px; }
+.toast.success { border-left: 4px solid var(--cn-success); }
+.toast.error { border-left: 4px solid var(--cn-danger); }
+@keyframes tin { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
-    function logoSVG(size = 36) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>`;
-    }
+.tab-pills { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--cn-line); }
+.pill { padding: .5rem 1rem; border: 1.5px solid var(--cn-line); border-radius: 20px; background: var(--cn-paper); cursor: pointer; font-size: .82rem; font-weight: 600; color: var(--cn-mute); font-family: inherit; }
+.pill.active { background: var(--cn-primary); border-color: var(--cn-primary); color: #fff; }
 
-    async function carregarConfig() {
-        if (!db) return;
-        try {
-            const { data: { session } } = await db.auth.getSession();
-            userLogado = !!session;
-        } catch (_) {}
-        try {
-            const { data } = await db.from('site_config').select('chave, valor');
-            if (data) data.forEach(r => siteConfig[r.chave] = r.valor || '');
-        } catch (_) {}
-    }
+.modal-overlay { position: fixed; inset: 0; background: rgba(11,31,26,.75); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 1rem; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: #fff; border-radius: 16px; max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 2rem; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+.modal-head h3 { font-family: var(--cn-font-display); margin: 0; font-size: 1.2rem; }
+.modal-close { background: none; border: none; cursor: pointer; font-size: 1.4rem; color: var(--cn-mute); }
+.modal-actions { display: flex; gap: .6rem; justify-content: flex-end; margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--cn-line); }
 
-    // ═══ NAVBAR ═══
-    function renderNavbar() {
-        const placeholder = document.querySelector('[data-conecta-nav]');
-        if (!placeholder) return;
+.access-gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; background: linear-gradient(135deg, #0B1F1A, #0A3D24); }
+.gate-box { background: #fff; border-radius: 16px; padding: 3rem; max-width: 460px; text-align: center; }
+.gate-box h2 { font-family: var(--cn-font-display); margin: 0 0 .8rem; }
 
-        const pageName = window.location.pathname.split('/').pop() || 'index.html';
-        const isActive = p => pageName === p ? ' active' : '';
+@media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; }
+    .main { padding: 1.5rem; }
+    .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
 
-        // Links principais (Carteirinha só pra logados)
-        let mainLinks = `
-            <li><a href="chamados.html"${isActive('chamados.html')}>Chamados</a></li>
-            <li><a href="marketplace.html"${isActive('marketplace.html')}>Serviços</a></li>
-            <li><a href="vagas.html"${isActive('vagas.html')}>Vagas</a></li>
-            <li><a href="capacitacao.html"${isActive('capacitacao.html')}>Capacitação</a></li>`;
+<div class="access-gate" id="accessGate" style="display:none">
+    <div class="gate-box">
+        <div style="font-size:3rem;margin-bottom:1rem">🔒</div>
+        <h2>Acesso restrito</h2>
+        <p style="color:var(--cn-mute);line-height:1.6">Esta área é exclusiva para administradores. Faça login com sua conta de admin.</p>
+        <div style="display:flex;gap:.6rem;justify-content:center;margin-top:1.5rem">
+            <a href="login.html" class="btn btn-primary">Fazer login</a>
+            <a href="index.html" class="btn btn-ghost">Voltar ao site</a>
+        </div>
+    </div>
+</div>
 
-        if (userLogado) {
-            mainLinks += `<li><a href="carteirinha.html"${isActive('carteirinha.html')}>Carteirinha</a></li>`;
-        }
+<div class="layout" id="adminLayout" style="display:none">
+    <aside class="sidebar">
+        <a href="index.html" class="sb-logo">
+            <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg>
+            <span class="sb-logo-txt">Admin</span>
+        </a>
 
-        placeholder.outerHTML = `
-        <nav class="cn-nav">
-            <a href="index.html" class="cn-logo-link">
-                ${logoSVG(36)}
-                <span class="cn-logo-txt">Conecta</span>
-            </a>
-            <button class="cn-mob-toggle" onclick="document.querySelector('.cn-nav-links').classList.toggle('open')">☰</button>
-            <ul class="cn-nav-links">${mainLinks}</ul>
-            <div class="nav-actions">
-                <a href="login.html" class="cn-btn-nav">Entrar ↗</a>
+        <div class="sb-section">
+            <div class="sb-section-title">Visão Geral</div>
+            <button class="nav-item active" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+        </div>
+        <div class="sb-section">
+            <div class="sb-section-title">Site (textos públicos)</div>
+            <button class="nav-item" onclick="showTab('config-site',this)">⚙️ Configurações do site</button>
+            <button class="nav-item" onclick="showTab('config-apoio',this)">🏛️ Apoio institucional</button>
+            <button class="nav-item" onclick="showTab('config-contato',this)">📞 Contato & redes</button>
+            <button class="nav-item" onclick="showTab('noticias-insta',this)">📸 Notícias do Instagram</button>
+            <button class="nav-item" onclick="showTab('faq',this)">🤖 Assistente / FAQ</button>
+        </div>
+        <div class="sb-section">
+            <div class="sb-section-title">Engajamento</div>
+            <button class="nav-item" onclick="showTab('gamificacao',this)">🏆 Pontuação & ranking</button>
+            <button class="nav-item" onclick="showTab('conquistas',this)">🎖️ Conquistas / badges</button>
+            <button class="nav-item" onclick="showTab('sorteios',this)">🎲 Sorteios mensais</button>
+            <button class="nav-item" onclick="showTab('iss',this)">📋 Verificação fiscal (ISS)</button>
+            <button class="nav-item" onclick="showTab('resgates',this)">🎁 Resgates de vouchers</button>
+        </div>
+        <div class="sb-section">
+            <div class="sb-section-title">Aprovações</div>
+            <button class="nav-item" onclick="showTab('aprov-vagas',this)">💼 Vagas <span class="badge-count" id="bcVagas">0</span></button>
+            <button class="nav-item" onclick="showTab('aprov-produtos',this)">🔧 Serviços <span class="badge-count" id="bcProdutos">0</span></button>
+            <button class="nav-item" onclick="showTab('aprov-parceiros',this)">🏢 Parceiros <span class="badge-count" id="bcParceiros">0</span></button>
+            <button class="nav-item" onclick="showTab('aprov-comentarios',this)">💬 Comentários <span class="badge-count" id="bcComentarios">0</span></button>
+            <button class="nav-item" onclick="showTab('chamados',this)">🛎️ Chamados</button>
+            <button class="nav-item" onclick="showTab('reclamacoes',this)">⚠️ Reclamações <span class="badge-count" id="bcReclam">0</span></button>
+        </div>
+        <div class="sb-section">
+            <div class="sb-section-title">Conteúdo</div>
+            <button class="nav-item" onclick="showTab('artigos',this)">📰 Artigos</button>
+            <button class="nav-item" onclick="showTab('parceiros',this)">🏢 Parceiros</button>
+            <button class="nav-item" onclick="showTab('cursos',this)">🎓 Cursos</button>
+            <button class="nav-item" onclick="showTab('vouchers',this)">🎫 Vouchers</button>
+        </div>
+        <div class="sb-section">
+            <div class="sb-section-title">Gestão</div>
+            <button class="nav-item" onclick="showTab('usuarios',this)">👥 Usuários</button>
+        </div>
+
+        <div class="sb-user">
+            <div class="sb-user-av" id="userAv">A</div>
+            <div class="sb-user-info">
+                <div class="sb-user-nome" id="userName">Admin</div>
+                <div class="sb-user-role">👑 Administrador</div>
             </div>
-        </nav>`;
-    }
+            <button class="sb-logout" onclick="logout()" title="Sair">🚪</button>
+        </div>
+    </aside>
 
-    // ═══ FOOTER ═══
-    function renderFooter() {
-        const placeholder = document.querySelector('[data-conecta-footer]');
-        if (!placeholder) return;
+    <main class="main">
+        <!-- DASHBOARD -->
+        <section class="section active" id="section-dashboard">
+            <h1 class="page-title">📊 Dashboard</h1>
+            <p class="page-sub">Visão geral da plataforma. Tudo é gerenciado por aqui — sem precisar acessar o banco de dados.</p>
+            <div class="kpi-grid" id="kpiGrid"></div>
+            <div class="card">
+                <div class="card-title">📋 Atividade recente</div>
+                <div id="atividade"></div>
+            </div>
+        </section>
 
-        const ano = new Date().getFullYear();
-        const desc = siteConfig.rodape_descricao || '';
+        <!-- CONFIG SITE -->
+        <section class="section" id="section-config-site">
+            <h1 class="page-title">⚙️ Configurações do site</h1>
+            <p class="page-sub">Edite os textos públicos. As mudanças aparecem em tempo real para os visitantes.</p>
 
-        // Redes sociais e contato
-        const socials = [];
-        if (siteConfig.contato_whatsapp) {
-            const wpp = (siteConfig.contato_whatsapp || '').replace(/\D/g, '');
-            socials.push(`<a href="https://wa.me/${wpp}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">💬</a>`);
-        }
-        if (siteConfig.contato_email) {
-            socials.push(`<a href="mailto:${siteConfig.contato_email}" title="E-mail" aria-label="E-mail">✉️</a>`);
-        }
-        if (siteConfig.contato_instagram) {
-            const ig = (siteConfig.contato_instagram || '').replace(/^@/, '');
-            socials.push(`<a href="https://instagram.com/${ig}" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram">📷</a>`);
-        }
-        if (siteConfig.contato_facebook) {
-            const fb = siteConfig.contato_facebook.startsWith('http') ? siteConfig.contato_facebook : 'https://' + siteConfig.contato_facebook;
-            socials.push(`<a href="${fb}" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook">📘</a>`);
-        }
-        if (siteConfig.contato_telefone) {
-            const tel = siteConfig.contato_telefone.replace(/\D/g, '');
-            socials.push(`<a href="tel:+55${tel}" title="Telefone" aria-label="Telefone">📞</a>`);
-        }
+            <div class="card">
+                <div class="card-title">Hero (cabeçalho da home)</div>
+                <div class="form-group"><label>Tag (badge acima do título) <span class="opt">— ex: "Plataforma Oficial"</span></label><input type="text" data-config="hero_tag"></div>
+                <div class="form-group"><label>Título principal <span class="opt">— use &lt;em&gt;texto&lt;/em&gt; para destacar em amarelo</span></label><input type="text" data-config="hero_titulo" placeholder='Ex: O que você está &lt;em&gt;procurando&lt;/em&gt; hoje?'></div>
+                <div class="form-group"><label>Subtítulo</label><textarea data-config="hero_subtitulo" rows="2"></textarea></div>
+            </div>
 
-        placeholder.outerHTML = `
-        <footer class="cn-footer">
-            <div class="cn-footer-inner">
-                <div class="cn-footer-top">
-                    <div class="cn-footer-brand">
-                        <div class="cn-footer-logo">
-                            ${logoSVG(32)}
-                            <span>Conecta</span>
-                        </div>
-                        <p class="cn-footer-desc">${desc || 'Plataforma de inclusão produtiva em Viana, MA.'}</p>
-                        ${socials.length ? `<div class="cn-footer-social">${socials.join('')}</div>` : ''}
+            <div class="card">
+                <div class="card-title">Estatísticas (barra escura)
+                    <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:.78rem;cursor:pointer"><input type="checkbox" data-config-bool="show_stats_block" style="width:auto"> Mostrar bloco</label>
+                </div>
+                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">Preencha valor e rótulo. Deixe tudo vazio para esconder.</p>
+                <div class="form-row"><div><label>Valor 1</label><input type="text" data-config="stat_1_valor"></div><div><label>Rótulo 1</label><input type="text" data-config="stat_1_label"></div></div>
+                <div class="form-row"><div><label>Valor 2</label><input type="text" data-config="stat_2_valor"></div><div><label>Rótulo 2</label><input type="text" data-config="stat_2_label"></div></div>
+                <div class="form-row"><div><label>Valor 3</label><input type="text" data-config="stat_3_valor"></div><div><label>Rótulo 3</label><input type="text" data-config="stat_3_label"></div></div>
+                <div class="form-row"><div><label>Valor 4</label><input type="text" data-config="stat_4_valor"></div><div><label>Rótulo 4</label><input type="text" data-config="stat_4_label"></div></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Rodapé</div>
+                <div class="form-group"><label>Descrição da plataforma</label><textarea data-config="rodape_descricao" rows="3"></textarea></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🎬 Carrossel do Hero
+                    <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:.78rem;cursor:pointer"><input type="checkbox" data-config-bool="hero_carrossel_ativo" style="width:auto"> Carrossel ativo</label>
+                </div>
+                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">Imagens que rodam de fundo na home. Mistura fotos estáticas (cidade, eventos) com artigos publicados (clique leva pra leitura).</p>
+
+                <div style="background:var(--cn-bone);padding:1rem 1.2rem;border-radius:10px;margin-bottom:1rem">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+                        <strong style="font-size:.88rem">📷 Imagens estáticas</strong>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="abrirNovaHeroImg()">+ Nova imagem</button>
                     </div>
-                    <div class="cn-footer-col">
-                        <h4>Plataforma</h4>
-                        <ul>
-                            <li><a href="chamados.html">Chamados</a></li>
-                            <li><a href="marketplace.html">Serviços</a></li>
-                            <li><a href="vagas.html">Vagas</a></li>
-                            <li><a href="capacitacao.html">Capacitação</a></li>
-                            <li><a href="artigos.html">Artigos</a></li>
-                            ${userLogado ? '<li><a href="carteirinha.html">Carteirinha</a></li>' : ''}
-                        </ul>
+                    <p style="font-size:.75rem;color:var(--cn-mute);margin-bottom:.8rem">Recomendado: <strong>1920×900px</strong>.</p>
+                    <div id="listaHeroImg"></div>
+                </div>
+
+                <div style="background:var(--cn-bone);padding:1rem 1.2rem;border-radius:10px">
+                    <strong style="font-size:.88rem;display:block;margin-bottom:.4rem">📰 Artigos no carrossel</strong>
+                    <p style="font-size:.75rem;color:var(--cn-mute);margin-bottom:.8rem">Marque os artigos publicados que devem aparecer. Eles precisam ter imagem de capa.</p>
+                    <div id="listaArtigosCarrossel"></div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="salvarConfig()">💾 Salvar configurações</button>
+        </section>
+
+        <!-- CONFIG APOIO -->
+        <section class="section" id="section-config-apoio">
+            <h1 class="page-title">🏛️ Apoio institucional</h1>
+            <p class="page-sub">Quando preenchido, aparece o bloco "Apoio Institucional" na home.</p>
+            <div class="card">
+                <div class="card-title">Mostrar bloco?
+                    <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:.78rem;cursor:pointer"><input type="checkbox" data-config-bool="show_apoio_block" style="width:auto"> Visível na home</label>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">🏛️ Prefeitura / Município</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Nome do município</label><input type="text" data-config="apoio_prefeitura_nome" placeholder="Ex: Prefeitura Municipal de Viana"></div>
+                    <div class="form-group"><label>Site oficial</label><input type="text" data-config="apoio_prefeitura_site" placeholder="ex: viana.ma.gov.br"></div>
+                </div>
+                <div class="form-group"><label>Descrição da parceria</label><textarea data-config="apoio_prefeitura_descricao" rows="3"></textarea></div>
+                <div class="form-group">
+                    <label>Brasão / logotipo da prefeitura</label>
+                    <input type="hidden" id="cfg_apoio_prefeitura_brasao_url" data-config="apoio_prefeitura_brasao_url">
+                    <div data-conecta-upload
+                         data-target="#cfg_apoio_prefeitura_brasao_url"
+                         data-folder="prefeitura"
+                         data-label="Brasão / logo oficial"
+                         data-resize-w="400"
+                         data-resize-h="400"
+                         data-fit="contain"></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">👤 Prefeito</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Nome</label><input type="text" data-config="apoio_prefeito_nome"></div>
+                    <div class="form-group"><label>Cargo</label><input type="text" data-config="apoio_prefeito_cargo" placeholder="Ex: Prefeito Municipal"></div>
+                </div>
+                <div class="form-group">
+                    <label>Foto do Prefeito</label>
+                    <input type="hidden" id="cfg_apoio_prefeito_foto_url" data-config="apoio_prefeito_foto_url">
+                    <div data-conecta-upload
+                         data-target="#cfg_apoio_prefeito_foto_url"
+                         data-folder="prefeitura"
+                         data-label="Foto do Prefeito"
+                         data-resize-w="500"
+                         data-resize-h="500"
+                         data-fit="cover"></div>
+                </div>
+                <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_prefeito_quote" rows="2"></textarea></div>
+            </div>
+            <div class="card">
+                <div class="card-title">👤 Vereador parceiro</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Nome</label><input type="text" data-config="apoio_vereador_nome"></div>
+                    <div class="form-group"><label>Cargo</label><input type="text" data-config="apoio_vereador_cargo"></div>
+                </div>
+                <div class="form-group">
+                    <label>Foto do Vereador</label>
+                    <input type="hidden" id="cfg_apoio_vereador_foto_url" data-config="apoio_vereador_foto_url">
+                    <div data-conecta-upload
+                         data-target="#cfg_apoio_vereador_foto_url"
+                         data-folder="vereador"
+                         data-label="Foto do Vereador"
+                         data-resize-w="500"
+                         data-resize-h="500"
+                         data-fit="cover"></div>
+                </div>
+                <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_vereador_quote" rows="2"></textarea></div>
+            </div>
+            <button class="btn btn-primary" onclick="salvarConfig()">💾 Salvar</button>
+        </section>
+
+        <!-- CONFIG CONTATO -->
+        <section class="section" id="section-config-contato">
+            <h1 class="page-title">📞 Contato e redes sociais</h1>
+            <p class="page-sub">Aparece no rodapé. Deixe vazio para esconder o ícone.</p>
+            <div class="card">
+                <div class="form-row">
+                    <div class="form-group"><label>E-mail institucional</label><input type="email" data-config="contato_email"></div>
+                    <div class="form-group"><label>WhatsApp <span class="opt">(só números, com DDI 55)</span></label><input type="text" data-config="contato_whatsapp" placeholder="5598999999999"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Instagram <span class="opt">(handle, sem @)</span></label><input type="text" data-config="contato_instagram" placeholder="conectaviana"></div>
+                    <div class="form-group"><label>Facebook <span class="opt">(URL)</span></label><input type="text" data-config="contato_facebook"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Telefone fixo</label><input type="text" data-config="contato_telefone"></div>
+                    <div class="form-group"><label>Endereço físico</label><input type="text" data-config="contato_endereco"></div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="salvarConfig()">💾 Salvar</button>
+        </section>
+
+        <!-- FAQ -->
+        <section class="section" id="section-faq">
+            <h1 class="page-title">🤖 Assistente / FAQ</h1>
+            <p class="page-sub">Configure as perguntas e respostas do assistente automático.</p>
+            <div class="card">
+                <div class="card-title">Configurações do bot
+                    <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:.78rem;cursor:pointer"><input type="checkbox" data-config-bool="show_chatbot" style="width:auto"> Mostrar assistente</label>
+                </div>
+                <div class="form-group"><label>Saudação inicial</label><textarea data-config="chatbot_saudacao" rows="2"></textarea></div>
+                <button class="btn btn-primary btn-sm" onclick="salvarConfig()">💾 Salvar</button>
+            </div>
+            <div class="card">
+                <div class="card-title">Perguntas cadastradas
+                    <button class="btn btn-primary btn-sm" onclick="abrirNovaFaq()">+ Nova pergunta</button>
+                </div>
+                <div id="listaFaq"></div>
+            </div>
+        </section>
+
+        <!-- NOTÍCIAS DO INSTAGRAM -->
+        <section class="section" id="section-noticias-insta">
+            <h1 class="page-title">📸 Notícias do Instagram</h1>
+            <p class="page-sub">Aparece num quadro à direita do index, com link pro post original. <strong>Como funciona:</strong> abra um post no Instagram → salve a imagem → faça upload aqui → cole o link do post.</p>
+            <div class="card">
+                <div class="card-title">Mural
+                    <button class="btn btn-primary btn-sm" onclick="abrirNovaNoticia()">+ Nova notícia</button>
+                </div>
+                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">As mais recentes aparecem no topo. Você pode controlar a ordem manualmente.</p>
+                <div id="listaNoticias"></div>
+            </div>
+        </section>
+
+        <!-- GAMIFICAÇÃO -->
+        <section class="section" id="section-gamificacao">
+            <h1 class="page-title">🏆 Pontuação & ranking</h1>
+            <p class="page-sub">Atribua pontos manualmente ou ajuste regras. Os pontos viram moeda na "Loja de Vouchers" para fidelizar usuários e prestadores.</p>
+
+            <div class="card">
+                <div class="card-title">⚙️ Regras de pontuação</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Prestador atende chamado</label><input type="number" data-config="pts_chamado_prestador"></div>
+                    <div class="form-group"><label>Solicitante avalia chamado</label><input type="number" data-config="pts_chamado_solicitante"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Avaliação positiva (≥ 4★)</label><input type="number" data-config="pts_avaliacao_positiva"></div>
+                    <div class="form-group"><label>Completou perfil 100%</label><input type="number" data-config="pts_perfil_completo"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Indicação convertida</label><input type="number" data-config="pts_indicacao"></div>
+                    <div class="form-group"><label>Bônus a cada 5 ★ seguidos</label><input type="number" data-config="pts_streak_bonus"></div>
+                </div>
+                <div class="form-group" style="background:#FEF3C7;padding:.8rem 1rem;border-radius:8px">
+                    <label>🎯 Multiplicador ISS em dia</label>
+                    <input type="number" data-config="pts_iss_multiplicador" step="0.5" min="1">
+                    <p style="font-size:.78rem;color:var(--cn-mute);margin-top:.4rem">Prestadores com ISS em dia ganham essa quantidade × os pontos normais. Ex: 2 = ganham dobro. Incentiva regularização fiscal.</p>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="salvarConfig()">💾 Salvar regras</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">➕ Atribuir pontos manualmente</div>
+                <p style="font-size:.85rem;color:var(--cn-mute);margin-bottom:1rem">Use para premiar usuários por ações fora do sistema (presença em evento, contribuição especial, etc).</p>
+                <button class="btn btn-primary" onclick="abrirAtribuirPontos()">+ Atribuir pontos a um usuário</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🏆 Ranking (top 20)</div>
+                <div id="adminRanking"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📜 Últimas movimentações de pontos</div>
+                <div id="adminPontosLog"></div>
+            </div>
+        </section>
+
+        <!-- ISS / VERIFICAÇÃO FISCAL -->
+        <section class="section" id="section-iss">
+            <h1 class="page-title">📋 Verificação fiscal (ISS)</h1>
+            <p class="page-sub">Marque prestadores que comprovaram pagamento do ISS / MEI em dia. Eles ganham selo "Fiscalmente verificado", multiplicador de pontos e acesso a chamados restritos. <strong>Ferramenta de incentivo à regularização — não substitui fiscalização oficial.</strong></p>
+
+            <div class="card">
+                <div class="card-title">⚙️ Regras de pressão fiscal</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>💰 Limite de valor (R$) para não-verificados</label>
+                        <input type="number" data-config="iss_limite_valor" step="0.01">
+                        <p style="font-size:.72rem;color:var(--cn-mute);margin-top:.3rem">Prestadores sem ISS não podem aceitar chamados com valor estimado acima deste limite.</p>
                     </div>
-                    <div class="cn-footer-col">
-                        <h4>Conecta</h4>
-                        <ul>
-                            <li><a href="sobre-nos.html">Sobre nós</a></li>
-                            <li><a href="ajuda.html">Central de Ajuda</a></li>
-                            <li><a href="reclamacao.html">Reclamações</a></li>
-                        </ul>
-                    </div>
-                    <div class="cn-footer-col">
-                        <h4>Legal</h4>
-                        <ul>
-                            <li><a href="termos.html">Termos de Uso</a></li>
-                            <li><a href="privacidade.html">Privacidade · LGPD</a></li>
-                        </ul>
+                    <div class="form-group" style="background:#FEF3C7;padding:.7rem 1rem;border-radius:8px">
+                        <label class="check-row" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                            <input type="checkbox" data-config-bool="iss_oficial_prefeitura_so_verificado" style="width:auto">
+                            <span>🏛️ Chamados oficiais da prefeitura <strong>só pra verificados</strong></span>
+                        </label>
                     </div>
                 </div>
-                <div class="cn-footer-bottom">
-                    <div>© ${ano} Conecta. Plataforma de Viana, MA.</div>
-                    <div>
-                        <a href="termos.html">Termos</a>
-                        <a href="privacidade.html">Privacidade</a>
-                        <a href="ajuda.html">Ajuda</a>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="check-row" style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                            <input type="checkbox" data-config-bool="iss_mostrar_selo_publico" style="width:auto">
+                            <span>Mostrar selo no perfil público</span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="check-row" style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                            <input type="checkbox" data-config-bool="iss_avisar_solicitante" style="width:auto">
+                            <span>Avisar solicitante sobre verificação</span>
+                        </label>
                     </div>
                 </div>
+                <button class="btn btn-primary btn-sm" onclick="salvarConfig()">💾 Salvar regras</button>
             </div>
-        </footer>`;
+
+            <div class="card">
+                <div class="card-title">Prestadores cadastrados
+                    <div style="display:flex;gap:.5rem">
+                        <button class="pill active" onclick="filtroIss=null;carregarISS();this.classList.add('active');document.querySelectorAll('.pill-iss').forEach(p=>p.classList.remove('active'));this.classList.add('pill-iss')">Todos</button>
+                        <button class="pill pill-iss" onclick="filtroIss=true;carregarISS();document.querySelectorAll('.pill-iss').forEach(p=>p.classList.remove('active'));this.classList.add('active')">✓ Em dia</button>
+                        <button class="pill pill-iss" onclick="filtroIss=false;carregarISS();document.querySelectorAll('.pill-iss').forEach(p=>p.classList.remove('active'));this.classList.add('active')">— Pendente</button>
+                    </div>
+                </div>
+                <div id="listaIss"></div>
+            </div>
+        </section>
+
+        <!-- RESGATES DE VOUCHERS -->
+        <section class="section" id="section-resgates">
+            <h1 class="page-title">🎁 Resgates de vouchers</h1>
+            <p class="page-sub">Quando um usuário troca pontos por um voucher, ele aparece aqui com um código único. Marque como "confirmado pelo parceiro" para encerrar a operação.</p>
+            <div class="card">
+                <div id="listaResgates"></div>
+            </div>
+        </section>
+
+        <!-- CONQUISTAS / BADGES -->
+        <section class="section" id="section-conquistas">
+            <h1 class="page-title">🎖️ Conquistas / Badges</h1>
+            <p class="page-sub">Badges desbloqueáveis que aparecem no perfil público dos usuários. Cada conquista pode dar pontos bônus.</p>
+            <div class="card">
+                <div class="card-title">Conquistas configuradas
+                    <button class="btn btn-primary btn-sm" onclick="abrirNovaConquista()">+ Nova conquista</button>
+                </div>
+                <div id="listaConquistas"></div>
+            </div>
+        </section>
+
+        <!-- SORTEIOS -->
+        <section class="section" id="section-sorteios">
+            <h1 class="page-title">🎲 Sorteios mensais</h1>
+            <p class="page-sub">Cada chamado concluído gera 1 cupom para o solicitante. Crie sorteios mensais para premiar quem mais usou a plataforma.</p>
+            <div class="card">
+                <div class="card-title">Sorteios
+                    <button class="btn btn-primary btn-sm" onclick="abrirNovoSorteio()">+ Novo sorteio</button>
+                </div>
+                <p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:1rem">Dica: crie 1 sorteio por mês. Enquanto ativo, todos os chamados concluídos automaticamente geram cupons. Quando chegar a data, sorteie 1 vencedor aleatório.</p>
+                <div id="listaSorteios"></div>
+            </div>
+        </section>
+
+        <!-- APROVAÇÕES -->
+        <section class="section" id="section-aprov-vagas"><h1 class="page-title">💼 Vagas pendentes</h1><p class="page-sub">Vagas aguardando aprovação.</p><div id="lista-aprov-vagas"></div></section>
+        <section class="section" id="section-aprov-produtos"><h1 class="page-title">🔧 Serviços pendentes</h1><p class="page-sub">Serviços aguardando aprovação.</p><div id="lista-aprov-produtos"></div></section>
+        <section class="section" id="section-aprov-parceiros"><h1 class="page-title">🏢 Parceiros pendentes</h1><p class="page-sub">Estabelecimentos aguardando aprovação.</p><div id="lista-aprov-parceiros"></div></section>
+        <section class="section" id="section-aprov-comentarios"><h1 class="page-title">💬 Comentários para moderar</h1><p class="page-sub">Comentários em perfis aguardando aprovação.</p><div id="lista-comentarios"></div></section>
+
+        <!-- CHAMADOS -->
+        <section class="section" id="section-chamados">
+            <h1 class="page-title">🛎️ Chamados</h1>
+            <p class="page-sub">Solicitações de serviço. Use ⚡ Atribuir para designar um prestador.</p>
+            <div id="lista-chamados"></div>
+        </section>
+
+        <!-- RECLAMAÇÕES -->
+        <section class="section" id="section-reclamacoes"><h1 class="page-title">⚠️ Reclamações</h1><p class="page-sub">Ouvidoria interna.</p><div id="lista-reclamacoes"></div></section>
+
+        <!-- ARTIGOS -->
+        <section class="section" id="section-artigos">
+            <h1 class="page-title">📰 Artigos</h1>
+            <p class="page-sub">Crie, edite e publique artigos (dicas, notícias, oportunidades).</p>
+            <button class="btn btn-primary" onclick="abrirNovoArtigo()" style="margin-bottom:1.5rem">+ Novo artigo</button>
+            <div id="lista-artigos"></div>
+        </section>
+
+        <!-- PARCEIROS GESTÃO -->
+        <section class="section" id="section-parceiros">
+            <h1 class="page-title">🏢 Parceiros / Estabelecimentos</h1>
+            <p class="page-sub">Lista completa de parceiros da carteirinha.</p>
+            <button class="btn btn-primary" onclick="abrirNovoParceiro()" style="margin-bottom:1.5rem">+ Novo parceiro</button>
+            <div id="lista-parceiros-gestao"></div>
+        </section>
+
+        <!-- CURSOS -->
+        <section class="section" id="section-cursos">
+            <h1 class="page-title">🎓 Cursos</h1>
+            <p class="page-sub">Catálogo de cursos de capacitação.</p>
+            <button class="btn btn-primary" onclick="abrirNovoCurso()" style="margin-bottom:1.5rem">+ Novo curso</button>
+            <div id="lista-cursos"></div>
+        </section>
+
+        <!-- VOUCHERS -->
+        <section class="section" id="section-vouchers">
+            <h1 class="page-title">🎫 Vouchers</h1>
+            <p class="page-sub">Descontos oferecidos pelos parceiros.</p>
+            <button class="btn btn-primary" onclick="abrirNovoVoucher()" style="margin-bottom:1.5rem">+ Novo voucher</button>
+            <div id="lista-vouchers"></div>
+        </section>
+
+        <!-- USUÁRIOS -->
+        <section class="section" id="section-usuarios">
+            <h1 class="page-title">👥 Usuários</h1>
+            <p class="page-sub">Todos os usuários cadastrados. Clique em editar para alterar qualquer informação ou bloquear o acesso.</p>
+            <div class="tab-pills">
+                <button class="pill active" onclick="filtrarUsuarios('',this)">Todos</button>
+                <button class="pill" onclick="filtrarUsuarios('pessoa_fisica',this)">Cidadãos</button>
+                <button class="pill" onclick="filtrarUsuarios('autonomo',this)">Autônomos</button>
+                <button class="pill" onclick="filtrarUsuarios('empresa',this)">Empresas</button>
+            </div>
+            <div id="lista-usuarios"></div>
+        </section>
+    </main>
+</div>
+
+<!-- MODAL GENÉRICO -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 id="modalTitle">Modal</h3>
+            <button class="modal-close" onclick="fecharModal()">✕</button>
+        </div>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+const db = window.criarSupabaseClient();
+let currentUser = null;
+let configChanges = {};
+let usuariosCache = [];
+
+// ═══ AUTENTICAÇÃO ═══
+async function checarAcesso() {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) {
+        document.getElementById('accessGate').style.display = 'flex';
+        return false;
     }
+    currentUser = session.user;
+    try {
+        const { data: ad } = await db.from('admins').select('role').eq('user_id', currentUser.id).single();
+        if (!ad) {
+            document.getElementById('accessGate').style.display = 'flex';
+            return false;
+        }
+    } catch (_) {
+        document.getElementById('accessGate').style.display = 'flex';
+        return false;
+    }
+    document.getElementById('adminLayout').style.display = 'grid';
 
-    // ═══ CHATBOT FAQ ═══
-    let faqDB = [];
+    try {
+        const { data: pf } = await db.from('perfis').select('nome').eq('id', currentUser.id).single();
+        if (pf?.nome) {
+            document.getElementById('userName').textContent = pf.nome;
+            document.getElementById('userAv').textContent = pf.nome[0].toUpperCase();
+        }
+    } catch (_) {}
 
-    async function renderChatbot() {
-        const placeholder = document.querySelector('[data-conecta-chatbot]');
-        if (!placeholder) return;
-        if (siteConfig.show_chatbot === 'false') {
-            placeholder.outerHTML = '';
+    return true;
+}
+
+async function logout() {
+    await db.auth.signOut();
+    window.location.href = 'index.html';
+}
+
+// ═══ NAVEGAÇÃO ═══
+function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    window.scrollTo(0, 0);
+    if (loaders[id]) loaders[id]();
+}
+
+const loaders = {
+    'dashboard': carregarDashboard,
+    'config-site': () => { carregarConfig(); carregarCarrosselAdmin(); },
+    'config-apoio': () => carregarConfig(),
+    'config-contato': () => carregarConfig(),
+    'faq': carregarFAQ,
+    'noticias-insta': carregarNoticiasInsta,
+    'gamificacao': carregarGamificacao,
+    'conquistas': carregarConquistas,
+    'sorteios': carregarSorteios,
+    'iss': carregarISS,
+    'resgates': carregarResgates,
+    'aprov-vagas': carregarAprovVagas,
+    'aprov-produtos': carregarAprovProdutos,
+    'aprov-parceiros': carregarAprovParceiros,
+    'aprov-comentarios': carregarAprovComentarios,
+    'chamados': carregarChamados,
+    'reclamacoes': carregarReclamacoes,
+    'artigos': carregarArtigos,
+    'parceiros': carregarParceirosGestao,
+    'cursos': carregarCursos,
+    'vouchers': carregarVouchers,
+    'usuarios': carregarUsuarios
+};
+
+// ═══ TOAST ═══
+function toast(msg, tipo = 'success') {
+    const old = document.querySelector('.toast'); if (old) old.remove();
+    const t = document.createElement('div');
+    t.className = 'toast ' + tipo;
+    t.innerHTML = msg;
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = '.3s'; setTimeout(() => t.remove(), 300); }, 4000);
+}
+
+// ═══ MODAL ═══
+function abrirModal(titulo, html) {
+    document.getElementById('modalTitle').textContent = titulo;
+    document.getElementById('modalBody').innerHTML = html;
+    document.getElementById('modalOverlay').classList.add('open');
+    // Inicializa upload zones dentro do modal recém-criado
+    if (window.ConectaUpload) {
+        setTimeout(() => window.ConectaUpload.init(), 50);
+    }
+}
+function fecharModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+// ═══ DASHBOARD ═══
+async function carregarDashboard() {
+    const kpis = [
+        { l: 'Total de usuários', q: db.from('perfis').select('*', { count: 'exact', head: true }) },
+        { l: 'Chamados abertos', q: db.from('chamados').select('*', { count: 'exact', head: true }).eq('status', 'aberto') },
+        { l: 'Vagas ativas', q: db.from('vagas').select('*', { count: 'exact', head: true }).eq('aprovada', true).eq('ativa', true) },
+        { l: 'Serviços ativos', q: db.from('produtos').select('*', { count: 'exact', head: true }).eq('aprovado', true).eq('ativo', true) },
+        { l: 'Artigos publicados', q: db.from('artigos').select('*', { count: 'exact', head: true }).eq('publicado', true) },
+        { l: 'Parceiros ativos', q: db.from('parceiros').select('*', { count: 'exact', head: true }).eq('aprovado', true) }
+    ];
+    const results = await Promise.allSettled(kpis.map(k => k.q));
+    document.getElementById('kpiGrid').innerHTML = kpis.map((k, i) => {
+        const count = results[i].status === 'fulfilled' ? (results[i].value.count || 0) : 0;
+        return `<div class="kpi"><div class="kpi-num">${count}</div><div class="kpi-lbl">${k.l}</div></div>`;
+    }).join('');
+
+    // Badges
+    atualizarBadges();
+
+    // Atividade recente
+    try {
+        const { data } = await db.from('chamados').select('titulo, status, criado_em').order('criado_em', { ascending: false }).limit(10);
+        const el = document.getElementById('atividade');
+        if (!data?.length) {
+            el.innerHTML = '<div class="empty"><h3>Sem atividade ainda</h3><p>Quando usuários abrirem chamados, eles aparecerão aqui.</p></div>';
             return;
         }
+        el.innerHTML = data.map(c =>
+            `<div style="display:flex;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--cn-line);font-size:.88rem">
+                <div>${c.titulo}</div>
+                <div style="color:var(--cn-mute);font-size:.78rem">${new Date(c.criado_em).toLocaleString('pt-BR')}</div>
+            </div>`
+        ).join('');
+    } catch (_) {}
+}
 
-        try {
-            const { data } = await db.from('faq').select('*').eq('ativo', true).order('ordem');
-            faqDB = data || [];
-        } catch (_) {}
+async function atualizarBadges() {
+    const queries = [
+        { id: 'bcVagas', q: db.from('vagas').select('*', { count: 'exact', head: true }).eq('aprovada', false).eq('ativa', true) },
+        { id: 'bcProdutos', q: db.from('produtos').select('*', { count: 'exact', head: true }).eq('aprovado', false).eq('ativo', true) },
+        { id: 'bcParceiros', q: db.from('parceiros').select('*', { count: 'exact', head: true }).eq('aprovado', false).eq('ativo', true) },
+        { id: 'bcComentarios', q: db.from('comentarios_perfil').select('*', { count: 'exact', head: true }).eq('aprovado', false).eq('rejeitado', false) },
+        { id: 'bcReclam', q: db.from('reclamacoes').select('*', { count: 'exact', head: true }).eq('status', 'em_analise') }
+    ];
+    const r = await Promise.allSettled(queries.map(q => q.q));
+    queries.forEach((q, i) => {
+        const c = r[i].status === 'fulfilled' ? (r[i].value.count || 0) : 0;
+        const el = document.getElementById(q.id);
+        el.textContent = c;
+        el.dataset.c = c;
+    });
+}
 
-        const saudacao = siteConfig.chatbot_saudacao || 'Olá! Como posso ajudar?';
+// ═══ CONFIG SITE ═══
+async function carregarConfig() {
+    try {
+        const { data } = await db.from('site_config').select('chave, valor');
+        if (data) {
+            data.forEach(r => {
+                const inp = document.querySelector(`[data-config="${r.chave}"]`);
+                if (inp) inp.value = r.valor || '';
+                const chk = document.querySelector(`[data-config-bool="${r.chave}"]`);
+                if (chk) chk.checked = (r.valor === 'true');
+            });
+        }
+        // Re-renderiza upload zones para mostrar imagens já configuradas
+        document.querySelectorAll('[data-conecta-upload]').forEach(zone => {
+            const targetSel = zone.dataset.target;
+            if (targetSel) {
+                const target = document.querySelector(targetSel);
+                if (target?.value) zone.dataset.initial = target.value;
+            }
+            zone.dataset.cuSetup = ''; // força re-setup
+            if (window.ConectaUpload) window.ConectaUpload.setupZone(zone);
+        });
+    } catch (e) { toast('Erro ao carregar configurações: ' + e.message, 'error'); }
+}
 
-        placeholder.outerHTML = `
-        <button class="cn-chat-fab" id="cnChatFab" onclick="window.conectaToggleFaq()" aria-label="Abrir assistente">
-            <span class="cn-chat-pulse"></span>
-            <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Antena com bolinha -->
-                <circle cx="32" cy="6" r="3" fill="currentColor"/>
-                <rect x="30.5" y="8" width="3" height="6" fill="currentColor"/>
-                <!-- Cabeça -->
-                <rect x="12" y="14" width="40" height="34" rx="8" fill="currentColor"/>
-                <!-- Visor (olhos em recorte branco) -->
-                <rect x="18" y="22" width="28" height="14" rx="4" fill="#FFFFFF"/>
-                <!-- Pupilas -->
-                <circle cx="25" cy="29" r="3" fill="currentColor"/>
-                <circle cx="39" cy="29" r="3" fill="currentColor"/>
-                <!-- Brilho nos olhos -->
-                <circle cx="26" cy="28" r="0.9" fill="#FFFFFF"/>
-                <circle cx="40" cy="28" r="0.9" fill="#FFFFFF"/>
-                <!-- Boca / grade -->
-                <rect x="24" y="40" width="16" height="4" rx="1.5" fill="#FFFFFF"/>
-                <!-- Orelhinhas laterais -->
-                <rect x="8" y="26" width="4" height="10" rx="1.5" fill="currentColor"/>
-                <rect x="52" y="26" width="4" height="10" rx="1.5" fill="currentColor"/>
-                <!-- Pescoço/corpo (só uma sugestão pra fechar embaixo) -->
-                <rect x="22" y="48" width="20" height="6" rx="2" fill="currentColor"/>
-            </svg>
-        </button>
-        <div class="cn-faq-panel" id="cnFaqPanel" role="dialog" aria-labelledby="cnFaqTitle">
-            <div class="cn-faq-head">
-                <div class="cn-faq-head-l">
-                    <div class="cn-faq-avatar">🤖</div>
+async function salvarConfig() {
+    const updates = [];
+    document.querySelectorAll('[data-config]').forEach(inp => {
+        updates.push({ chave: inp.dataset.config, valor: inp.value });
+    });
+    document.querySelectorAll('[data-config-bool]').forEach(inp => {
+        updates.push({ chave: inp.dataset.configBool, valor: inp.checked ? 'true' : 'false' });
+    });
+    try {
+        for (const u of updates) {
+            await db.from('site_config').upsert({ chave: u.chave, valor: u.valor, atualizado_em: new Date().toISOString() }, { onConflict: 'chave' });
+        }
+        toast('✅ Configurações salvas com sucesso!', 'success');
+    } catch (e) { toast('Erro ao salvar: ' + e.message, 'error'); }
+}
+
+// ═══ FAQ ═══
+async function carregarFAQ() {
+    await carregarConfig();
+    try {
+        const { data } = await db.from('faq').select('*').order('ordem');
+        const el = document.getElementById('listaFaq');
+        if (!data?.length) {
+            el.innerHTML = '<div class="empty"><h3>Sem perguntas cadastradas</h3><p>Adicione perguntas frequentes para o assistente automático.</p></div>';
+            return;
+        }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Ordem</th><th>Pergunta</th><th>Categoria</th><th>Ativo</th><th></th></tr></thead><tbody>${data.map(f => `
+            <tr>
+                <td>${f.ordem}</td>
+                <td><strong>${escapeHtml(f.pergunta)}</strong><div style="color:var(--cn-mute);font-size:.78rem;margin-top:4px">${escapeHtml((f.resposta||'').slice(0,80))}${(f.resposta||'').length>80?'…':''}</div></td>
+                <td>${f.categoria || '—'}</td>
+                <td><span class="status ${f.ativo ? 'status-aprovado' : 'status-rejeitado'}">${f.ativo ? 'Ativo' : 'Inativo'}</span></td>
+                <td><button class="btn btn-ghost btn-sm" onclick="editarFaq('${f.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="excluirFaq('${f.id}')">🗑️</button></td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovaFaq(faq) {
+    const f = faq || { pergunta: '', resposta: '', palavras_chave: '', categoria: 'geral', ordem: 0, ativo: true };
+    const html = `
+        <div class="form-group"><label>Pergunta *</label><input type="text" id="faqPerg" value="${escapeHtml(f.pergunta)}"></div>
+        <div class="form-group"><label>Resposta *</label><textarea id="faqResp" rows="5">${escapeHtml(f.resposta)}</textarea></div>
+        <div class="form-row">
+            <div class="form-group"><label>Categoria</label><input type="text" id="faqCat" value="${escapeHtml(f.categoria || '')}" placeholder="ex: geral, cadastro"></div>
+            <div class="form-group"><label>Ordem (menor = primeiro)</label><input type="number" id="faqOrd" value="${f.ordem || 0}"></div>
+        </div>
+        <div class="form-group"><label>Palavras-chave <span class="opt">(separadas por espaço)</span></label><input type="text" id="faqPal" value="${escapeHtml(f.palavras_chave || '')}" placeholder="ex: senha esqueci recuperar"></div>
+        <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="faqAtv" ${f.ativo ? 'checked' : ''} style="width:auto"> Ativo</label></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarFaq('${f.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(f.id ? 'Editar pergunta' : 'Nova pergunta', html);
+}
+
+async function editarFaq(id) {
+    const { data } = await db.from('faq').select('*').eq('id', id).single();
+    if (data) abrirNovaFaq(data);
+}
+
+async function salvarFaq(id) {
+    const dados = {
+        pergunta: document.getElementById('faqPerg').value,
+        resposta: document.getElementById('faqResp').value,
+        categoria: document.getElementById('faqCat').value || null,
+        ordem: parseInt(document.getElementById('faqOrd').value) || 0,
+        palavras_chave: document.getElementById('faqPal').value || null,
+        ativo: document.getElementById('faqAtv').checked
+    };
+    if (!dados.pergunta || !dados.resposta) { toast('Pergunta e resposta são obrigatórias', 'error'); return; }
+    try {
+        if (id) await db.from('faq').update(dados).eq('id', id);
+        else await db.from('faq').insert([dados]);
+        fecharModal();
+        toast('✅ Salvo!', 'success');
+        carregarFAQ();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirFaq(id) {
+    if (!confirm('Excluir esta pergunta?')) return;
+    try { await db.from('faq').delete().eq('id', id); toast('Excluído', 'success'); carregarFAQ(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ APROVAÇÕES ═══
+async function carregarAprovVagas() {
+    try {
+        const { data } = await db.from('vagas').select('*').eq('aprovada', false).eq('ativa', true).order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-aprov-vagas');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhuma vaga pendente</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Vaga</th><th>Empresa</th><th>Cidade</th><th>Salário</th><th>Ações</th></tr></thead><tbody>${data.map(v => `
+            <tr>
+                <td><strong>${escapeHtml(v.titulo)}</strong><div style="color:var(--cn-mute);font-size:.78rem;margin-top:2px">${escapeHtml((v.descricao || '').slice(0,80))}…</div></td>
+                <td>${escapeHtml(v.empresa || '—')}</td>
+                <td>${escapeHtml(v.cidade || '—')}</td>
+                <td>${escapeHtml(v.salario || '—')}</td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="aprovarVaga('${v.id}', true)">✅ Aprovar</button>
+                    <button class="btn btn-danger btn-sm" onclick="aprovarVaga('${v.id}', false)">❌ Recusar</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function aprovarVaga(id, aprovar) {
+    try {
+        if (aprovar) await db.from('vagas').update({ aprovada: true }).eq('id', id);
+        else await db.from('vagas').update({ ativa: false }).eq('id', id);
+        toast(aprovar ? '✅ Vaga aprovada' : '❌ Vaga recusada', 'success');
+        carregarAprovVagas();
+        atualizarBadges();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function carregarAprovProdutos() {
+    try {
+        const { data } = await db.from('produtos').select('*').eq('aprovado', false).eq('ativo', true).order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-aprov-produtos');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum serviço pendente</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Serviço</th><th>Vendedor</th><th>Categoria</th><th>Preço</th><th>Ações</th></tr></thead><tbody>${data.map(p => `
+            <tr>
+                <td><strong>${escapeHtml(p.nome)}</strong></td>
+                <td>${escapeHtml(p.vendedor || '—')}</td>
+                <td>${escapeHtml(p.categoria || '—')}</td>
+                <td>${escapeHtml(p.preco || '—')}</td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="aprovarProduto('${p.id}', true)">✅ Aprovar</button>
+                    <button class="btn btn-danger btn-sm" onclick="aprovarProduto('${p.id}', false)">❌ Recusar</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function aprovarProduto(id, aprovar) {
+    try {
+        if (aprovar) await db.from('produtos').update({ aprovado: true }).eq('id', id);
+        else await db.from('produtos').update({ ativo: false }).eq('id', id);
+        toast(aprovar ? '✅ Aprovado' : '❌ Recusado', 'success');
+        carregarAprovProdutos();
+        atualizarBadges();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function carregarAprovParceiros() {
+    try {
+        const { data } = await db.from('parceiros').select('*').eq('aprovado', false).eq('ativo', true).order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-aprov-parceiros');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum parceiro pendente</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Parceiro</th><th>Ramo</th><th>Endereço</th><th>Ações</th></tr></thead><tbody>${data.map(p => `
+            <tr>
+                <td><strong>${escapeHtml(p.nome)}</strong></td>
+                <td>${escapeHtml(p.ramo || '—')}</td>
+                <td>${escapeHtml(p.endereco || '—')}, ${escapeHtml(p.cidade || '')}</td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="aprovarParceiro('${p.id}', true)">✅ Aprovar</button>
+                    <button class="btn btn-danger btn-sm" onclick="aprovarParceiro('${p.id}', false)">❌ Recusar</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function aprovarParceiro(id, aprovar) {
+    try {
+        if (aprovar) await db.from('parceiros').update({ aprovado: true }).eq('id', id);
+        else await db.from('parceiros').update({ ativo: false }).eq('id', id);
+        toast(aprovar ? '✅ Aprovado' : '❌ Recusado', 'success');
+        carregarAprovParceiros();
+        atualizarBadges();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function carregarAprovComentarios() {
+    try {
+        const { data } = await db.from('comentarios_perfil').select('*, perfil:perfil_id(nome)').eq('aprovado', false).eq('rejeitado', false).order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-comentarios');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum comentário pendente</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Autor</th><th>Perfil avaliado</th><th>Comentário</th><th>Data</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
+            <tr>
+                <td>${escapeHtml(c.autor_nome || '—')}</td>
+                <td>${escapeHtml(c.perfil?.nome || '—')}</td>
+                <td style="max-width:400px">${escapeHtml(c.conteudo)}</td>
+                <td style="font-size:.78rem">${new Date(c.criado_em).toLocaleDateString('pt-BR')}</td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="aprovarComentario('${c.id}', true)">✅</button>
+                    <button class="btn btn-danger btn-sm" onclick="aprovarComentario('${c.id}', false)">❌</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function aprovarComentario(id, aprovar) {
+    try {
+        await db.from('comentarios_perfil').update(aprovar ? { aprovado: true } : { rejeitado: true }).eq('id', id);
+        toast(aprovar ? '✅ Aprovado' : '❌ Rejeitado', 'success');
+        carregarAprovComentarios();
+        atualizarBadges();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ CHAMADOS ═══
+async function carregarChamados() {
+    try {
+        const { data } = await db.from('chamados').select('*').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-chamados');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum chamado</h3></div>'; return; }
+        const statusLbl = { aberto: 'Aguardando atribuição', em_atendimento: 'Em atendimento', concluido: 'Concluído', cancelado: 'Cancelado' };
+        const statusCls = { aberto: 'status-pendente', em_atendimento: 'status-ativo', concluido: 'status-aprovado', cancelado: 'status-rejeitado' };
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Chamado</th><th>Categoria</th><th>Solicitante</th><th>Local</th><th>Valor</th><th>Status</th><th>Atribuído a</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
+            <tr>
+                <td><strong>${escapeHtml(c.titulo)}</strong>${c.oficial_prefeitura ? ' <span style="background:#FEF3C7;color:#92400E;font-size:.65rem;padding:2px 7px;border-radius:8px;font-weight:700">🏛️ OFICIAL</span>' : ''}<div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml((c.descricao || '').slice(0,80))}…</div></td>
+                <td>${escapeHtml(c.categoria || '—')}</td>
+                <td>${escapeHtml(c.solicitante || '—')}<br><small style="color:var(--cn-mute)">${escapeHtml(c.whatsapp || '')}</small></td>
+                <td>${escapeHtml(c.bairro || '')}, ${escapeHtml(c.cidade || '')}</td>
+                <td style="font-size:.82rem">${c.valor_estimado ? 'R$ ' + c.valor_estimado : '—'}</td>
+                <td><span class="status ${statusCls[c.status]}">${statusLbl[c.status]}</span></td>
+                <td style="font-size:.78rem">${escapeHtml(c.atribuido_nome || '—')}</td>
+                <td>
+                    <button class="btn btn-ghost btn-sm" onclick="editarChamado('${c.id}')">✏️</button>
+                    ${c.status === 'aberto' ? `<button class="btn btn-primary btn-sm" onclick="atribuirChamado('${c.id}','${escapeHtml(c.titulo).replace(/'/g,'')}','${escapeHtml(c.categoria||'')}')">⚡ Atribuir</button>` : ''}
+                    ${c.status === 'em_atendimento' ? `<button class="btn btn-success btn-sm" onclick="concluirChamado('${c.id}')">✅</button>` : ''}
+                    <button class="btn btn-danger btn-sm" onclick="excluirChamado('${c.id}')">🗑️</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function editarChamado(id) {
+    const { data: c } = await db.from('chamados').select('*').eq('id', id).single();
+    if (!c) return;
+    const html = `
+        <div class="form-group"><label>Título *</label><input type="text" id="chTit" value="${escapeHtml(c.titulo)}"></div>
+        <div class="form-group"><label>Descrição</label><textarea id="chDesc" rows="3">${escapeHtml(c.descricao || '')}</textarea></div>
+        <div class="form-row">
+            <div class="form-group"><label>Categoria</label><input type="text" id="chCat" value="${escapeHtml(c.categoria || '')}"></div>
+            <div class="form-group"><label>💰 Valor estimado (R$) <span class="opt">opcional</span></label><input type="number" id="chVal" step="0.01" value="${c.valor_estimado || ''}" placeholder="ex: 150.00"></div>
+        </div>
+        <div style="background:#FEF3C7;border-radius:10px;padding:1rem;margin:1rem 0">
+            <label class="check-row" style="display:flex;align-items:center;gap:8px;font-size:.95rem;cursor:pointer">
+                <input type="checkbox" id="chOficial" ${c.oficial_prefeitura ? 'checked' : ''} style="width:18px;height:18px">
+                <span><strong>🏛️ Chamado oficial da prefeitura</strong></span>
+            </label>
+            <p style="font-size:.78rem;color:var(--cn-mute);margin:.5rem 0 0;padding-left:26px">Marcado: apenas prestadores com ISS verificado podem ser atribuídos. Use para serviços contratados pela administração municipal.</p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarChamado('${id}')">💾 Salvar</button>
+        </div>
+    `;
+    abrirModal('Editar chamado', html);
+}
+
+async function salvarChamado(id) {
+    const dados = {
+        titulo: document.getElementById('chTit').value,
+        descricao: document.getElementById('chDesc').value || null,
+        categoria: document.getElementById('chCat').value || null,
+        valor_estimado: parseFloat(document.getElementById('chVal').value) || null,
+        oficial_prefeitura: document.getElementById('chOficial').checked
+    };
+    if (!dados.titulo) { toast('Título é obrigatório', 'error'); return; }
+    try {
+        await db.from('chamados').update(dados).eq('id', id);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarChamados();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function atribuirChamado(chamadoId, titulo, categoria) {
+    // Carrega chamado completo (pra saber se é oficial, valor, etc)
+    const { data: chamado } = await db.from('chamados').select('*').eq('id', chamadoId).single();
+
+    // Lê configurações ISS
+    const { data: cfgs } = await db.from('site_config').select('chave, valor').in('chave', ['iss_limite_valor','iss_oficial_prefeitura_so_verificado']);
+    const cfg = {}; (cfgs || []).forEach(x => cfg[x.chave] = x.valor);
+    const limite = parseFloat(cfg.iss_limite_valor) || 200;
+    const soVerif = cfg.iss_oficial_prefeitura_so_verificado === 'true';
+
+    let prestadores = [];
+    try {
+        const { data } = await db.from('perfis').select('id, nome, area, cidade, bairro, iss_em_dia').in('tipo_perfil', ['autonomo', 'empresa']).eq('bloqueado', false).order('nome');
+        prestadores = data || [];
+    } catch (_) {}
+
+    if (!prestadores.length) {
+        toast('Nenhum prestador cadastrado ainda. Cadastre prestadores primeiro.', 'error');
+        return;
+    }
+
+    // Marca elegibilidade de cada prestador
+    prestadores = prestadores.map(p => {
+        let elegivel = true;
+        let motivo = null;
+        if (!p.iss_em_dia) {
+            if (chamado.oficial_prefeitura && soVerif) {
+                elegivel = false;
+                motivo = 'Chamado oficial da prefeitura — apenas verificados';
+            } else if (chamado.valor_estimado && chamado.valor_estimado > limite) {
+                elegivel = false;
+                motivo = `Valor R$ ${chamado.valor_estimado} > limite R$ ${limite} para não-verificados`;
+            }
+        }
+        const compat = (p.area || '').toLowerCase().includes(categoria.toLowerCase());
+        return { ...p, elegivel, motivo, compat };
+    });
+
+    // Ordena: elegíveis com área compatível primeiro, depois elegíveis, depois bloqueados
+    prestadores.sort((a, b) => {
+        if (a.elegivel !== b.elegivel) return a.elegivel ? -1 : 1;
+        if (a.compat !== b.compat) return a.compat ? -1 : 1;
+        return 0;
+    });
+
+    const alertaOficial = chamado.oficial_prefeitura ? '<div style="background:#FEF3C7;border-left:4px solid #FFB81C;padding:.7rem 1rem;border-radius:6px;margin-bottom:1rem;font-size:.82rem">🏛️ <strong>Chamado oficial da prefeitura.</strong> Apenas prestadores com ISS em dia podem aceitar.</div>' : '';
+    const alertaValor = chamado.valor_estimado ? `<div style="background:#E0F2FE;padding:.6rem 1rem;border-radius:6px;margin-bottom:1rem;font-size:.82rem">💰 Valor estimado: <strong>R$ ${chamado.valor_estimado}</strong>${chamado.valor_estimado > limite ? ` — acima de R$ ${limite}, exige ISS` : ''}</div>` : '';
+
+    const html = `
+        <p style="color:var(--cn-mute);font-size:.88rem;margin-bottom:1rem">Chamado: <strong>${titulo}</strong><br>Categoria: ${categoria}</p>
+        ${alertaOficial}
+        ${alertaValor}
+        <label>Buscar prestador:</label>
+        <input type="text" id="buscaPrest" oninput="filtrarPrest()" placeholder="Nome ou área...">
+        <div id="listaPrest" style="margin-top:1rem;max-height:360px;overflow-y:auto">
+            ${prestadores.map(p => {
+                const opacity = p.elegivel ? 1 : .55;
+                const onclick = p.elegivel ? `onclick="confirmarAtribuicao('${chamadoId}','${p.id}','${escapeHtml(p.nome).replace(/'/g,'')}')"` : '';
+                return `<div class="prest-row" data-busca="${escapeHtml((p.nome + ' ' + (p.area||'')).toLowerCase())}" style="display:flex;justify-content:space-between;align-items:center;padding:.7rem .9rem;border:1.5px solid transparent;border-radius:8px;cursor:${p.elegivel?'pointer':'not-allowed'};opacity:${opacity}" ${onclick} ${p.elegivel ? `onmouseover="this.style.background='var(--cn-primary-l)';this.style.borderColor='var(--cn-primary)'" onmouseout="this.style.background='';this.style.borderColor='transparent'"` : ''}>
+                    <div style="flex:1;min-width:0">
+                        <div style="font-weight:600;font-size:.92rem">
+                            ${escapeHtml(p.nome)}
+                            ${p.iss_em_dia ? '<span style="color:var(--cn-success);font-size:.7rem;background:#D1FAE5;padding:2px 7px;border-radius:10px;margin-left:6px">✓ ISS</span>' : '<span style="color:var(--cn-bordo);font-size:.7rem;background:#FEE2E2;padding:2px 7px;border-radius:10px;margin-left:6px">⚠️ Não verificado</span>'}
+                            ${p.compat ? '<span style="color:var(--cn-primary);font-size:.7rem;background:var(--cn-primary-l);padding:2px 7px;border-radius:10px;margin-left:6px">✓ Mesma área</span>' : ''}
+                        </div>
+                        <div style="font-size:.78rem;color:var(--cn-mute)">${escapeHtml(p.area || 'Área não informada')} · ${escapeHtml(p.bairro || '')} ${escapeHtml(p.cidade || '')}</div>
+                        ${p.motivo ? `<div style="font-size:.72rem;color:var(--cn-bordo);margin-top:3px">🚫 ${p.motivo}</div>` : ''}
+                    </div>
+                    <div style="color:${p.elegivel?'var(--cn-primary)':'var(--cn-mute)'};font-weight:700;font-size:.8rem">${p.elegivel ? 'Atribuir →' : 'Indisponível'}</div>
+                </div>`;
+            }).join('')}
+        </div>
+        <div class="modal-actions"><button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button></div>`;
+    abrirModal('⚡ Atribuir chamado', html);
+}
+
+window.filtrarPrest = function() {
+    const q = document.getElementById('buscaPrest').value.toLowerCase();
+    document.querySelectorAll('.prest-row').forEach(r => {
+        r.style.display = r.dataset.busca.includes(q) ? 'flex' : 'none';
+    });
+};
+
+async function confirmarAtribuicao(chamadoId, prestadorId, prestadorNome) {
+    if (!confirm(`Atribuir este chamado a "${prestadorNome}"?`)) return;
+    try {
+        await db.from('chamados').update({
+            atribuido_a: prestadorId,
+            atribuido_nome: prestadorNome,
+            status: 'em_atendimento',
+            atribuido_em: new Date().toISOString()
+        }).eq('id', chamadoId);
+        toast(`✅ Atribuído a ${prestadorNome}`, 'success');
+        fecharModal();
+        carregarChamados();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function concluirChamado(id) {
+    if (!confirm('Marcar como concluído e atribuir pontos?')) return;
+    try {
+        const { data: c } = await db.from('chamados').select('*').eq('id', id).single();
+        await db.from('chamados').update({ status: 'concluido', concluido_em: new Date().toISOString() }).eq('id', id);
+
+        // Lê regras de pontuação
+        const { data: cfgs } = await db.from('site_config').select('chave, valor').in('chave', ['pts_chamado_prestador','pts_chamado_solicitante','pts_iss_multiplicador']);
+        const cfg = {}; (cfgs || []).forEach(x => cfg[x.chave] = x.valor);
+        const ptsPrest = parseInt(cfg.pts_chamado_prestador) || 50;
+        const ptsSolic = parseInt(cfg.pts_chamado_solicitante) || 10;
+        const mult = parseFloat(cfg.pts_iss_multiplicador) || 2;
+
+        // 1. Pontos pro prestador (com multiplicador ISS)
+        if (c.atribuido_a) {
+            const { data: pf } = await db.from('perfis').select('iss_em_dia, nome, streak_atual').eq('id', c.atribuido_a).single();
+            const m = pf?.iss_em_dia ? mult : 1;
+            const ptsGanhos = Math.round(ptsPrest * m);
+            const nivelAntes = await pegarNivelAntes(c.atribuido_a);
+
+            await db.from('pontuacoes').insert([{
+                user_id: c.atribuido_a,
+                pontos: ptsGanhos,
+                tipo: 'chamado_atendido',
+                motivo: `Atendeu: ${c.titulo}${pf?.iss_em_dia ? ` (×${m} ISS)` : ''}`,
+                chamado_id: id,
+                multiplicador: m,
+                atribuido_por: currentUser.id
+            }]);
+
+            // Registra atividade (atualiza streak + renova validade dos pontos)
+            await db.rpc('registrar_atividade', { p_user: c.atribuido_a });
+
+            // Verifica conquistas
+            await db.rpc('verificar_conquistas', { p_user: c.atribuido_a });
+
+            // Verifica se subiu de nível
+            const nivelDepois = await pegarNivelAntes(c.atribuido_a);
+            if (nivelDepois && nivelDepois !== nivelAntes) {
+                await db.from('mural_eventos').insert([{
+                    user_id: c.atribuido_a,
+                    tipo: 'nivel_up',
+                    titulo: `Subiu para ${nivelDepois}`,
+                    detalhe: `${pf?.nome || 'Usuário'} alcançou um novo nível`,
+                    icone: nivelDepois === 'Diamante' ? '💎' : nivelDepois === 'Ouro' ? '🏆' : nivelDepois === 'Prata' ? '🥈' : '🥉',
+                    cor: '#FFB81C'
+                }]);
+            }
+        }
+
+        // 2. Pontos pro solicitante
+        // (Cupons de sorteio são gerados depois, quando ele GASTA esses pts na loja)
+        if (c.solicitante_id) {
+            await db.from('pontuacoes').insert([{
+                user_id: c.solicitante_id,
+                pontos: ptsSolic,
+                tipo: 'chamado_solicitado',
+                motivo: `Solicitação concluída: ${c.titulo}`,
+                chamado_id: id,
+                atribuido_por: currentUser.id
+            }]);
+            // Registra atividade do solicitante também (streak)
+            await db.rpc('registrar_atividade', { p_user: c.solicitante_id });
+        }
+
+        toast(`✅ Concluído. Pontos atribuídos.`, 'success');
+        carregarChamados();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function pegarNivelAntes(userId) {
+    try {
+        const { data } = await db.rpc('nivel_usuario', { p_user: userId });
+        return data;
+    } catch (_) { return null; }
+}
+
+async function excluirChamado(id) {
+    if (!confirm('Excluir chamado?')) return;
+    try { await db.from('chamados').delete().eq('id', id); toast('Excluído', 'success'); carregarChamados(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ RECLAMAÇÕES ═══
+async function carregarReclamacoes() {
+    try {
+        const { data } = await db.from('reclamacoes').select('*').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-reclamacoes');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhuma reclamação</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Reclamação</th><th>Categoria</th><th>Gravidade</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead><tbody>${data.map(r => `
+            <tr>
+                <td><strong>${escapeHtml(r.titulo)}</strong><div style="font-size:.78rem;color:var(--cn-mute);margin-top:4px">${escapeHtml((r.descricao || '').slice(0,100))}…</div></td>
+                <td>${escapeHtml(r.categoria || '—')}</td>
+                <td>${escapeHtml(r.gravidade || '—')}</td>
+                <td><span class="status ${r.status === 'resolvido' ? 'status-aprovado' : r.status === 'recusado' ? 'status-rejeitado' : 'status-pendente'}">${r.status === 'em_analise' ? 'Em análise' : r.status === 'resolvido' ? 'Resolvido' : 'Recusado'}</span></td>
+                <td style="font-size:.78rem">${new Date(r.criado_em).toLocaleDateString('pt-BR')}</td>
+                <td>${r.status === 'em_analise' ? `<button class="btn btn-success btn-sm" onclick="resolverReclamacao('${r.id}')">✓ Resolver</button>` : ''}</td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function resolverReclamacao(id) {
+    if (!confirm('Marcar como resolvida?')) return;
+    try { await db.from('reclamacoes').update({ status: 'resolvido', resolvido_em: new Date().toISOString() }).eq('id', id); toast('✅ Resolvida', 'success'); carregarReclamacoes(); atualizarBadges(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ ARTIGOS ═══
+async function carregarArtigos() {
+    try {
+        const { data } = await db.from('artigos').select('*').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-artigos');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum artigo</h3><p>Crie o primeiro artigo da plataforma.</p></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Título</th><th>Categoria</th><th>Status</th><th>Visualizações</th><th>Data</th><th>Ações</th></tr></thead><tbody>${data.map(a => `
+            <tr>
+                <td><strong>${escapeHtml(a.titulo)}</strong><div style="font-size:.72rem;color:var(--cn-mute)">/${a.slug}</div></td>
+                <td>${escapeHtml(a.categoria || '—')}</td>
+                <td><span class="status ${a.publicado ? 'status-aprovado' : 'status-pendente'}">${a.publicado ? 'Publicado' : 'Rascunho'}</span></td>
+                <td>${a.visualizacoes || 0}</td>
+                <td style="font-size:.78rem">${new Date(a.criado_em).toLocaleDateString('pt-BR')}</td>
+                <td>
+                    <button class="btn btn-ghost btn-sm" onclick="editarArtigo('${a.id}')">✏️</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirArtigo('${a.id}')">🗑️</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovoArtigo(art) {
+    const a = art || { titulo: '', slug: '', resumo: '', conteudo: '', categoria: 'dicas', imagem_url: '', publicado: false };
+    const html = `
+        <div class="form-group"><label>Título *</label><input type="text" id="artTit" value="${escapeHtml(a.titulo)}" oninput="if(!document.getElementById('artSlug').value)document.getElementById('artSlug').value=this.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')"></div>
+        <div class="form-row">
+            <div class="form-group"><label>Slug (URL) *</label><input type="text" id="artSlug" value="${escapeHtml(a.slug)}"></div>
+            <div class="form-group"><label>Categoria *</label><select id="artCat"><option value="dicas" ${a.categoria==='dicas'?'selected':''}>Dicas</option><option value="noticias" ${a.categoria==='noticias'?'selected':''}>Notícias</option><option value="oportunidades" ${a.categoria==='oportunidades'?'selected':''}>Oportunidades</option></select></div>
+        </div>
+        <div class="form-group">
+            <label>Imagem de capa do artigo</label>
+            <input type="hidden" id="artImg" value="${escapeHtml(a.imagem_url || '')}">
+            <div data-conecta-upload
+                 data-target="#artImg"
+                 data-folder="artigos"
+                 data-label="Imagem de capa"
+                 data-resize-w="1200"
+                 data-resize-h="630"
+                 data-fit="cover"
+                 data-initial="${escapeHtml(a.imagem_url || '')}"></div>
+        </div>
+        <div class="form-group"><label>Resumo (1-2 linhas)</label><textarea id="artRes" rows="2">${escapeHtml(a.resumo || '')}</textarea></div>
+        <div class="form-group"><label>Conteúdo completo *</label><textarea id="artCont" rows="10" placeholder="Suporta parágrafos separados por linha em branco, ou HTML.">${escapeHtml(a.conteudo || '')}</textarea></div>
+        <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="artPub" ${a.publicado ? 'checked' : ''} style="width:auto"> Publicar agora</label></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarArtigo('${a.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(a.id ? 'Editar artigo' : 'Novo artigo', html);
+}
+
+async function editarArtigo(id) {
+    const { data } = await db.from('artigos').select('*').eq('id', id).single();
+    if (data) abrirNovoArtigo(data);
+}
+
+async function salvarArtigo(id) {
+    const dados = {
+        titulo: document.getElementById('artTit').value,
+        slug: document.getElementById('artSlug').value,
+        resumo: document.getElementById('artRes').value || null,
+        conteudo: document.getElementById('artCont').value,
+        categoria: document.getElementById('artCat').value,
+        imagem_url: document.getElementById('artImg').value || null,
+        publicado: document.getElementById('artPub').checked,
+        autor_id: currentUser.id,
+        autor_nome: document.getElementById('userName').textContent
+    };
+    if (!dados.titulo || !dados.slug || !dados.conteudo) { toast('Título, slug e conteúdo são obrigatórios', 'error'); return; }
+    if (dados.publicado) dados.publicado_em = new Date().toISOString();
+    try {
+        if (id) await db.from('artigos').update(dados).eq('id', id);
+        else await db.from('artigos').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarArtigos();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirArtigo(id) {
+    if (!confirm('Excluir este artigo?')) return;
+    try { await db.from('artigos').delete().eq('id', id); toast('Excluído', 'success'); carregarArtigos(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ PARCEIROS GESTÃO ═══
+async function carregarParceirosGestao() {
+    try {
+        const { data } = await db.from('parceiros').select('*').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-parceiros-gestao');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum parceiro cadastrado</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Ramo</th><th>Endereço</th><th>Status</th><th>Ações</th></tr></thead><tbody>${data.map(p => `
+            <tr>
+                <td><strong>${escapeHtml(p.nome)}</strong></td>
+                <td>${escapeHtml(p.ramo || '—')}</td>
+                <td>${escapeHtml(p.endereco || '—')}</td>
+                <td><span class="status ${p.aprovado ? 'status-aprovado' : 'status-pendente'}">${p.aprovado ? 'Aprovado' : 'Pendente'}</span></td>
+                <td>
+                    <button class="btn btn-ghost btn-sm" onclick="editarParceiro('${p.id}')">✏️</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirParceiro('${p.id}')">🗑️</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovoParceiro(par) {
+    const p = par || { nome: '', ramo: '', descricao: '', endereco: '', cidade: 'Viana', bairro: '', imagem_url: '', aprovado: true, ativo: true };
+    const html = `
+        <div class="form-row">
+            <div class="form-group"><label>Nome *</label><input type="text" id="parNome" value="${escapeHtml(p.nome)}"></div>
+            <div class="form-group"><label>Ramo</label><input type="text" id="parRamo" value="${escapeHtml(p.ramo || '')}" placeholder="ex: Padaria, Farmácia"></div>
+        </div>
+        <div class="form-group"><label>Descrição</label><textarea id="parDesc" rows="2">${escapeHtml(p.descricao || '')}</textarea></div>
+        <div class="form-group"><label>Endereço completo</label><input type="text" id="parEnd" value="${escapeHtml(p.endereco || '')}"></div>
+        <div class="form-row">
+            <div class="form-group"><label>Bairro</label><input type="text" id="parBairro" value="${escapeHtml(p.bairro || '')}"></div>
+            <div class="form-group"><label>Cidade</label><input type="text" id="parCid" value="${escapeHtml(p.cidade || 'Viana')}"></div>
+        </div>
+        <div class="form-group">
+            <label>Imagem / logo do parceiro</label>
+            <input type="hidden" id="parImg" value="${escapeHtml(p.imagem_url || '')}">
+            <div data-conecta-upload
+                 data-target="#parImg"
+                 data-folder="parceiros"
+                 data-label="Logo ou foto do estabelecimento"
+                 data-resize-w="600"
+                 data-resize-h="600"
+                 data-fit="cover"
+                 data-initial="${escapeHtml(p.imagem_url || '')}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="parApr" ${p.aprovado ? 'checked' : ''} style="width:auto"> Aprovado (visível)</label></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="parAtv" ${p.ativo !== false ? 'checked' : ''} style="width:auto"> Ativo</label></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarParceiro('${p.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(p.id ? 'Editar parceiro' : 'Novo parceiro', html);
+}
+
+async function editarParceiro(id) {
+    const { data } = await db.from('parceiros').select('*').eq('id', id).single();
+    if (data) abrirNovoParceiro(data);
+}
+
+async function salvarParceiro(id) {
+    const dados = {
+        nome: document.getElementById('parNome').value,
+        ramo: document.getElementById('parRamo').value || null,
+        descricao: document.getElementById('parDesc').value || null,
+        endereco: document.getElementById('parEnd').value || null,
+        cidade: document.getElementById('parCid').value || 'Viana',
+        bairro: document.getElementById('parBairro').value || null,
+        imagem_url: document.getElementById('parImg').value || null,
+        aprovado: document.getElementById('parApr').checked,
+        ativo: document.getElementById('parAtv').checked
+    };
+    if (!dados.nome) { toast('Nome é obrigatório', 'error'); return; }
+    try {
+        if (id) await db.from('parceiros').update(dados).eq('id', id);
+        else await db.from('parceiros').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarParceirosGestao();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirParceiro(id) {
+    if (!confirm('Excluir este parceiro?')) return;
+    try { await db.from('parceiros').delete().eq('id', id); toast('Excluído', 'success'); carregarParceirosGestao(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ CURSOS ═══
+async function carregarCursos() {
+    try {
+        const { data } = await db.from('cursos').select('*').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-cursos');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum curso</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Categoria</th><th>Carga</th><th>Status</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
+            <tr>
+                <td><strong>${escapeHtml(c.nome)}</strong></td>
+                <td>${escapeHtml(c.categoria || '—')}</td>
+                <td>${c.carga_horaria ? c.carga_horaria + 'h' : '—'}</td>
+                <td><span class="status ${c.publicado ? 'status-aprovado' : 'status-pendente'}">${c.publicado ? 'Publicado' : 'Rascunho'}</span></td>
+                <td>
+                    <button class="btn btn-ghost btn-sm" onclick="editarCurso('${c.id}')">✏️</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirCurso('${c.id}')">🗑️</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovoCurso(c) {
+    const cur = c || { nome: '', descricao: '', categoria: '', carga_horaria: 0, gratis: true, publicado: false, slug: '', instrutor_nome: '', instrutor_bio: '', nivel: 'iniciante', certificado_ativo: true, imagem_capa: '' };
+    const html = `
+        <div class="form-group"><label>Nome do curso *</label><input type="text" id="curNome" value="${escapeHtml(cur.nome)}" oninput="if(!document.getElementById('curSlug').value)document.getElementById('curSlug').value=this.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')"></div>
+        <div class="form-row">
+            <div class="form-group"><label>Slug (URL) *</label><input type="text" id="curSlug" value="${escapeHtml(cur.slug || '')}"></div>
+            <div class="form-group"><label>Nível</label><select id="curNiv"><option value="iniciante" ${cur.nivel==='iniciante'?'selected':''}>Iniciante</option><option value="intermediario" ${cur.nivel==='intermediario'?'selected':''}>Intermediário</option><option value="avancado" ${cur.nivel==='avancado'?'selected':''}>Avançado</option></select></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Categoria</label><input type="text" id="curCat" value="${escapeHtml(cur.categoria || '')}" placeholder="ex: Empreendedorismo"></div>
+            <div class="form-group"><label>Carga horária (horas)</label><input type="number" id="curCH" value="${cur.carga_horaria || 0}"></div>
+        </div>
+        <div class="form-group"><label>Descrição</label><textarea id="curDesc" rows="3">${escapeHtml(cur.descricao || '')}</textarea></div>
+        <div class="form-group">
+            <label>Imagem de capa do curso</label>
+            <input type="hidden" id="curImg" value="${escapeHtml(cur.imagem_capa || '')}">
+            <div data-conecta-upload data-target="#curImg" data-folder="cursos" data-label="Capa do curso" data-resize-w="1200" data-resize-h="630" data-fit="cover" data-initial="${escapeHtml(cur.imagem_capa || '')}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Nome do instrutor</label><input type="text" id="curInst" value="${escapeHtml(cur.instrutor_nome || '')}"></div>
+            <div class="form-group"><label>Bio do instrutor</label><input type="text" id="curBio" value="${escapeHtml(cur.instrutor_bio || '')}" placeholder="Ex: Especialista em..."></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="curGratis" ${cur.gratis !== false ? 'checked' : ''} style="width:auto"> Gratuito</label></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="curCert" ${cur.certificado_ativo !== false ? 'checked' : ''} style="width:auto"> Emitir certificado</label></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="curPub" ${cur.publicado ? 'checked' : ''} style="width:auto"> Publicar</label></div>
+        </div>
+        ${cur.id ? `
+            <div style="background:var(--cn-bone);padding:1rem;border-radius:10px;margin-top:1rem">
+                <strong style="display:block;margin-bottom:.5rem">📚 Módulos e aulas</strong>
+                <p style="font-size:.78rem;color:var(--cn-mute);margin-bottom:.6rem">Salve as informações básicas primeiro, depois gerencie a estrutura do curso.</p>
+                <button class="btn btn-primary btn-sm" type="button" onclick="abrirGestaoCurso('${cur.id}')">📖 Gerenciar módulos e aulas →</button>
+            </div>` : '<p style="font-size:.78rem;color:var(--cn-mute);margin-top:1rem">💡 Salve primeiro pra liberar a aba de módulos e aulas.</p>'}
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarCurso('${cur.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(cur.id ? `Editar: ${cur.nome}` : 'Novo curso', html);
+}
+
+async function salvarCurso(id) {
+    const dados = {
+        nome: document.getElementById('curNome').value,
+        slug: document.getElementById('curSlug').value,
+        descricao: document.getElementById('curDesc').value || null,
+        categoria: document.getElementById('curCat').value || null,
+        carga_horaria: parseInt(document.getElementById('curCH').value) || null,
+        gratis: document.getElementById('curGratis').checked,
+        publicado: document.getElementById('curPub').checked,
+        instrutor_nome: document.getElementById('curInst').value || null,
+        instrutor_bio: document.getElementById('curBio').value || null,
+        nivel: document.getElementById('curNiv').value,
+        certificado_ativo: document.getElementById('curCert').checked,
+        imagem_capa: document.getElementById('curImg').value || null
+    };
+    if (!dados.nome || !dados.slug) { toast('Nome e slug são obrigatórios', 'error'); return; }
+    try {
+        if (id) await db.from('cursos').update(dados).eq('id', id);
+        else {
+            const { data } = await db.from('cursos').insert([dados]).select().single();
+            if (data) { fecharModal(); toast('✅ Curso criado! Agora você pode adicionar módulos.', 'success'); abrirGestaoCurso(data.id); carregarCursos(); return; }
+        }
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarCursos();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ GESTÃO DE MÓDULOS E AULAS ═══
+async function abrirGestaoCurso(cursoId) {
+    const { data: curso } = await db.from('cursos').select('*').eq('id', cursoId).single();
+    const { data: modulos } = await db.from('modulos').select('*').eq('curso_id', cursoId).order('ordem');
+
+    let modulosHtml = '';
+    for (const m of (modulos || [])) {
+        const { data: aulas } = await db.from('aulas').select('*').eq('modulo_id', m.id).order('ordem');
+        const aulasHtml = (aulas || []).map(a => `
+            <div style="background:#fff;border:1px solid var(--cn-line);border-radius:8px;padding:.7rem 1rem;margin-bottom:.4rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem">
+                <div style="flex:1;min-width:0">
+                    <div style="font-weight:600;font-size:.88rem">${a.ordem}. ${escapeHtml(a.titulo)}</div>
+                    <div style="font-size:.72rem;color:var(--cn-mute)">${a.video_url ? '🎥 ' : ''}${a.audio_url ? '🎧 ' : ''}${a.conteudo ? '📝 ' : ''}${a.video_duracao_min ? a.video_duracao_min + ' min' : ''} ${!a.publicada ? '· <span style="color:#A0282E">RASCUNHO</span>' : ''}</div>
+                </div>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="abrirAula('${a.id}','${m.id}')">✏️</button>
+                <button class="btn btn-danger btn-sm" type="button" onclick="excluirAula('${a.id}', '${cursoId}')">🗑️</button>
+            </div>
+        `).join('');
+
+        modulosHtml += `
+            <div style="background:var(--cn-bone);border-radius:10px;padding:1.2rem;margin-bottom:1rem">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">
+                    <strong style="font-family:var(--cn-font-display);font-size:1rem">📁 ${m.ordem}. ${escapeHtml(m.titulo)}</strong>
                     <div>
-                        <div class="cn-faq-head-title" id="cnFaqTitle">Assistente Conecta</div>
-                        <div class="cn-faq-head-sub">Tira dúvidas sobre a plataforma</div>
+                        <button class="btn btn-ghost btn-sm" type="button" onclick="editarModulo('${m.id}','${cursoId}')">✏️</button>
+                        <button class="btn btn-danger btn-sm" type="button" onclick="excluirModulo('${m.id}', '${cursoId}')">🗑️</button>
                     </div>
                 </div>
-                <button class="cn-faq-close" onclick="window.conectaToggleFaq()" aria-label="Fechar">✕</button>
+                ${m.descricao ? `<p style="font-size:.82rem;color:var(--cn-mute);margin-bottom:.8rem">${escapeHtml(m.descricao)}</p>` : ''}
+                ${aulasHtml || '<p style="font-size:.78rem;color:var(--cn-mute);margin-bottom:.6rem">Sem aulas neste módulo ainda.</p>'}
+                <button class="btn btn-primary btn-sm" type="button" onclick="abrirAula('','${m.id}')" style="margin-top:.5rem">+ Nova aula</button>
             </div>
-            <div class="cn-faq-msgs" id="cnFaqMsgs">
-                <div class="cn-faq-msg bot">${escapeHtml(saudacao)}</div>
-                ${faqDB.length === 0 ? '<div class="cn-faq-empty">Ainda não há perguntas cadastradas.</div>' : ''}
-            </div>
-            <div class="cn-faq-suggestions" id="cnFaqSugg">
-                ${faqDB.length ? '<div class="label">Perguntas frequentes:</div>' : ''}
-                ${faqDB.slice(0, 6).map(f =>
-                    `<button class="cn-faq-chip" onclick="window.conectaFaqResponder(\`${f.id}\`)">${escapeHtml(f.pergunta)}</button>`
-                ).join('')}
-            </div>
-            <form class="cn-faq-input" onsubmit="window.conectaFaqBuscar(event)">
-                <input type="text" id="cnFaqInput" placeholder="Digite uma pergunta..." autocomplete="off">
-                <button type="submit" aria-label="Enviar">➤</button>
-            </form>
-        </div>`;
+        `;
     }
 
-    window.conectaToggleFaq = function () {
-        document.getElementById('cnFaqPanel').classList.toggle('open');
-    };
+    const html = `
+        <h4 style="margin:0 0 .8rem;font-family:var(--cn-font-display)">${escapeHtml(curso.nome)}</h4>
+        <p style="color:var(--cn-mute);font-size:.85rem;margin-bottom:1.5rem">Organize o curso em módulos e aulas. Cada aula pode ter vídeo (YouTube/Vimeo/upload), áudio, texto e materiais (PDF, links).</p>
+        ${modulosHtml || '<div class="empty"><h3>Nenhum módulo</h3><p>Comece criando o primeiro módulo do curso.</p></div>'}
+        <button class="btn btn-primary" type="button" onclick="abrirModulo('','${cursoId}')" style="margin-top:1rem">+ Novo módulo</button>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Fechar</button>
+        </div>
+    `;
+    abrirModal('📖 Estrutura do curso', html);
+}
 
-    window.conectaFaqResponder = function (faqId) {
-        const item = faqDB.find(f => f.id === faqId);
-        if (!item) return;
-        addMsg(item.pergunta, 'user');
-        setTimeout(() => addMsg(item.resposta, 'bot'), 300);
-    };
-
-    window.conectaFaqBuscar = function (e) {
-        e.preventDefault();
-        const input = document.getElementById('cnFaqInput');
-        const q = input.value.trim();
-        if (!q) return;
-        input.value = '';
-        addMsg(q, 'user');
-
-        // Procura matches por palavras-chave
-        const qLower = q.toLowerCase();
-        const palavras = qLower.split(/\s+/).filter(w => w.length > 2);
-
-        const scored = faqDB.map(f => {
-            const texto = (f.pergunta + ' ' + (f.palavras_chave || '')).toLowerCase();
-            let score = 0;
-            palavras.forEach(p => { if (texto.includes(p)) score++; });
-            return { f, score };
-        }).filter(s => s.score > 0).sort((a, b) => b.score - a.score);
-
-        setTimeout(() => {
-            if (scored.length === 0) {
-                addMsg('Não encontrei uma resposta exata para isso. 😕 Tente reformular ou escolha uma pergunta da lista. Se for algo urgente, abra uma reclamação ou solicitação na <a href="ajuda.html">Central de Ajuda</a>.', 'bot');
-            } else {
-                addMsg(scored[0].f.resposta, 'bot');
-                if (scored.length > 1) {
-                    setTimeout(() => addMsg('Outras perguntas relacionadas que talvez ajudem:<br>' +
-                        scored.slice(1, 3).map(s => `<a href="#" onclick="window.conectaFaqResponder('${s.f.id}');return false">• ${escapeHtml(s.f.pergunta)}</a>`).join('<br>'), 'bot'), 800);
-                }
+function abrirModulo(modId, cursoId) {
+    const editar = !!modId;
+    const html = `
+        <div class="form-group"><label>Título do módulo *</label><input type="text" id="modTit" placeholder="Ex: Introdução"></div>
+        <div class="form-group"><label>Descrição</label><textarea id="modDesc" rows="2"></textarea></div>
+        <div class="form-group"><label>Ordem</label><input type="number" id="modOrd" value="0"></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="abrirGestaoCurso('${cursoId}')">← Voltar</button>
+            <button class="btn btn-primary" onclick="salvarModulo('${modId}','${cursoId}')">💾 Salvar</button>
+        </div>
+    `;
+    abrirModal(editar ? 'Editar módulo' : 'Novo módulo', html);
+    if (editar) {
+        db.from('modulos').select('*').eq('id', modId).single().then(({data}) => {
+            if (data) {
+                document.getElementById('modTit').value = data.titulo || '';
+                document.getElementById('modDesc').value = data.descricao || '';
+                document.getElementById('modOrd').value = data.ordem || 0;
             }
-        }, 400);
+        });
+    }
+}
+
+async function editarModulo(modId, cursoId) { abrirModulo(modId, cursoId); }
+
+async function salvarModulo(modId, cursoId) {
+    const dados = {
+        curso_id: cursoId,
+        titulo: document.getElementById('modTit').value,
+        descricao: document.getElementById('modDesc').value || null,
+        ordem: parseInt(document.getElementById('modOrd').value) || 0
     };
+    if (!dados.titulo) { toast('Título é obrigatório', 'error'); return; }
+    try {
+        if (modId) await db.from('modulos').update(dados).eq('id', modId);
+        else await db.from('modulos').insert([dados]);
+        toast('✅ Módulo salvo', 'success');
+        abrirGestaoCurso(cursoId);
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
 
-    function addMsg(html, tipo) {
-        const c = document.getElementById('cnFaqMsgs');
-        const d = document.createElement('div');
-        d.className = 'cn-faq-msg ' + tipo;
-        d.innerHTML = tipo === 'bot' ? html : escapeHtml(html);
-        c.appendChild(d);
-        c.scrollTop = c.scrollHeight;
+async function excluirModulo(modId, cursoId) {
+    if (!confirm('Excluir módulo? Todas as aulas dele serão apagadas também.')) return;
+    try { await db.from('modulos').delete().eq('id', modId); toast('Excluído', 'success'); abrirGestaoCurso(cursoId); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function abrirAula(aulaId, moduloId) {
+    let aula = { titulo: '', descricao: '', video_tipo: 'youtube', video_url: '', video_duracao_min: 0, audio_url: '', conteudo: '', ordem: 0, publicada: true };
+    if (aulaId) {
+        const { data } = await db.from('aulas').select('*').eq('id', aulaId).single();
+        if (data) aula = data;
     }
 
-    function escapeHtml(s) {
-        return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    // Materiais existentes
+    let materiais = [];
+    if (aulaId) {
+        const { data } = await db.from('materiais').select('*').eq('aula_id', aulaId).order('ordem');
+        materiais = data || [];
     }
 
-    // ═══ INIT ═══
-    async function init() {
-        injectCSS();
-        await carregarConfig();
-        renderNavbar();
-        renderFooter();
-        if (db) renderChatbot();
-    }
+    const cursoData = await db.from('modulos').select('curso_id').eq('id', moduloId).single();
+    const cursoId = cursoData?.data?.curso_id;
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
+    const matHtml = materiais.map(m => `
+        <div style="background:var(--cn-bone);padding:.6rem .8rem;border-radius:6px;margin-bottom:.4rem;display:flex;justify-content:space-between;align-items:center;font-size:.85rem">
+            <span>${iconeMat(m.tipo)} ${escapeHtml(m.titulo)}</span>
+            <button type="button" class="btn btn-danger btn-sm" onclick="excluirMaterial('${m.id}','${aulaId || ''}','${moduloId}')">🗑️</button>
+        </div>
+    `).join('');
+
+    const html = `
+        <div class="form-group"><label>Título da aula *</label><input type="text" id="aulaTit" value="${escapeHtml(aula.titulo)}"></div>
+        <div class="form-group"><label>Descrição curta</label><textarea id="aulaDesc" rows="2">${escapeHtml(aula.descricao || '')}</textarea></div>
+
+        <div style="background:#FEF3C7;padding:.8rem 1rem;border-radius:8px;margin:1rem 0;font-size:.82rem">
+            <strong>🎥 Vídeo</strong> (opcional)
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Fonte do vídeo</label><select id="aulaVTipo">
+                <option value="">— Sem vídeo —</option>
+                <option value="youtube" ${aula.video_tipo === 'youtube' ? 'selected' : ''}>YouTube</option>
+                <option value="vimeo" ${aula.video_tipo === 'vimeo' ? 'selected' : ''}>Vimeo</option>
+                <option value="upload" ${aula.video_tipo === 'upload' ? 'selected' : ''}>Upload (arquivo MP4)</option>
+            </select></div>
+            <div class="form-group"><label>Duração (minutos)</label><input type="number" id="aulaDur" value="${aula.video_duracao_min || 0}"></div>
+        </div>
+        <div class="form-group" id="aulaVUrlWrap">
+            <label>URL do vídeo / arquivo</label>
+            <input type="text" id="aulaVUrl" value="${escapeHtml(aula.video_url || '')}" placeholder="Cole a URL completa do YouTube/Vimeo ou faça upload">
+            <div id="aulaVUpWrap" style="margin-top:.6rem;display:${aula.video_tipo === 'upload' ? 'block' : 'none'}">
+                <div data-conecta-upload data-target="#aulaVUrl" data-folder="aulas-video" data-label="Vídeo MP4 (até 100MB)" data-initial="${escapeHtml(aula.video_url || '')}"></div>
+                <small style="color:var(--cn-mute)">⚠️ Vídeos grandes podem demorar pra subir. Recomendamos YouTube pra arquivos longos.</small>
+            </div>
+        </div>
+
+        <div style="background:#FEF3C7;padding:.8rem 1rem;border-radius:8px;margin:1rem 0;font-size:.82rem">
+            <strong>🎧 Áudio</strong> (opcional)
+        </div>
+        <div class="form-group">
+            <label>Arquivo de áudio (MP3)</label>
+            <input type="text" id="aulaAUrl" value="${escapeHtml(aula.audio_url || '')}" placeholder="Cole URL ou faça upload">
+            <div style="margin-top:.6rem">
+                <div data-conecta-upload data-target="#aulaAUrl" data-folder="aulas-audio" data-label="Áudio MP3" data-initial="${escapeHtml(aula.audio_url || '')}"></div>
+            </div>
+        </div>
+
+        <div style="background:#FEF3C7;padding:.8rem 1rem;border-radius:8px;margin:1rem 0;font-size:.82rem">
+            <strong>📝 Conteúdo escrito</strong> (opcional) — aparece embaixo do vídeo
+        </div>
+        <div class="form-group"><textarea id="aulaCont" rows="6" placeholder="HTML simples ou texto. Suporta &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;a&gt;...">${escapeHtml(aula.conteudo || '')}</textarea></div>
+
+        <div style="background:#FEF3C7;padding:.8rem 1rem;border-radius:8px;margin:1rem 0;font-size:.82rem">
+            <strong>📎 Materiais complementares</strong>
+        </div>
+        ${aulaId ? `
+            <div id="aulaMatLista">${matHtml || '<p style="font-size:.78rem;color:var(--cn-mute)">Sem materiais ainda.</p>'}</div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="abrirNovoMaterial('${aulaId}','${moduloId}')" style="margin-top:.6rem">+ Adicionar material</button>
+        ` : '<p style="font-size:.78rem;color:var(--cn-mute)">Salve a aula primeiro pra adicionar materiais.</p>'}
+
+        <div class="form-row" style="margin-top:1rem">
+            <div class="form-group"><label>Ordem (menor = primeiro)</label><input type="number" id="aulaOrd" value="${aula.ordem || 0}"></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="aulaPub" ${aula.publicada !== false ? 'checked' : ''} style="width:auto"> Publicada</label></div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="abrirGestaoCurso('${cursoId}')">← Voltar</button>
+            <button class="btn btn-primary" onclick="salvarAula('${aulaId || ''}','${moduloId}')">💾 Salvar aula</button>
+        </div>
+    `;
+    abrirModal(aulaId ? 'Editar aula' : 'Nova aula', html);
+
+    // Toggle upload box conforme tipo de vídeo
+    document.getElementById('aulaVTipo').addEventListener('change', e => {
+        document.getElementById('aulaVUpWrap').style.display = e.target.value === 'upload' ? 'block' : 'none';
+    });
+}
+
+function iconeMat(t) { return ({ pdf:'📄', link:'🔗', imagem:'🖼️', planilha:'📊', documento:'📝' })[t] || '📎'; }
+
+async function salvarAula(aulaId, moduloId) {
+    const dados = {
+        modulo_id: moduloId,
+        titulo: document.getElementById('aulaTit').value,
+        descricao: document.getElementById('aulaDesc').value || null,
+        video_tipo: document.getElementById('aulaVTipo').value || null,
+        video_url: document.getElementById('aulaVUrl').value || null,
+        video_duracao_min: parseInt(document.getElementById('aulaDur').value) || null,
+        audio_url: document.getElementById('aulaAUrl').value || null,
+        conteudo: document.getElementById('aulaCont').value || null,
+        ordem: parseInt(document.getElementById('aulaOrd').value) || 0,
+        publicada: document.getElementById('aulaPub').checked
+    };
+    if (!dados.titulo) { toast('Título é obrigatório', 'error'); return; }
+    try {
+        const cursoData = await db.from('modulos').select('curso_id').eq('id', moduloId).single();
+        const cursoId = cursoData?.data?.curso_id;
+        if (aulaId) await db.from('aulas').update(dados).eq('id', aulaId);
+        else {
+            const { data } = await db.from('aulas').insert([dados]).select().single();
+            if (data) aulaId = data.id;
+        }
+        toast('✅ Aula salva', 'success');
+        abrirAula(aulaId, moduloId);
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirAula(aulaId, cursoId) {
+    if (!confirm('Excluir aula?')) return;
+    try { await db.from('aulas').delete().eq('id', aulaId); toast('Excluída', 'success'); abrirGestaoCurso(cursoId); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovoMaterial(aulaId, moduloId) {
+    const html = `
+        <div class="form-group"><label>Título do material *</label><input type="text" id="matTit" placeholder="Ex: Apostila do módulo 1"></div>
+        <div class="form-group"><label>Tipo *</label><select id="matTipo">
+            <option value="pdf">📄 PDF (aparece embutido na aula)</option>
+            <option value="link">🔗 Link externo</option>
+            <option value="imagem">🖼️ Imagem</option>
+            <option value="planilha">📊 Planilha</option>
+            <option value="documento">📝 Documento Word</option>
+            <option value="outro">📎 Outro</option>
+        </select></div>
+        <div class="form-group">
+            <label>URL ou upload do arquivo</label>
+            <input type="text" id="matUrl" placeholder="Cole a URL ou faça upload">
+            <div style="margin-top:.6rem">
+                <div data-conecta-upload data-target="#matUrl" data-folder="materiais" data-label="Arquivo do material"></div>
+            </div>
+        </div>
+        <div class="form-group"><label>Ordem</label><input type="number" id="matOrd" value="0"></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="abrirAula('${aulaId}','${moduloId}')">← Voltar</button>
+            <button class="btn btn-primary" onclick="salvarMaterial('${aulaId}','${moduloId}')">💾 Salvar</button>
+        </div>
+    `;
+    abrirModal('Novo material', html);
+}
+
+async function salvarMaterial(aulaId, moduloId) {
+    const dados = {
+        aula_id: aulaId,
+        titulo: document.getElementById('matTit').value,
+        tipo: document.getElementById('matTipo').value,
+        url: document.getElementById('matUrl').value,
+        ordem: parseInt(document.getElementById('matOrd').value) || 0
+    };
+    if (!dados.titulo || !dados.url) { toast('Título e URL/arquivo são obrigatórios', 'error'); return; }
+    try {
+        await db.from('materiais').insert([dados]);
+        toast('✅ Material salvo', 'success');
+        abrirAula(aulaId, moduloId);
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirMaterial(matId, aulaId, moduloId) {
+    if (!confirm('Excluir material?')) return;
+    try { await db.from('materiais').delete().eq('id', matId); toast('Excluído', 'success'); abrirAula(aulaId, moduloId); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function editarCurso(id) { const { data } = await db.from('cursos').select('*').eq('id', id).single(); if (data) abrirNovoCurso(data); }
+
+async function excluirCurso(id) {
+    if (!confirm('Excluir este curso?')) return;
+    try { await db.from('cursos').delete().eq('id', id); toast('Excluído', 'success'); carregarCursos(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ VOUCHERS ═══
+async function carregarVouchers() {
+    try {
+        const { data } = await db.from('vouchers').select('*, parceiros(nome)').order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-vouchers');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum voucher</h3><p>Cadastre vouchers de parceiros para a carteirinha.</p></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Código</th><th>Título</th><th>Parceiro</th><th>Desconto</th><th>Validade</th><th>Usos</th><th>Ações</th></tr></thead><tbody>${data.map(v => `
+            <tr>
+                <td><code>${escapeHtml(v.codigo)}</code></td>
+                <td>${escapeHtml(v.titulo)}</td>
+                <td>${escapeHtml(v.parceiros?.nome || '—')}</td>
+                <td>${escapeHtml(v.desconto || '—')}</td>
+                <td style="font-size:.78rem">${v.validade ? new Date(v.validade).toLocaleDateString('pt-BR') : '—'}</td>
+                <td>${v.usos || 0}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="excluirVoucher('${v.id}')">🗑️</button></td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function abrirNovoVoucher() {
+    const { data: parceiros } = await db.from('parceiros').select('id, nome').eq('aprovado', true).eq('ativo', true);
+    if (!parceiros?.length) { toast('Cadastre parceiros antes de criar vouchers.', 'error'); return; }
+    const html = `
+        <div class="form-group"><label>Parceiro *</label><select id="vchPar"><option value="">Selecione…</option>${parceiros.map(p => `<option value="${p.id}">${escapeHtml(p.nome)}</option>`).join('')}</select></div>
+        <div class="form-row">
+            <div class="form-group"><label>Código *</label><input type="text" id="vchCod" placeholder="CONECTA10"></div>
+            <div class="form-group"><label>Desconto</label><input type="text" id="vchDesc" placeholder="10% OFF"></div>
+        </div>
+        <div class="form-group"><label>Título *</label><input type="text" id="vchTit" placeholder="10% de desconto em padaria"></div>
+        <div class="form-group"><label>Descrição</label><textarea id="vchD" rows="2"></textarea></div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>🏆 Custo em pontos <span class="opt">(0 = grátis para todos)</span></label>
+                <input type="number" id="vchPts" value="0" min="0">
+            </div>
+            <div class="form-group"><label>Estoque <span class="opt">(vazio = ilimitado)</span></label><input type="number" id="vchEst" placeholder="ex: 50"></div>
+        </div>
+        <div class="form-group"><label>Termos e regras de uso</label><textarea id="vchTermos" rows="2" placeholder="Ex: válido apenas para a primeira compra, não cumulativo, exceto feriados"></textarea></div>
+        <div class="form-group"><label>Validade</label><input type="date" id="vchVal"></div>
+        <div class="form-group">
+            <label>Imagem do voucher (opcional)</label>
+            <input type="hidden" id="vchImg">
+            <div data-conecta-upload data-target="#vchImg" data-folder="vouchers" data-label="Imagem do voucher" data-resize-w="800" data-resize-h="500" data-fit="cover"></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarVoucher()">💾 Salvar</button>
+        </div>`;
+    abrirModal('Novo voucher', html);
+}
+
+async function salvarVoucher() {
+    const dados = {
+        parceiro_id: document.getElementById('vchPar').value,
+        codigo: document.getElementById('vchCod').value,
+        titulo: document.getElementById('vchTit').value,
+        descricao: document.getElementById('vchD').value || null,
+        desconto: document.getElementById('vchDesc').value || null,
+        custo_pontos: parseInt(document.getElementById('vchPts').value) || 0,
+        estoque: parseInt(document.getElementById('vchEst').value) || null,
+        termos: document.getElementById('vchTermos').value || null,
+        validade: document.getElementById('vchVal').value || null,
+        imagem_url: document.getElementById('vchImg').value || null,
+        ativo: true
+    };
+    if (!dados.parceiro_id || !dados.codigo || !dados.titulo) { toast('Parceiro, código e título são obrigatórios', 'error'); return; }
+    try {
+        await db.from('vouchers').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarVouchers();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirVoucher(id) {
+    if (!confirm('Excluir voucher?')) return;
+    try { await db.from('vouchers').delete().eq('id', id); toast('Excluído', 'success'); carregarVouchers(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ CARROSSEL DO HERO (admin) ═══
+async function carregarCarrosselAdmin() {
+    // Imagens estáticas
+    try {
+        const { data } = await db.from('hero_imagens').select('*').order('ordem');
+        const el = document.getElementById('listaHeroImg');
+        if (!data?.length) {
+            el.innerHTML = '<div class="empty"><h3>Nenhuma imagem estática</h3><p>Adicione fotos da cidade, eventos, comunidade.</p></div>';
+        } else {
+            el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Preview</th><th>Título</th><th>Link</th><th>Ordem</th><th>Ativa</th><th>Ações</th></tr></thead><tbody>${data.map(h => `
+                <tr>
+                    <td><img src="${escapeHtml(h.imagem_url)}" style="width:80px;height:50px;object-fit:cover;border-radius:6px" alt=""></td>
+                    <td><strong>${escapeHtml(h.titulo || 'Sem título')}</strong><div style="color:var(--cn-mute);font-size:.78rem">${escapeHtml((h.legenda||'').slice(0,60))}</div></td>
+                    <td style="font-size:.78rem">${h.link ? escapeHtml(h.link.slice(0,40)) : '—'}</td>
+                    <td>${h.ordem}</td>
+                    <td><span class="status ${h.ativa ? 'status-aprovado' : 'status-rejeitado'}">${h.ativa ? 'Sim' : 'Não'}</span></td>
+                    <td>
+                        <button class="btn btn-ghost btn-sm" onclick="editarHeroImg('${h.id}')">✏️</button>
+                        <button class="btn btn-danger btn-sm" onclick="excluirHeroImg('${h.id}')">🗑️</button>
+                    </td>
+                </tr>`).join('')}</tbody></table></div>`;
+        }
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+
+    // Artigos disponíveis pra carrossel
+    try {
+        const { data } = await db.from('artigos').select('id, titulo, slug, imagem_url, no_carrossel, ordem_carrossel, publicado').eq('publicado', true).order('criado_em', { ascending: false });
+        const el = document.getElementById('listaArtigosCarrossel');
+        const comImagem = (data || []).filter(a => a.imagem_url);
+        const semImagem = (data || []).filter(a => !a.imagem_url);
+        if (!comImagem.length) {
+            el.innerHTML = '<div class="empty"><h3>Nenhum artigo com imagem de capa publicado</h3><p>Publique artigos e dê imagem de capa pra eles aparecerem aqui.</p></div>';
+        } else {
+            el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Capa</th><th>Artigo</th><th>No carrossel?</th><th>Ordem</th></tr></thead><tbody>${comImagem.map(a => `
+                <tr>
+                    <td><img src="${escapeHtml(a.imagem_url)}" style="width:80px;height:50px;object-fit:cover;border-radius:6px" alt=""></td>
+                    <td><strong>${escapeHtml(a.titulo)}</strong><div style="color:var(--cn-mute);font-size:.78rem">/${a.slug}</div></td>
+                    <td><label class="check-row" style="display:flex;align-items:center;gap:6px"><input type="checkbox" onchange="toggleArtCarrossel('${a.id}', this.checked)" ${a.no_carrossel ? 'checked' : ''} style="width:auto"> ${a.no_carrossel ? 'Sim' : 'Não'}</label></td>
+                    <td><input type="number" value="${a.ordem_carrossel || 0}" onchange="setOrdemArtCarrossel('${a.id}', this.value)" style="width:70px"></td>
+                </tr>`).join('')}</tbody></table></div>
+                ${semImagem.length ? `<p style="margin-top:1rem;font-size:.78rem;color:var(--cn-mute)">⚠️ ${semImagem.length} artigo(s) publicado(s) sem imagem de capa não aparecem aqui. Adicione imagem em "Artigos" pra liberar.</p>` : ''}`;
+        }
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovaHeroImg(h) {
+    const img = h || { imagem_url: '', titulo: '', legenda: '', link: '', ordem: 0, ativa: true };
+    const html = `
+        <div class="form-group">
+            <label>Imagem (recomendado 1920×900px)</label>
+            <input type="hidden" id="hiUrl" value="${escapeHtml(img.imagem_url)}">
+            <div data-conecta-upload
+                 data-target="#hiUrl"
+                 data-folder="hero"
+                 data-label="Foto pro carrossel"
+                 data-resize-w="1920"
+                 data-resize-h="900"
+                 data-fit="cover"
+                 data-initial="${escapeHtml(img.imagem_url)}"></div>
+        </div>
+        <div class="form-group"><label>Título <span class="opt">(aparece em pequeno na legenda)</span></label><input type="text" id="hiTit" value="${escapeHtml(img.titulo || '')}" placeholder="Ex: Praça da Matriz"></div>
+        <div class="form-group"><label>Legenda extra <span class="opt">(opcional)</span></label><input type="text" id="hiLeg" value="${escapeHtml(img.legenda || '')}"></div>
+        <div class="form-group"><label>Link ao clicar <span class="opt">(opcional)</span></label><input type="text" id="hiLnk" value="${escapeHtml(img.link || '')}" placeholder="Ex: artigos.html?slug=meu-artigo ou https://..."></div>
+        <div class="form-row">
+            <div class="form-group"><label>Ordem (menor = primeiro)</label><input type="number" id="hiOrd" value="${img.ordem || 0}"></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="hiAtv" ${img.ativa !== false ? 'checked' : ''} style="width:auto"> Ativa</label></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarHeroImg('${img.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(img.id ? 'Editar imagem do carrossel' : 'Nova imagem', html);
+}
+
+async function editarHeroImg(id) {
+    const { data } = await db.from('hero_imagens').select('*').eq('id', id).single();
+    if (data) abrirNovaHeroImg(data);
+}
+
+async function salvarHeroImg(id) {
+    const dados = {
+        imagem_url: document.getElementById('hiUrl').value,
+        titulo: document.getElementById('hiTit').value || null,
+        legenda: document.getElementById('hiLeg').value || null,
+        link: document.getElementById('hiLnk').value || null,
+        ordem: parseInt(document.getElementById('hiOrd').value) || 0,
+        ativa: document.getElementById('hiAtv').checked
+    };
+    if (!dados.imagem_url) { toast('Suba a imagem antes de salvar', 'error'); return; }
+    try {
+        if (id) await db.from('hero_imagens').update(dados).eq('id', id);
+        else await db.from('hero_imagens').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarCarrosselAdmin();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirHeroImg(id) {
+    if (!confirm('Excluir esta imagem?')) return;
+    try { await db.from('hero_imagens').delete().eq('id', id); toast('Excluída', 'success'); carregarCarrosselAdmin(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function toggleArtCarrossel(id, val) {
+    try { await db.from('artigos').update({ no_carrossel: val }).eq('id', id); toast(val ? '✅ No carrossel' : '— Removido', 'success'); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function setOrdemArtCarrossel(id, val) {
+    try { await db.from('artigos').update({ ordem_carrossel: parseInt(val) || 0 }).eq('id', id); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 📸 NOTÍCIAS DO INSTAGRAM
+// ═══════════════════════════════════════════════════════════════
+async function carregarNoticiasInsta() {
+    try {
+        const { data } = await db.from('noticias_insta').select('*').order('ordem').order('publicado_em', { ascending: false });
+        const el = document.getElementById('listaNoticias');
+        if (!data?.length) {
+            el.innerHTML = '<div class="empty"><h3>Nenhuma notícia ainda</h3><p>Adicione a primeira notícia do Instagram.</p></div>';
+            return;
+        }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Imagem</th><th>Legenda</th><th>Link</th><th>Ordem</th><th>Ativa</th><th></th></tr></thead><tbody>${data.map(n => `
+            <tr>
+                <td><img src="${escapeHtml(n.imagem_url)}" style="width:60px;height:60px;object-fit:cover;border-radius:6px" alt=""></td>
+                <td style="max-width:300px">${escapeHtml((n.legenda || '').slice(0, 120))}${(n.legenda || '').length > 120 ? '…' : ''}</td>
+                <td style="font-size:.78rem"><a href="${escapeHtml(n.link_instagram || '#')}" target="_blank" rel="noopener">${n.link_instagram ? '🔗 ver no Insta' : '—'}</a></td>
+                <td>${n.ordem}</td>
+                <td><span class="status ${n.ativa ? 'status-aprovado' : 'status-rejeitado'}">${n.ativa ? 'Sim' : 'Não'}</span></td>
+                <td><button class="btn btn-ghost btn-sm" onclick="editarNoticia('${n.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="excluirNoticia('${n.id}')">🗑️</button></td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovaNoticia(n) {
+    const x = n || { imagem_url: '', legenda: '', link_instagram: '', ordem: 0, ativa: true };
+    const html = `
+        <div class="form-group">
+            <label>Imagem da postagem *</label>
+            <input type="hidden" id="niImg" value="${escapeHtml(x.imagem_url)}">
+            <div data-conecta-upload data-target="#niImg" data-folder="noticias-insta" data-label="Print da postagem do Instagram" data-resize-w="600" data-resize-h="600" data-fit="cover" data-initial="${escapeHtml(x.imagem_url)}"></div>
+        </div>
+        <div class="form-group"><label>Legenda</label><textarea id="niLeg" rows="3" placeholder="Texto curto resumindo o post">${escapeHtml(x.legenda || '')}</textarea></div>
+        <div class="form-group"><label>Link da postagem original *</label><input type="text" id="niLink" value="${escapeHtml(x.link_instagram || '')}" placeholder="https://instagram.com/p/XYZ..."></div>
+        <div class="form-row">
+            <div class="form-group"><label>Ordem (menor = primeiro)</label><input type="number" id="niOrd" value="${x.ordem || 0}"></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="niAtv" ${x.ativa !== false ? 'checked' : ''} style="width:auto"> Ativa</label></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarNoticia('${x.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(x.id ? 'Editar notícia' : 'Nova notícia do Instagram', html);
+}
+
+async function editarNoticia(id) {
+    const { data } = await db.from('noticias_insta').select('*').eq('id', id).single();
+    if (data) abrirNovaNoticia(data);
+}
+
+async function salvarNoticia(id) {
+    const dados = {
+        imagem_url: document.getElementById('niImg').value,
+        legenda: document.getElementById('niLeg').value || null,
+        link_instagram: document.getElementById('niLink').value || null,
+        ordem: parseInt(document.getElementById('niOrd').value) || 0,
+        ativa: document.getElementById('niAtv').checked
+    };
+    if (!dados.imagem_url) { toast('Suba a imagem da postagem', 'error'); return; }
+    try {
+        if (id) await db.from('noticias_insta').update(dados).eq('id', id);
+        else await db.from('noticias_insta').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarNoticiasInsta();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirNoticia(id) {
+    if (!confirm('Excluir notícia?')) return;
+    try { await db.from('noticias_insta').delete().eq('id', id); toast('Excluída', 'success'); carregarNoticiasInsta(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 🏆 GAMIFICAÇÃO — atribuir pontos, ranking, log
+// ═══════════════════════════════════════════════════════════════
+async function carregarGamificacao() {
+    await carregarConfig();
+
+    // Ranking top 20
+    try {
+        const { data } = await db.from('ranking_publico').select('*').limit(20);
+        const el = document.getElementById('adminRanking');
+        if (!data?.length) {
+            el.innerHTML = '<p style="color:var(--cn-mute);font-size:.85rem">Ninguém pontuou ainda.</p>';
+        } else {
+            el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>#</th><th>Usuário</th><th>Nível</th><th>Pontos</th><th>Atend.</th><th>ISS</th></tr></thead><tbody>${data.map(r => `
+                <tr>
+                    <td>${r.posicao}</td>
+                    <td><strong>${escapeHtml(r.nome)}</strong><div style="color:var(--cn-mute);font-size:.78rem">${escapeHtml(r.tipo_perfil || '')} ${r.area ? '· ' + escapeHtml(r.area) : ''}</div></td>
+                    <td><span class="status ${nivelClass(r.nivel)}">${r.nivel}</span></td>
+                    <td><strong>${r.pontos}</strong> pts</td>
+                    <td>${r.chamados_atendidos || 0}</td>
+                    <td>${r.iss_em_dia ? '<span style="color:var(--cn-success)">✓</span>' : '—'}</td>
+                </tr>`).join('')}</tbody></table></div>`;
+        }
+    } catch (e) { console.warn(e); }
+
+    // Log de pontos recentes
+    try {
+        const { data } = await db.from('pontuacoes').select('*').order('criado_em', { ascending: false }).limit(30);
+        if (!data?.length) {
+            document.getElementById('adminPontosLog').innerHTML = '<p style="color:var(--cn-mute);font-size:.85rem">Nenhuma movimentação ainda.</p>';
+            return;
+        }
+        // Busca nomes
+        const userIds = [...new Set(data.map(p => p.user_id))];
+        const { data: perfis } = await db.from('perfis').select('id, nome').in('id', userIds);
+        const nomes = {}; (perfis || []).forEach(p => nomes[p.id] = p.nome);
+
+        document.getElementById('adminPontosLog').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Quando</th><th>Usuário</th><th>Motivo</th><th>Tipo</th><th>Pontos</th></tr></thead><tbody>${data.map(p => `
+            <tr>
+                <td style="font-size:.78rem">${new Date(p.criado_em).toLocaleString('pt-BR')}</td>
+                <td>${escapeHtml(nomes[p.user_id] || p.user_id.slice(0,8))}</td>
+                <td>${escapeHtml(p.motivo)}</td>
+                <td><span class="status status-ativo">${escapeHtml(p.tipo)}</span></td>
+                <td style="font-weight:700;color:${p.pontos >= 0 ? 'var(--cn-success)' : 'var(--cn-bordo)'}">${p.pontos >= 0 ? '+' : ''}${p.pontos}</td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { console.warn(e); }
+}
+
+function nivelClass(n) {
+    return ({ Iniciante:'status-pendente', Bronze:'status-pendente', Prata:'status-ativo', Ouro:'status-aprovado', Diamante:'status-aprovado' })[n] || 'status-ativo';
+}
+
+async function abrirAtribuirPontos() {
+    const { data: perfis } = await db.from('perfis').select('id, nome, email, tipo_perfil').eq('bloqueado', false).order('nome');
+    const html = `
+        <div class="form-group">
+            <label>Buscar usuário</label>
+            <input type="text" id="apBusca" oninput="filtrarUserPts(this.value)" placeholder="Nome ou email...">
+        </div>
+        <div id="apLista" style="max-height:200px;overflow-y:auto;border:1px solid var(--cn-line);border-radius:8px;padding:.5rem;margin-bottom:1rem">
+            ${(perfis || []).map(p => `
+                <div class="ap-row" data-id="${p.id}" data-nome="${escapeHtml(p.nome).replace(/'/g,'')}" data-busca="${escapeHtml((p.nome + ' ' + (p.email || '')).toLowerCase())}" onclick="selecUserPts('${p.id}', '${escapeHtml(p.nome).replace(/'/g,'')}')" style="padding:.5rem .7rem;cursor:pointer;border-radius:6px;font-size:.85rem">
+                    <strong>${escapeHtml(p.nome)}</strong> <span style="color:var(--cn-mute)">· ${escapeHtml(p.email || '')}</span>
+                </div>
+            `).join('')}
+        </div>
+        <input type="hidden" id="apUserId">
+        <div class="form-group"><label>Usuário selecionado</label><div id="apSelec" style="padding:.6rem .9rem;background:var(--cn-bone);border-radius:8px;font-size:.85rem">Nenhum</div></div>
+        <div class="form-row">
+            <div class="form-group"><label>Pontos *</label><input type="number" id="apPts" value="50"></div>
+            <div class="form-group"><label>Tipo</label><select id="apTipo">
+                <option value="ajuste_manual">Ajuste manual</option>
+                <option value="chamado_atendido">Atendeu chamado</option>
+                <option value="chamado_solicitado">Solicitou chamado</option>
+                <option value="avaliacao_positiva">Avaliação positiva</option>
+                <option value="perfil_completo">Completou perfil</option>
+                <option value="indicacao">Indicação</option>
+                <option value="aniversario">Aniversário</option>
+                <option value="streak_bonus">Bônus de sequência</option>
+            </select></div>
+        </div>
+        <div class="form-group"><label>Motivo / descrição *</label><input type="text" id="apMot" placeholder="Ex: Atendeu chamado #1234 com avaliação 5★"></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="confirmarAtribuirPontos()">💾 Atribuir pontos</button>
+        </div>
+    `;
+    abrirModal('➕ Atribuir pontos', html);
+}
+
+window.filtrarUserPts = function(q) {
+    q = (q || '').toLowerCase();
+    document.querySelectorAll('.ap-row').forEach(r => {
+        r.style.display = r.dataset.busca.includes(q) ? 'block' : 'none';
+    });
+};
+
+window.selecUserPts = function(id, nome) {
+    document.getElementById('apUserId').value = id;
+    document.getElementById('apSelec').innerHTML = `<strong>${nome}</strong> <button type="button" onclick="document.getElementById('apUserId').value='';document.getElementById('apSelec').textContent='Nenhum'" style="background:none;border:none;color:var(--cn-mute);cursor:pointer;margin-left:.5rem">✕</button>`;
+    document.querySelectorAll('.ap-row').forEach(r => r.style.background = r.dataset.id === id ? 'var(--cn-primary-l)' : '');
+};
+
+async function confirmarAtribuirPontos() {
+    const userId = document.getElementById('apUserId').value;
+    const pts = parseInt(document.getElementById('apPts').value);
+    const tipo = document.getElementById('apTipo').value;
+    const motivo = document.getElementById('apMot').value;
+    if (!userId) { toast('Selecione um usuário', 'error'); return; }
+    if (!pts || isNaN(pts)) { toast('Informe pontos válidos', 'error'); return; }
+    if (!motivo) { toast('Informe o motivo', 'error'); return; }
+    try {
+        await db.from('pontuacoes').insert([{
+            user_id: userId,
+            pontos: pts,
+            tipo,
+            motivo,
+            atribuido_por: currentUser.id
+        }]);
+        toast(`✅ ${pts > 0 ? '+' : ''}${pts} pts atribuídos`, 'success');
+        fecharModal();
+        carregarGamificacao();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 📋 ISS / VERIFICAÇÃO FISCAL
+// ═══════════════════════════════════════════════════════════════
+let filtroIss = null;
+async function carregarISS() {
+    await carregarConfig();
+    try {
+        let q = db.from('perfis').select('*').in('tipo_perfil', ['autonomo','empresa']).order('nome');
+        if (filtroIss === true) q = q.eq('iss_em_dia', true);
+        if (filtroIss === false) q = q.or('iss_em_dia.is.null,iss_em_dia.eq.false');
+        const { data } = await q;
+        const el = document.getElementById('listaIss');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum prestador encontrado</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Prestador</th><th>Tipo</th><th>CPF/CNPJ</th><th>ISS</th><th>Verificado em</th><th>Comprovante</th><th>Ações</th></tr></thead><tbody>${data.map(u => `
+            <tr>
+                <td><strong>${escapeHtml(u.nome)}</strong><div style="color:var(--cn-mute);font-size:.78rem">${escapeHtml(u.area || '—')}</div></td>
+                <td>${u.tipo_perfil === 'empresa' ? '🏢 Empresa' : '👤 Autônomo'}</td>
+                <td style="font-size:.78rem">${escapeHtml(u.cpf || u.cnpj || '—')}</td>
+                <td><span class="status ${u.iss_em_dia ? 'status-aprovado' : 'status-pendente'}">${u.iss_em_dia ? '✓ Em dia' : '— Pendente'}</span></td>
+                <td style="font-size:.78rem">${u.iss_verificado_em ? new Date(u.iss_verificado_em).toLocaleDateString('pt-BR') : '—'}</td>
+                <td>${u.iss_comprovante_url ? `<a href="${escapeHtml(u.iss_comprovante_url)}" target="_blank" rel="noopener">📄 ver</a>` : '—'}</td>
+                <td><button class="btn btn-${u.iss_em_dia ? 'ghost' : 'primary'} btn-sm" onclick="editarIss('${u.id}')">${u.iss_em_dia ? 'Editar' : 'Verificar'}</button></td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function editarIss(id) {
+    const { data: u } = await db.from('perfis').select('*').eq('id', id).single();
+    const html = `
+        <div style="background:var(--cn-bone);padding:.8rem 1rem;border-radius:8px;margin-bottom:1rem">
+            <strong>${escapeHtml(u.nome)}</strong> · ${escapeHtml(u.area || '')}<br>
+            <span style="font-size:.78rem;color:var(--cn-mute)">${escapeHtml(u.cpf || u.cnpj || '')}</span>
+        </div>
+        <div class="form-group">
+            <label class="check-row" style="display:flex;gap:8px;align-items:center;font-size:.95rem">
+                <input type="checkbox" id="issAtv" ${u.iss_em_dia ? 'checked' : ''} style="width:18px;height:18px">
+                <span><strong>ISS / MEI / DAS em dia</strong> — receberá selo "Fiscalmente verificado" e multiplicador de pontos</span>
+            </label>
+        </div>
+        <div class="form-group">
+            <label>Data da última verificação</label>
+            <input type="date" id="issData" value="${u.iss_verificado_em || new Date().toISOString().slice(0,10)}">
+        </div>
+        <div class="form-group">
+            <label>Comprovante anexado pelo prestador (URL)</label>
+            <input type="text" id="issUrl" value="${escapeHtml(u.iss_comprovante_url || '')}" placeholder="Cole link do PDF/imagem">
+            <p style="font-size:.72rem;color:var(--cn-mute);margin-top:.3rem">Você pode pedir comprovante via WhatsApp e colar o link aqui (Drive, anexo no perfil, etc).</p>
+        </div>
+        <div class="form-group">
+            <label>Observações internas</label>
+            <textarea id="issObs" rows="2">${escapeHtml(u.iss_observacao || '')}</textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarIss('${id}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(`📋 Verificação fiscal — ${u.nome}`, html);
+}
+
+async function salvarIss(id) {
+    const dados = {
+        iss_em_dia: document.getElementById('issAtv').checked,
+        iss_verificado_em: document.getElementById('issData').value || null,
+        iss_comprovante_url: document.getElementById('issUrl').value || null,
+        iss_observacao: document.getElementById('issObs').value || null
+    };
+    try {
+        await db.from('perfis').update(dados).eq('id', id);
+        fecharModal(); toast('✅ Verificação atualizada', 'success'); carregarISS();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 🎁 RESGATES DE VOUCHERS
+// ═══════════════════════════════════════════════════════════════
+async function carregarResgates() {
+    try {
+        const { data } = await db.from('resgates_voucher').select('*, vouchers(titulo, codigo, parceiros(nome))').order('criado_em', { ascending: false });
+        const userIds = [...new Set((data || []).map(r => r.user_id))];
+        const { data: perfis } = await db.from('perfis').select('id, nome, whatsapp').in('id', userIds);
+        const nomes = {}; (perfis || []).forEach(p => nomes[p.id] = p);
+
+        const el = document.getElementById('listaResgates');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum resgate ainda</h3><p>Quando alguém trocar pontos por voucher aparece aqui.</p></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Quando</th><th>Usuário</th><th>Voucher</th><th>Parceiro</th><th>Código</th><th>Pontos</th><th>Status</th><th>Ações</th></tr></thead><tbody>${data.map(r => `
+            <tr>
+                <td style="font-size:.78rem">${new Date(r.criado_em).toLocaleString('pt-BR')}</td>
+                <td>${escapeHtml(nomes[r.user_id]?.nome || '—')}<div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml(nomes[r.user_id]?.whatsapp || '')}</div></td>
+                <td>${escapeHtml(r.vouchers?.titulo || '—')}</td>
+                <td>${escapeHtml(r.vouchers?.parceiros?.nome || '—')}</td>
+                <td><code style="font-size:.82rem;background:var(--cn-bone);padding:3px 6px;border-radius:4px">${r.codigo_unico}</code></td>
+                <td>${r.pontos_gastos} pts</td>
+                <td><span class="status ${r.status==='usado'?'status-aprovado':r.status==='ativo'?'status-pendente':'status-rejeitado'}">${r.status}</span></td>
+                <td>${r.status === 'ativo' ? `<button class="btn btn-success btn-sm" onclick="confirmarUsoVoucher('${r.id}')">✓ Confirmar uso</button>` : ''}</td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function confirmarUsoVoucher(id) {
+    if (!confirm('Confirmar que o parceiro aceitou este voucher?')) return;
+    try {
+        await db.from('resgates_voucher').update({ status: 'usado', usado_em: new Date().toISOString(), parceiro_confirmou_em: new Date().toISOString() }).eq('id', id);
+        toast('✅ Confirmado', 'success'); carregarResgates();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 🎖️ CONQUISTAS / BADGES
+// ═══════════════════════════════════════════════════════════════
+async function carregarConquistas() {
+    try {
+        const { data } = await db.from('conquistas').select('*').order('ordem');
+        const el = document.getElementById('listaConquistas');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhuma conquista cadastrada</h3></div>'; return; }
+
+        // Conta quantos usuários têm cada conquista
+        const { data: conqsUsr } = await db.from('conquistas_usuario').select('conquista_id');
+        const contagem = {};
+        (conqsUsr || []).forEach(c => contagem[c.conquista_id] = (contagem[c.conquista_id] || 0) + 1);
+
+        const raridadeCor = { comum: '#6B7280', rara: '#3B82F6', epica: '#7C3AED', lendaria: '#F59E0B' };
+
+        el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem">${data.map(c => `
+            <div style="background:#fff;border:1.5px solid ${c.ativa ? 'var(--cn-line)' : '#EF4444'};border-radius:12px;padding:1.2rem;${!c.ativa ? 'opacity:.6' : ''}">
+                <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem">
+                    <div style="width:50px;height:50px;background:${c.cor || '#0F5132'};border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0">${c.icone}</div>
+                    <div style="flex:1;min-width:0">
+                        <div style="font-family:var(--cn-font-display);font-weight:700;font-size:.95rem">${escapeHtml(c.nome)}</div>
+                        <div style="font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${raridadeCor[c.raridade]}">${c.raridade}</div>
+                    </div>
+                </div>
+                <div style="font-size:.78rem;color:var(--cn-mute);margin-bottom:.8rem;min-height:30px">${escapeHtml(c.descricao || '')}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:.7rem;border-top:1px solid var(--cn-line)">
+                    <div style="font-size:.78rem">${c.pontos_bonus > 0 ? `+${c.pontos_bonus} pts · ` : ''}${contagem[c.id] || 0} 👤</div>
+                    <div>
+                        <button class="btn btn-ghost btn-sm" onclick="editarConquista('${c.id}')">✏️</button>
+                        <button class="btn btn-danger btn-sm" onclick="excluirConquista('${c.id}')">🗑️</button>
+                    </div>
+                </div>
+            </div>`).join('')}</div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovaConquista(c) {
+    const x = c || { codigo: '', nome: '', descricao: '', icone: '🏆', cor: '#0F5132', raridade: 'comum', pontos_bonus: 0, ordem: 0, ativa: true };
+    const html = `
+        <div class="form-row">
+            <div class="form-group"><label>Nome *</label><input type="text" id="conqNome" value="${escapeHtml(x.nome)}"></div>
+            <div class="form-group"><label>Código único *</label><input type="text" id="conqCod" value="${escapeHtml(x.codigo)}" placeholder="ex: 100_atendimentos" ${x.id ? 'readonly' : ''}></div>
+        </div>
+        <div class="form-group"><label>Descrição</label><textarea id="conqDesc" rows="2">${escapeHtml(x.descricao || '')}</textarea></div>
+        <div class="form-row">
+            <div class="form-group"><label>Ícone (emoji)</label><input type="text" id="conqIco" value="${escapeHtml(x.icone)}" maxlength="3" style="font-size:1.6rem;text-align:center"></div>
+            <div class="form-group"><label>Cor (hex)</label><input type="color" id="conqCor" value="${escapeHtml(x.cor || '#0F5132')}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Raridade</label><select id="conqRar">
+                <option value="comum" ${x.raridade === 'comum' ? 'selected' : ''}>Comum (cinza)</option>
+                <option value="rara" ${x.raridade === 'rara' ? 'selected' : ''}>Rara (azul)</option>
+                <option value="epica" ${x.raridade === 'epica' ? 'selected' : ''}>Épica (roxo)</option>
+                <option value="lendaria" ${x.raridade === 'lendaria' ? 'selected' : ''}>Lendária (dourado)</option>
+            </select></div>
+            <div class="form-group"><label>Pontos bônus</label><input type="number" id="conqPts" value="${x.pontos_bonus || 0}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Ordem</label><input type="number" id="conqOrd" value="${x.ordem || 0}"></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="conqAtv" ${x.ativa !== false ? 'checked' : ''} style="width:auto"> Ativa</label></div>
+        </div>
+        <div style="background:#FEF3C7;padding:.7rem 1rem;border-radius:8px;font-size:.78rem;margin-top:.8rem">
+            ℹ️ <strong>Conquistas automáticas</strong> são atribuídas pelo sistema com base em regras pré-programadas (ex: 100 chamados, ISS em dia, etc). Veja os códigos: <code>primeiro_passo, dez_no_curriculo, meio_centenario, centenario, mil_grau, em_chamas, inabalavel, fiscalmente_em_dia, vianense_de_coracao, andarilho, embaixador, lider_de_torcida</code>. Você pode criar conquistas próprias (manuais) que atribui manualmente.
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarConquista('${x.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(x.id ? 'Editar conquista' : 'Nova conquista', html);
+}
+
+async function editarConquista(id) {
+    const { data } = await db.from('conquistas').select('*').eq('id', id).single();
+    if (data) abrirNovaConquista(data);
+}
+
+async function salvarConquista(id) {
+    const dados = {
+        codigo: document.getElementById('conqCod').value,
+        nome: document.getElementById('conqNome').value,
+        descricao: document.getElementById('conqDesc').value || null,
+        icone: document.getElementById('conqIco').value || '🏆',
+        cor: document.getElementById('conqCor').value,
+        raridade: document.getElementById('conqRar').value,
+        pontos_bonus: parseInt(document.getElementById('conqPts').value) || 0,
+        ordem: parseInt(document.getElementById('conqOrd').value) || 0,
+        ativa: document.getElementById('conqAtv').checked
+    };
+    if (!dados.codigo || !dados.nome) { toast('Código e nome são obrigatórios', 'error'); return; }
+    try {
+        if (id) await db.from('conquistas').update(dados).eq('id', id);
+        else await db.from('conquistas').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarConquistas();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirConquista(id) {
+    if (!confirm('Excluir esta conquista? Todos os usuários que a tinham perderão.')) return;
+    try { await db.from('conquistas').delete().eq('id', id); toast('Excluída', 'success'); carregarConquistas(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 🎲 SORTEIOS MENSAIS
+// ═══════════════════════════════════════════════════════════════
+async function carregarSorteios() {
+    try {
+        const { data } = await db.from('sorteios').select('*').order('data_sorteio', { ascending: false });
+        // Conta cupons por sorteio
+        const ids = (data || []).map(s => s.id);
+        let contagem = {};
+        if (ids.length) {
+            const { data: cupons } = await db.from('cupons_sorteio').select('sorteio_id, user_id').in('sorteio_id', ids);
+            (cupons || []).forEach(c => {
+                if (!contagem[c.sorteio_id]) contagem[c.sorteio_id] = { total: 0, unicos: new Set() };
+                contagem[c.sorteio_id].total++;
+                contagem[c.sorteio_id].unicos.add(c.user_id);
+            });
+        }
+
+        const el = document.getElementById('listaSorteios');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum sorteio criado</h3><p>Crie um sorteio para o mês atual.</p></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Sorteio</th><th>Prêmio</th><th>Data</th><th>Cupons</th><th>Participantes</th><th>Vencedor</th><th>Ações</th></tr></thead><tbody>${data.map(s => `
+            <tr>
+                <td><strong>${escapeHtml(s.titulo)}</strong>${s.descricao ? `<div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml(s.descricao.slice(0, 60))}</div>` : ''}</td>
+                <td>${escapeHtml(s.premio)}</td>
+                <td style="font-size:.82rem">${new Date(s.data_sorteio).toLocaleDateString('pt-BR')}</td>
+                <td>${contagem[s.id]?.total || 0}</td>
+                <td>${contagem[s.id]?.unicos.size || 0}</td>
+                <td>${s.vencedor_nome ? `🏆 <strong>${escapeHtml(s.vencedor_nome)}</strong>` : (s.encerrado ? '— sem cupons' : '—')}</td>
+                <td>
+                    ${!s.encerrado ? `<button class="btn btn-success btn-sm" onclick="executarSorteio('${s.id}','${escapeHtml(s.titulo).replace(/'/g,'')}')">🎲 Sortear</button>` : ''}
+                    <button class="btn btn-ghost btn-sm" onclick="verCupons('${s.id}','${escapeHtml(s.titulo).replace(/'/g,'')}')">📋 Ver cupons</button>
+                    ${!s.encerrado ? `<button class="btn btn-danger btn-sm" onclick="excluirSorteio('${s.id}')">🗑️</button>` : ''}
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovoSorteio() {
+    const proxMes = new Date();
+    proxMes.setMonth(proxMes.getMonth() + 1);
+    const dataDefault = proxMes.toISOString().slice(0, 10);
+    const html = `
+        <div class="form-group"><label>Título do sorteio *</label><input type="text" id="sorTit" placeholder="Ex: Sorteio de Dezembro/2026"></div>
+        <div class="form-group"><label>Prêmio *</label><input type="text" id="sorPrem" placeholder="Ex: R$ 200 em vouchers"></div>
+        <div class="form-group"><label>Descrição</label><textarea id="sorDesc" rows="2" placeholder="Regras, restrições, etc."></textarea></div>
+        <div class="form-group"><label>Data do sorteio *</label><input type="date" id="sorData" value="${dataDefault}"></div>
+        <div class="form-group">
+            <label>Imagem do prêmio (opcional)</label>
+            <input type="hidden" id="sorImg">
+            <div data-conecta-upload data-target="#sorImg" data-folder="sorteios" data-label="Imagem do prêmio" data-resize-w="800" data-resize-h="500" data-fit="cover"></div>
+        </div>
+        <div style="background:#FEF3C7;padding:.7rem 1rem;border-radius:8px;font-size:.78rem">
+            ℹ️ Cada chamado concluído enquanto este sorteio estiver ativo gera <strong>1 cupom</strong> para o solicitante. Quanto mais a pessoa usa a plataforma, mais chances tem.
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarSorteio()">💾 Criar sorteio</button>
+        </div>`;
+    abrirModal('Novo sorteio mensal', html);
+}
+
+async function salvarSorteio() {
+    const dados = {
+        titulo: document.getElementById('sorTit').value,
+        premio: document.getElementById('sorPrem').value,
+        descricao: document.getElementById('sorDesc').value || null,
+        data_sorteio: document.getElementById('sorData').value,
+        imagem_url: document.getElementById('sorImg').value || null
+    };
+    if (!dados.titulo || !dados.premio || !dados.data_sorteio) { toast('Título, prêmio e data são obrigatórios', 'error'); return; }
+    try {
+        await db.from('sorteios').insert([dados]);
+        fecharModal(); toast('✅ Sorteio criado!', 'success'); carregarSorteios();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function executarSorteio(sorteioId, titulo) {
+    if (!confirm(`Realizar o sorteio "${titulo}" agora? Esta ação é definitiva.`)) return;
+    try {
+        const { data: vencedorId } = await db.rpc('realizar_sorteio', { p_sorteio: sorteioId });
+        if (!vencedorId) {
+            toast('⚠️ Nenhum cupom encontrado. Sorteio encerrado sem vencedor.', 'error');
+            await db.from('sorteios').update({ encerrado: true }).eq('id', sorteioId);
+        } else {
+            // Notifica no mural
+            const { data: perf } = await db.from('perfis').select('nome').eq('id', vencedorId).single();
+            await db.from('mural_eventos').insert([{
+                user_id: vencedorId,
+                tipo: 'sorteio_vencedor',
+                titulo: `Ganhou o sorteio "${titulo}"`,
+                detalhe: `${perf?.nome || 'Usuário'} foi o sorteado!`,
+                icone: '🎉',
+                cor: '#FFB81C'
+            }]);
+            toast(`🎉 Vencedor: ${perf?.nome || vencedorId}`, 'success');
+        }
+        carregarSorteios();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function verCupons(sorteioId, titulo) {
+    const { data } = await db.from('cupons_sorteio').select('*, perfis:user_id(nome, whatsapp)').eq('sorteio_id', sorteioId).order('criado_em', { ascending: false });
+    // Agrupa por usuário
+    const grupos = {};
+    (data || []).forEach(c => {
+        const id = c.user_id;
+        if (!grupos[id]) grupos[id] = { nome: c.perfis?.nome || id.slice(0, 8), whatsapp: c.perfis?.whatsapp, cupons: [] };
+        grupos[id].cupons.push(c);
+    });
+    const lista = Object.values(grupos).sort((a, b) => b.cupons.length - a.cupons.length);
+
+    const html = `
+        <p style="color:var(--cn-mute);font-size:.85rem;margin-bottom:1rem"><strong>${data?.length || 0}</strong> cupons emitidos para <strong>${lista.length}</strong> participantes únicos.</p>
+        ${lista.length === 0 ? '<p style="color:var(--cn-mute)">Nenhum cupom ainda. Conclua chamados pra gerar cupons.</p>' : ''}
+        <div style="max-height:400px;overflow-y:auto">
+            ${lista.map((g, i) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem .9rem;border-bottom:1px solid var(--cn-line);font-size:.88rem">
+                    <div>
+                        <strong>${i+1}. ${escapeHtml(g.nome)}</strong>
+                        ${g.whatsapp ? `<div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml(g.whatsapp)}</div>` : ''}
+                    </div>
+                    <div style="font-family:var(--cn-font-display);font-weight:700;color:var(--cn-primary)">${g.cupons.length} ${g.cupons.length === 1 ? 'cupom' : 'cupons'}</div>
+                </div>
+            `).join('')}
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-primary" onclick="fecharModal()">Fechar</button>
+        </div>`;
+    abrirModal(`📋 Cupons — ${titulo}`, html);
+}
+
+async function excluirSorteio(id) {
+    if (!confirm('Excluir sorteio? Todos os cupons emitidos serão apagados.')) return;
+    try { await db.from('sorteios').delete().eq('id', id); toast('Excluído', 'success'); carregarSorteios(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ USUÁRIOS ═══
+let filtroTipo = '';
+async function carregarUsuarios() {
+    try {
+        const { data } = await db.from('perfis').select('*').order('criado_em', { ascending: false });
+        usuariosCache = data || [];
+        renderUsuarios();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function filtrarUsuarios(t, btn) {
+    filtroTipo = t;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderUsuarios();
+}
+
+function renderUsuarios() {
+    const data = filtroTipo ? usuariosCache.filter(u => u.tipo_perfil === filtroTipo) : usuariosCache;
+    const el = document.getElementById('lista-usuarios');
+    if (!data.length) { el.innerHTML = '<div class="empty"><h3>Nenhum usuário</h3></div>'; return; }
+    const tipoLbl = { pessoa_fisica: 'Cidadão', autonomo: 'Autônomo', empresa: 'Empresa', parceiro: 'Parceiro' };
+    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>CPF/CNPJ</th><th>Contato</th><th>Cidade</th><th>Status</th><th>Ações</th></tr></thead><tbody>${data.map(u => `
+        <tr>
+            <td><strong>${escapeHtml(u.nome)}</strong><div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml(u.email || '')}</div></td>
+            <td>${tipoLbl[u.tipo_perfil] || '—'}</td>
+            <td style="font-size:.78rem">${escapeHtml(u.cpf || u.cnpj || '—')}</td>
+            <td style="font-size:.78rem">${escapeHtml(u.whatsapp || '—')}</td>
+            <td>${escapeHtml(u.bairro || '')}, ${escapeHtml(u.cidade || '')}</td>
+            <td><span class="status ${u.bloqueado ? 'status-rejeitado' : 'status-aprovado'}">${u.bloqueado ? 'Bloqueado' : 'Ativo'}</span></td>
+            <td>
+                <a href="usuario.html?id=${u.id}" target="_blank" class="btn btn-ghost btn-sm">👁️</a>
+                <button class="btn btn-ghost btn-sm" onclick="editarUsuario('${u.id}')">✏️</button>
+                <button class="btn btn-${u.bloqueado ? 'success' : 'danger'} btn-sm" onclick="toggleBloqueio('${u.id}', ${!u.bloqueado})">${u.bloqueado ? '✓ Desbloquear' : '🚫 Bloquear'}</button>
+            </td>
+        </tr>`).join('')}</tbody></table></div>`;
+}
+
+async function editarUsuario(id) {
+    const { data: u } = await db.from('perfis').select('*').eq('id', id).single();
+    if (!u) return;
+    const html = `
+        <div class="form-row">
+            <div class="form-group"><label>Nome</label><input type="text" id="uNome" value="${escapeHtml(u.nome || '')}"></div>
+            <div class="form-group"><label>E-mail</label><input type="email" id="uEmail" value="${escapeHtml(u.email || '')}" readonly></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>WhatsApp</label><input type="text" id="uWpp" value="${escapeHtml(u.whatsapp || '')}"></div>
+            <div class="form-group"><label>Telefone</label><input type="text" id="uTel" value="${escapeHtml(u.telefone || '')}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>CPF</label><input type="text" id="uCpf" value="${escapeHtml(u.cpf || '')}"></div>
+            <div class="form-group"><label>CNPJ</label><input type="text" id="uCnpj" value="${escapeHtml(u.cnpj || '')}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Cidade</label><input type="text" id="uCid" value="${escapeHtml(u.cidade || '')}"></div>
+            <div class="form-group"><label>Bairro</label><input type="text" id="uBai" value="${escapeHtml(u.bairro || '')}"></div>
+        </div>
+        <div class="form-group"><label>Endereço</label><input type="text" id="uEnd" value="${escapeHtml(u.endereco || '')}"></div>
+        <div class="form-group"><label>Área de atuação</label><input type="text" id="uArea" value="${escapeHtml(u.area || '')}"></div>
+        <div class="form-group"><label>Tipo de perfil</label><select id="uTipo">
+            <option value="pessoa_fisica" ${u.tipo_perfil==='pessoa_fisica'?'selected':''}>Cidadão</option>
+            <option value="autonomo" ${u.tipo_perfil==='autonomo'?'selected':''}>Autônomo</option>
+            <option value="empresa" ${u.tipo_perfil==='empresa'?'selected':''}>Empresa</option>
+            <option value="parceiro" ${u.tipo_perfil==='parceiro'?'selected':''}>Parceiro</option>
+        </select></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarUsuario('${id}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(`Editar: ${u.nome}`, html);
+}
+
+async function salvarUsuario(id) {
+    const dados = {
+        nome: document.getElementById('uNome').value,
+        whatsapp: document.getElementById('uWpp').value,
+        telefone: document.getElementById('uTel').value || null,
+        cpf: document.getElementById('uCpf').value || null,
+        cnpj: document.getElementById('uCnpj').value || null,
+        cidade: document.getElementById('uCid').value,
+        bairro: document.getElementById('uBai').value || null,
+        endereco: document.getElementById('uEnd').value || null,
+        area: document.getElementById('uArea').value || null,
+        tipo_perfil: document.getElementById('uTipo').value
+    };
+    try {
+        await db.from('perfis').update(dados).eq('id', id);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarUsuarios();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function toggleBloqueio(id, bloquear) {
+    if (!confirm(bloquear ? 'Bloquear este usuário?' : 'Desbloquear este usuário?')) return;
+    try {
+        await db.from('perfis').update({ bloqueado: bloquear }).eq('id', id);
+        toast(bloquear ? '🚫 Bloqueado' : '✓ Desbloqueado', 'success');
+        carregarUsuarios();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ UTILS ═══
+function escapeHtml(s) {
+    return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ═══ INIT ═══
+(async () => {
+    const ok = await checarAcesso();
+    if (ok) {
+        carregarDashboard();
     }
 })();
+</script>
+</body>
+</html>
