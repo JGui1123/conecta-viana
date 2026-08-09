@@ -29,6 +29,7 @@
         .modal-box { background: var(--cn-paper); border-radius: 16px; max-width: 500px; width: 100%; padding: 2rem; box-shadow: 0 20px 60px rgba(10,22,40,.3); text-align: center; }
         .modal-box h3 { font-family: var(--cn-font-display); margin-bottom: 1rem; }
         .pix-chave { background: #f1f5f9; padding: .6rem; border-radius: 8px; font-weight: 600; user-select: all; }
+        .empty-state { grid-column: 1/-1; text-align: center; padding: 4rem 1rem; color: var(--cn-mute); }
         @media (max-width: 900px) { .nav-links { display: none; } }
     </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -67,19 +68,18 @@
     let cursosData = [];
 
     async function carregar() {
-        const { data } = await db.from('cursos').select('*').eq('ativo', true).order('criado_em', { ascending: false });
+        // CORRIGIDO: a coluna certa é "publicado", não "ativo" (que não existe na tabela cursos)
+        const { data, error } = await db.from('cursos')
+            .select('*')
+            .eq('publicado', true)
+            .order('criado_em', { ascending: false });
 
-        // FALLBACK DEMO — usa cursos de demonstração se o banco estiver vazio
-        cursosData = (data && data.length) ? data : [
-            { id:'c1', nome:'Empreender no Maranhão · MEI sem complicação', categoria:'Empreendedorismo · SEBRAE', gratis:true, preco:0, descricao:'Como abrir seu MEI, emitir notas e crescer como microempreendedor.', imagens:['https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&q=80'] },
-            { id:'c2', nome:'Atendimento ao Cliente · Encantando seu público', categoria:'Vendas', gratis:true, preco:0, descricao:'Técnicas de atendimento presencial, telefônico e por WhatsApp.', imagens:['https://images.unsplash.com/photo-1556745757-8d76bdb6984b?w=800&q=80'] },
-            { id:'c3', nome:'Excel Básico para o Trabalho', categoria:'Tecnologia', gratis:true, preco:0, descricao:'Planilhas, fórmulas simples, gráficos. Sem mistério, do zero.', imagens:['https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&q=80'] },
-            { id:'c4', nome:'Marketing Digital para Pequenos Negócios', categoria:'Marketing', gratis:false, preco:49.90, descricao:'Instagram, WhatsApp Business, anúncios pagos baratos. Resultado real.', imagens:['https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&q=80'] },
-            { id:'c5', nome:'Instalação Elétrica Residencial · NR-10', categoria:'Construção', gratis:false, preco:79.90, descricao:'Capacitação básica em elétrica predial. Certificado incluso.', imagens:['https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=800&q=80'] },
-            { id:'c6', nome:'Manicure Profissional · Do básico ao avançado', categoria:'Beleza', gratis:false, preco:99.90, descricao:'Esmaltação, francesinha, alongamento. Aulas práticas em vídeo.', imagens:['https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=800&q=80'] },
-            { id:'c7', nome:'LGPD para Pequenos Negócios', categoria:'Jurídico', gratis:true, preco:0, descricao:'Adeque seu negócio à lei sem precisar de advogado. Modelos prontos.', imagens:['https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&q=80'] },
-            { id:'c8', nome:'Confeitaria Caseira para Renda Extra', categoria:'Gastronomia', gratis:false, preco:59.90, descricao:'Bolo de pote, brigadeiro gourmet, sobremesas para vender. Receitas testadas.', imagens:['https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80'] }
-        ];
+        if (error) {
+            console.error('Erro ao carregar cursos:', error.message);
+        }
+
+        // Sem fallback fake — mostra o que realmente existe no banco (ou vazio, de verdade)
+        cursosData = data || [];
         renderizar();
     }
     carregar();
@@ -87,19 +87,21 @@
     function renderizar() {
         const grid = document.getElementById('cursosGrid');
         if (!cursosData.length) {
-            grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:3rem;">Nenhum curso disponível no momento.</p>';
+            grid.innerHTML = '<div class="empty-state">Nenhum curso disponível no momento. Volte em breve!</div>';
             return;
         }
         grid.innerHTML = cursosData.map(c => {
             const thumbUrl = (c.imagens && c.imagens.length > 0) ? c.imagens[0] : '';
+            const preco = parseFloat(c.preco) || 0;
             return `<div class="curso-card">
                 <div class="curso-thumb" style="background-image:url('${thumbUrl}')">${!thumbUrl ? '🎓' : ''}<span class="curso-badge ${c.gratis ? 'cb-gratis' : 'cb-pago'}">${c.gratis ? 'Grátis' : 'Pago'}</span></div>
                 <div class="curso-body">
-                    <div class="curso-cat">${c.categoria}</div>
+                    <div class="curso-cat">${c.categoria || ''}</div>
                     <div class="curso-nome">${c.nome}</div>
+                    <div class="curso-desc">${c.descricao || ''}</div>
                     <div class="curso-footer">
-                        <div class="curso-preco">${c.gratis ? 'Grátis' : 'R$ ' + (c.preco || 0).toFixed(2)}</div>
-                        <button class="btn-matricula" onclick="matricular(${c.id})">${c.gratis ? 'Acessar agora' : 'Matricular-se'}</button>
+                        <div class="curso-preco">${c.gratis ? 'Grátis' : 'R$ ' + preco.toFixed(2)}</div>
+                        <button class="btn-matricula" onclick="matricular('${c.id}')">${c.gratis ? 'Acessar agora' : 'Matricular-se'}</button>
                     </div>
                 </div>
             </div>`;
@@ -119,9 +121,9 @@
         if (curso.gratis) {
             // Insere matrícula e redireciona para a primeira aula
             try { await db.from('matriculas').upsert({ user_id: session.user.id, curso_id: cursoId }, { onConflict: 'user_id,curso_id' }); } catch (_) {}
-            window.location.href = `curso-aula.html?curso=${curso.slug || cursoId}`;
+            window.location.href = `curso-aula.html?curso=${cursoId}`;
         } else {
-            document.getElementById('pixValor').textContent = `R$ ${curso.preco.toFixed(2)}`;
+            document.getElementById('pixValor').textContent = `R$ ${parseFloat(curso.preco).toFixed(2)}`;
             document.getElementById('modalTitulo').textContent = `Curso: ${curso.nome}`;
             document.getElementById('btnNotificar').onclick = async () => {
                 await db.from('matriculas').insert({ user_id: session.user.id, curso_id: cursoId, status: 'pendente_pagamento' });
