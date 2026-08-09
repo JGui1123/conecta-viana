@@ -150,6 +150,8 @@ tr:hover td { background: var(--cn-bone); }
             <button class="nav-item" onclick="showTab('aprov-vagas',this)">💼 Vagas <span class="badge-count" id="bcVagas">0</span></button>
             <button class="nav-item" onclick="showTab('aprov-produtos',this)">🔧 Serviços <span class="badge-count" id="bcProdutos">0</span></button>
             <button class="nav-item" onclick="showTab('aprov-parceiros',this)">🏢 Parceiros <span class="badge-count" id="bcParceiros">0</span></button>
+            <button class="nav-item" onclick="showTab('aprov-cursos',this)">🎓 Cursos <span class="badge-count" id="bcCursos">0</span></button>
+            <button class="nav-item" onclick="showTab('aprov-matriculas',this)">💳 Pagamentos de curso <span class="badge-count" id="bcMatriculas">0</span></button>
             <button class="nav-item" onclick="showTab('aprov-comentarios',this)">💬 Comentários <span class="badge-count" id="bcComentarios">0</span></button>
             <button class="nav-item" onclick="showTab('chamados',this)">🛎️ Chamados</button>
             <button class="nav-item" onclick="showTab('reclamacoes',this)">⚠️ Reclamações <span class="badge-count" id="bcReclam">0</span></button>
@@ -494,6 +496,8 @@ tr:hover td { background: var(--cn-bone); }
         <section class="section" id="section-aprov-vagas"><h1 class="page-title">💼 Vagas pendentes</h1><p class="page-sub">Vagas aguardando aprovação.</p><div id="lista-aprov-vagas"></div></section>
         <section class="section" id="section-aprov-produtos"><h1 class="page-title">🔧 Serviços pendentes</h1><p class="page-sub">Serviços aguardando aprovação.</p><div id="lista-aprov-produtos"></div></section>
         <section class="section" id="section-aprov-parceiros"><h1 class="page-title">🏢 Parceiros pendentes</h1><p class="page-sub">Estabelecimentos aguardando aprovação.</p><div id="lista-aprov-parceiros"></div></section>
+        <section class="section" id="section-aprov-cursos"><h1 class="page-title">🎓 Cursos pendentes</h1><p class="page-sub">Cursos enviados por usuários, aguardando publicação.</p><div id="lista-aprov-cursos"></div></section>
+        <section class="section" id="section-aprov-matriculas"><h1 class="page-title">💳 Pagamentos de curso pendentes</h1><p class="page-sub">Usuários que registraram pagamento PIX de um curso pago e aguardam confirmação manual.</p><div id="lista-aprov-matriculas"></div></section>
         <section class="section" id="section-aprov-comentarios"><h1 class="page-title">💬 Comentários para moderar</h1><p class="page-sub">Comentários em perfis aguardando aprovação.</p><div id="lista-comentarios"></div></section>
 
         <!-- CHAMADOS -->
@@ -631,6 +635,8 @@ const loaders = {
     'aprov-vagas': carregarAprovVagas,
     'aprov-produtos': carregarAprovProdutos,
     'aprov-parceiros': carregarAprovParceiros,
+    'aprov-cursos': carregarAprovCursos,
+    'aprov-matriculas': carregarAprovMatriculas,
     'aprov-comentarios': carregarAprovComentarios,
     'chamados': carregarChamados,
     'reclamacoes': carregarReclamacoes,
@@ -704,6 +710,8 @@ async function atualizarBadges() {
         { id: 'bcVagas', q: db.from('vagas').select('*', { count: 'exact', head: true }).eq('aprovada', false).eq('ativa', true) },
         { id: 'bcProdutos', q: db.from('produtos').select('*', { count: 'exact', head: true }).eq('aprovado', false).eq('ativo', true) },
         { id: 'bcParceiros', q: db.from('parceiros').select('*', { count: 'exact', head: true }).eq('aprovado', false).eq('ativo', true) },
+        { id: 'bcCursos', q: db.from('cursos').select('*', { count: 'exact', head: true }).eq('publicado', false) },
+        { id: 'bcMatriculas', q: db.from('matriculas').select('*', { count: 'exact', head: true }).eq('status', 'pendente_pagamento') },
         { id: 'bcComentarios', q: db.from('comentarios_perfil').select('*', { count: 'exact', head: true }).eq('aprovado', false).eq('rejeitado', false) },
         { id: 'bcReclam', q: db.from('reclamacoes').select('*', { count: 'exact', head: true }).eq('status', 'em_analise') }
     ];
@@ -909,6 +917,83 @@ async function aprovarParceiro(id, aprovar) {
         else await db.from('parceiros').update({ ativo: false }).eq('id', id);
         toast(aprovar ? '✅ Aprovado' : '❌ Recusado', 'success');
         carregarAprovParceiros();
+        atualizarBadges();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ APROVAÇÃO DE CURSOS ENVIADOS POR USUÁRIOS ═══
+async function carregarAprovCursos() {
+    try {
+        const { data } = await db.from('cursos')
+            .select('*, perfis:user_id(nome, whatsapp)')
+            .eq('publicado', false)
+            .order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-aprov-cursos');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum curso pendente</h3></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Curso</th><th>Enviado por</th><th>Categoria</th><th>Preço</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
+            <tr>
+                <td><strong>${escapeHtml(c.nome)}</strong><div style="color:var(--cn-mute);font-size:.78rem;margin-top:2px">${escapeHtml((c.descricao || '').slice(0,90))}${(c.descricao||'').length>90?'…':''}</div></td>
+                <td>${c.perfis?.nome ? escapeHtml(c.perfis.nome) + (c.perfis.whatsapp ? `<div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml(c.perfis.whatsapp)}</div>` : '') : '<span style="color:var(--cn-mute)">Admin</span>'}</td>
+                <td>${escapeHtml(c.categoria || '—')}</td>
+                <td>${c.gratis ? 'Grátis' : 'R$ ' + parseFloat(c.preco || 0).toFixed(2)}</td>
+                <td>
+                    <button class="btn btn-ghost btn-sm" onclick="editarCurso('${c.id}')">✏️ Revisar</button>
+                    <button class="btn btn-success btn-sm" onclick="aprovarCurso('${c.id}', true)">✅ Aprovar</button>
+                    <button class="btn btn-danger btn-sm" onclick="aprovarCurso('${c.id}', false)">❌ Recusar</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function aprovarCurso(id, aprovar) {
+    try {
+        if (aprovar) {
+            await db.from('cursos').update({ publicado: true }).eq('id', id);
+            toast('✅ Curso aprovado e publicado', 'success');
+        } else {
+            if (!confirm('Recusar e excluir este curso enviado?')) return;
+            await db.from('cursos').delete().eq('id', id);
+            toast('❌ Curso recusado e removido', 'success');
+        }
+        carregarAprovCursos();
+        atualizarBadges();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+// ═══ APROVAÇÃO DE PAGAMENTOS DE CURSO (MATRÍCULAS) ═══
+async function carregarAprovMatriculas() {
+    try {
+        const { data } = await db.from('matriculas')
+            .select('*, cursos(nome, preco), perfis:user_id(nome, whatsapp)')
+            .eq('status', 'pendente_pagamento')
+            .order('criado_em', { ascending: false });
+        const el = document.getElementById('lista-aprov-matriculas');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhum pagamento pendente</h3><p>Quando alguém registrar um pagamento PIX de curso pago, aparece aqui.</p></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Aluno</th><th>Curso</th><th>Valor</th><th>Data do registro</th><th>Ações</th></tr></thead><tbody>${data.map(m => `
+            <tr>
+                <td><strong>${escapeHtml(m.perfis?.nome || '—')}</strong>${m.perfis?.whatsapp ? `<div style="font-size:.78rem;color:var(--cn-mute)">${escapeHtml(m.perfis.whatsapp)}</div>` : ''}</td>
+                <td>${escapeHtml(m.cursos?.nome || '—')}</td>
+                <td>R$ ${parseFloat(m.cursos?.preco || 0).toFixed(2)}</td>
+                <td style="font-size:.78rem">${new Date(m.criado_em).toLocaleString('pt-BR')}</td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="aprovarMatricula('${m.id}', true)">✅ Confirmar pagamento</button>
+                    <button class="btn btn-danger btn-sm" onclick="aprovarMatricula('${m.id}', false)">❌ Recusar</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function aprovarMatricula(id, aprovar) {
+    try {
+        if (aprovar) {
+            await db.from('matriculas').update({ status: 'ativo' }).eq('id', id);
+            toast('✅ Pagamento confirmado — aluno liberado no curso', 'success');
+        } else {
+            if (!confirm('Recusar este pagamento? A matrícula será removida e o aluno precisará registrar de novo.')) return;
+            await db.from('matriculas').delete().eq('id', id);
+            toast('❌ Pagamento recusado', 'success');
+        }
+        carregarAprovMatriculas();
         atualizarBadges();
     } catch (e) { toast('Erro: ' + e.message, 'error'); }
 }
