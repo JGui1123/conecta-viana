@@ -50,6 +50,8 @@ ul { padding-left: 0; }
 .cham-orc { font-family: var(--cn-font-display); font-weight: 700; color: var(--cn-ink); font-size: .95rem; }
 .btn-cham-action { background: var(--cn-primary); color: #fff; padding: .55rem 1.1rem; border-radius: 8px; border: none; font-size: .82rem; font-weight: 600; cursor: pointer; font-family: var(--cn-font-body); transition: .2s; text-decoration: none; }
 .btn-cham-action:hover { background: var(--cn-primary-d); }
+.empty-state { grid-column: 1/-1; text-align: center; padding: 4rem 1rem; color: var(--cn-mute); }
+.empty-state a { color: var(--cn-primary); font-weight: 600; text-decoration: none; }
 
 .modal-overlay { position: fixed; inset: 0; background: rgba(10,22,40,.65); z-index: 500; display: none; align-items: center; justify-content: center; padding: 1.5rem; backdrop-filter: blur(4px); }
 .modal-overlay.show { display: flex; }
@@ -130,28 +132,16 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let chamadosData = [];
 let filtroAtivo = '';
 
-const DEMO = [
-    { id:'ch1', titulo:'Vazamento embaixo da pia da cozinha', descricao:'Vaza desde ontem. Já fechei o registro mas preciso resolver hoje porque a água fica fechada na casa toda.', categoria:'Hidráulica', cidade:'Viana', bairro:'Centro', urgencia:'alta', orcamento:'Até R$ 200', solicitante:'Marlene S.', criado_em:'2026-05-20T14:30:00' },
-    { id:'ch2', titulo:'Instalação de chuveiro elétrico novo', descricao:'Comprei chuveiro novo e preciso de eletricista pra instalar com o fio mais grosso. Já tenho o disjuntor separado.', categoria:'Elétrica', cidade:'Viana', bairro:'Maracu', urgencia:'media', orcamento:'A combinar', solicitante:'Roberto F.', criado_em:'2026-05-20T13:15:00' },
-    { id:'ch3', titulo:'Faxina pesada após reforma', descricao:'Casa de 3 quartos, acabou a reforma e ficou muito pó e respingo de massa corrida. Preciso de 2 diaristas.', categoria:'Limpeza', cidade:'Viana', bairro:'Trizidela', urgencia:'baixa', orcamento:'R$ 300 (1 dia)', solicitante:'Ana Paula M.', criado_em:'2026-05-20T11:00:00' },
-    { id:'ch4', titulo:'Aula particular de matemática (8ª ano)', descricao:'Filha tem prova quinta. Conteúdo: equação de 2º grau. Procuro alguém pra 4 encontros de 1h.', categoria:'Educação', cidade:'Viana', bairro:'Centro', urgencia:'media', orcamento:'R$ 50/aula', solicitante:'Cleide R.', criado_em:'2026-05-20T10:30:00' },
-    { id:'ch5', titulo:'Banho e tosa em cachorro grande', descricao:'Labrador, calmo. Preferência por atendimento em casa porque ele estranha pet shop.', categoria:'Pet', cidade:'Viana', bairro:'Centro', urgencia:'baixa', orcamento:'Até R$ 100', solicitante:'Lucas P.', criado_em:'2026-05-20T09:45:00' },
-    { id:'ch6', titulo:'Pintar parede da sala (uma parede só)', descricao:'Já tenho a tinta. Parede de mais ou menos 4 metros. Quero alguém pra fazer no sábado.', categoria:'Construção', cidade:'Viana', bairro:'Maracu', urgencia:'baixa', orcamento:'R$ 150', solicitante:'Davi A.', criado_em:'2026-05-20T08:30:00' },
-    { id:'ch7', titulo:'Manicure no dia do casamento', descricao:'Casamento sábado às 17h. Preciso de manicure que atenda em casa pela manhã. Pé e mão.', categoria:'Beleza', cidade:'Viana', bairro:'Trizidela', urgencia:'media', orcamento:'R$ 80', solicitante:'Patrícia L.', criado_em:'2026-05-19T18:00:00' },
-    { id:'ch8', titulo:'Conserto de geladeira (não gela)', descricao:'Geladeira parou de gelar há 2 dias. Marca Consul, 3 anos de uso. Faz barulho normal.', categoria:'Outros', cidade:'Viana', bairro:'Centro', urgencia:'alta', orcamento:'A combinar', solicitante:'Sueli C.', criado_em:'2026-05-19T16:30:00' },
-    { id:'ch9', titulo:'Instalação de ventilador de teto', descricao:'Tenho 2 ventiladores pra instalar (sala e quarto). A fiação já passou pelo teto, só falta instalar e ligar.', categoria:'Elétrica', cidade:'Viana', bairro:'Maracu', urgencia:'baixa', orcamento:'R$ 120 cada', solicitante:'Edson B.', criado_em:'2026-05-19T14:00:00' },
-    { id:'ch10', titulo:'Marido de aluguel — vários reparos', descricao:'Tomada solta, dobradiça do guarda-roupa, vaso entupido. Pago a hora, prefiro alguém versátil.', categoria:'Outros', cidade:'Viana', bairro:'Centro', urgencia:'media', orcamento:'R$ 50/hora', solicitante:'Rosana T.', criado_em:'2026-05-19T11:20:00' },
-    { id:'ch11', titulo:'Costureira pra ajustar vestido', descricao:'Vestido de festa preciso ajustar no busto e na bainha. Tenho a peça pronta. Pra usar sexta.', categoria:'Outros', cidade:'Viana', bairro:'Trizidela', urgencia:'media', orcamento:'R$ 70', solicitante:'Fernanda V.', criado_em:'2026-05-19T09:30:00' },
-    { id:'ch12', titulo:'Pedreiro pra fazer um portão lateral', descricao:'Pequena obra: assentamento de portão lateral com 1 metro de altura. Material já comprado.', categoria:'Construção', cidade:'Viana', bairro:'Maracu', urgencia:'baixa', orcamento:'R$ 250', solicitante:'Antônio O.', criado_em:'2026-05-18T15:00:00' }
-];
-
 async function carregar() {
-    try {
-        const { data } = await db.from('chamados').select('*').eq('status', 'aberto').order('criado_em', { ascending: false });
-        chamadosData = (data && data.length) ? data : DEMO;
-    } catch(e) {
-        chamadosData = DEMO;
-    }
+    const { data, error } = await db.from('chamados')
+        .select('*')
+        .eq('status', 'aberto')
+        .order('criado_em', { ascending: false });
+
+    if (error) console.error('Erro ao carregar chamados:', error.message);
+
+    // Sem fallback de demonstração — mostra os dados reais, mesmo que vazio
+    chamadosData = data || [];
     renderizar();
 }
 carregar();
@@ -177,56 +167,62 @@ function renderizar() {
     const list = document.getElementById('chamadosList');
     const filtrados = filtroAtivo ? chamadosData.filter(c => c.categoria === filtroAtivo) : chamadosData;
     if (!filtrados.length) {
-        list.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--cn-mute)">Nenhum chamado aberto nessa categoria.</p>';
+        list.innerHTML = `<div class="empty-state">
+            <p>${filtroAtivo ? 'Nenhum chamado aberto nessa categoria no momento.' : 'Nenhum chamado aberto no momento.'}</p>
+            <p style="margin-top:.5rem"><a href="abrir-chamado.html">Seja o primeiro a abrir um chamado →</a></p>
+        </div>`;
         return;
     }
     list.innerHTML = filtrados.map(c => `
         <div class="cham-card">
             <div class="cham-row">
-                <span class="cham-cat">${c.categoria}</span>
+                <span class="cham-cat">${escapeHtml(c.categoria)}</span>
                 <span class="cham-urgencia urg-${c.urgencia}">${c.urgencia === 'alta' ? '🔥 Urgente' : c.urgencia === 'media' ? '⏰ Média' : '🟢 Tranquilo'}</span>
             </div>
-            <h3 class="cham-titulo">${c.titulo}</h3>
-            <p class="cham-desc">${c.descricao}</p>
+            <h3 class="cham-titulo">${escapeHtml(c.titulo)}</h3>
+            <p class="cham-desc">${escapeHtml(c.descricao)}</p>
             <div class="cham-meta">
-                <span>📍 ${c.bairro}, ${c.cidade}</span>
-                <span>👤 ${c.solicitante}</span>
+                <span>📍 ${escapeHtml(c.bairro)}, ${escapeHtml(c.cidade)}</span>
+                <span>👤 ${escapeHtml(c.solicitante)}</span>
                 <span>🕐 ${tempoRelativo(c.criado_em)}</span>
             </div>
             <div class="cham-footer">
-                <div class="cham-orc">${c.orcamento}</div>
-                <button class="btn-cham-action" onclick='aceitar(${JSON.stringify(c).replace(/'/g, "&apos;")})'>Aceitar chamado →</button>
+                <div class="cham-orc">${escapeHtml(c.orcamento)}</div>
+                <button class="btn-cham-action" onclick="aceitar('${c.id}')">Aceitar chamado →</button>
             </div>
         </div>
     `).join('');
 }
 
-function aceitar(c) {
+function escapeHtml(s) {
+    return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function aceitar(chamadoId) {
+    const c = chamadosData.find(x => x.id === chamadoId);
+    if (!c) return;
+
     document.getElementById('modalTitulo').textContent = c.titulo;
     document.getElementById('modalSub').textContent = `Ao manifestar interesse neste chamado, a administração da Conecta avaliará e poderá atribuí-lo a você. A comunicação é feita pela plataforma.`;
     document.getElementById('modalDetalhes').innerHTML = `
-        <div><strong>${c.categoria}</strong> · ${c.bairro}, ${c.cidade}</div>
-        <div style="margin-top:.4rem;color:var(--cn-mute)">${c.descricao}</div>
-        <div style="margin-top:.6rem"><strong>Orçamento:</strong> ${c.orcamento}</div>
+        <div><strong>${escapeHtml(c.categoria)}</strong> · ${escapeHtml(c.bairro)}, ${escapeHtml(c.cidade)}</div>
+        <div style="margin-top:.4rem;color:var(--cn-mute)">${escapeHtml(c.descricao)}</div>
+        <div style="margin-top:.6rem"><strong>Orçamento:</strong> ${escapeHtml(c.orcamento)}</div>
     `;
     document.getElementById('btnContato').onclick = async () => {
-        try {
-            const { data: { session } } = await db.auth.getSession();
-            if (!session) {
-                alert('Para manifestar interesse, você precisa estar logado.\nEntre como Autônomo ou Empresa.');
-                window.location.href = 'login.html';
-                return;
-            }
-            // Registra interesse no banco (tabela interesses_chamados)
-            try {
-                await db.from('interesses_chamados').insert([{ chamado_id: c.id, prestador_id: session.user.id }]);
-            } catch (_) {}
-            alert('✅ Interesse registrado!\n\nA administração da Conecta analisará e, se aprovado, atribuirá o chamado a você. Você receberá notificação no seu painel.');
-            fecharModal();
-        } catch (err) {
-            alert('Interesse registrado em modo demonstração. A administração entrará em contato.');
-            fecharModal();
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) {
+            alert('Para manifestar interesse, você precisa estar logado.\nEntre como Autônomo ou Empresa.');
+            window.location.href = 'login.html';
+            return;
         }
+        const { error } = await db.from('interesses_chamados').insert([{ chamado_id: c.id, prestador_id: session.user.id }]);
+        if (error) {
+            alert('❌ Não foi possível registrar seu interesse: ' + error.message);
+            return;
+        }
+        alert('✅ Interesse registrado!\n\nA administração da Conecta analisará e, se aprovado, atribuirá o chamado a você. Você receberá notificação no seu painel.');
+        fecharModal();
     };
     document.getElementById('modalAceitar').classList.add('show');
 }
