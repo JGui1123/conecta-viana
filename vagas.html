@@ -26,6 +26,8 @@
         .vaga-local { font-size: .82rem; color: var(--cn-mute); margin-bottom: 1rem; }
         .vaga-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--cn-line); padding-top: 1rem; }
         .vaga-salario { font-family: var(--cn-font-display); font-size: 1rem; font-weight: 700; }
+        .empty-state { grid-column: 1/-1; text-align: center; padding: 4rem 1rem; color: var(--cn-mute); }
+        .empty-state a { color: var(--cn-primary); font-weight: 600; text-decoration: none; }
         @media (max-width: 900px) { .nav-links { display: none; } }
     </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -56,23 +58,16 @@
     let todas = [], filtro = '';
 
     async function carregar() {
-        const { data } = await db.from('vagas').select('*').eq('aprovada', true).eq('ativa', true).order('criado_em', { ascending: false });
+        const { data, error } = await db.from('vagas')
+            .select('*')
+            .eq('aprovada', true)
+            .eq('ativa', true)
+            .order('criado_em', { ascending: false });
 
-        // FALLBACK DEMO — usa vagas de demonstração se o banco estiver vazio
-        todas = (data && data.length) ? data : [
-            { id:'v1', titulo:'Recepcionista bilíngue', empresa:'Clínica Vida Plena', cidade:'Viana', area:'Saúde', tipo_contrato:'CLT', salario:'R$ 1.500', descricao:'Atendimento ao público, agendamento de consultas, organização da recepção.' },
-            { id:'v2', titulo:'Auxiliar de cozinha', empresa:'Restaurante Sabor da Terra', cidade:'Viana', area:'Gastronomia', tipo_contrato:'CLT', salario:'R$ 1.412 + benefícios', descricao:'Preparo de saladas, sobremesas, apoio ao cozinheiro principal. Início imediato.' },
-            { id:'v3', titulo:'Vendedor(a) de balcão', empresa:'Loja Vianense Modas', cidade:'Viana', area:'Vendas', tipo_contrato:'CLT', salario:'R$ 1.412 + comissão', descricao:'Atendimento ao cliente em loja física. Experiência em moda feminina é diferencial.' },
-            { id:'v4', titulo:'Motorista categoria D', empresa:'Transportes Maracu', cidade:'Viana', area:'Logística', tipo_contrato:'CLT', salario:'R$ 2.200', descricao:'Transporte escolar municipal. CNH D obrigatória. EAR e curso de transporte escolar.' },
-            { id:'v5', titulo:'Pedreiro', empresa:'Construtora Baixada', cidade:'Viana', area:'Construção', tipo_contrato:'Diária', salario:'R$ 180/diária', descricao:'Obra residencial no Centro de Viana. Início imediato. Experiência comprovada.' },
-            { id:'v6', titulo:'Auxiliar administrativo', empresa:'Prefeitura de Viana · Estágio', cidade:'Viana', area:'Administrativo', tipo_contrato:'PJ', salario:'R$ 900 bolsa', descricao:'Estágio remunerado em secretaria municipal. Cursando administração ou afins.' },
-            { id:'v7', titulo:'Atendente de farmácia', empresa:'Farmácia Saúde+', cidade:'Viana', area:'Saúde', tipo_contrato:'CLT', salario:'R$ 1.412', descricao:'Atendimento balcão, organização de prateleiras, controle básico de estoque.' },
-            { id:'v8', titulo:'Operador(a) de caixa', empresa:'Supermercado Bom Preço', cidade:'Viana', area:'Vendas', tipo_contrato:'CLT', salario:'R$ 1.412 + VR', descricao:'Atendimento, operação de caixa, balanço diário. Curso de caixa é diferencial.' },
-            { id:'v9', titulo:'Professor(a) de Inglês', empresa:'Escola Aprender Mais', cidade:'Viana', area:'Educação', tipo_contrato:'PJ', salario:'R$ 35/hora-aula', descricao:'Turmas de criança e adolescente. Sextas e sábados. Material fornecido.' },
-            { id:'v10', titulo:'Vigia noturno', empresa:'Segurança Viana Ltda', cidade:'Viana', area:'Segurança', tipo_contrato:'CLT', salario:'R$ 1.600 + adicional noturno', descricao:'Escala 12x36, posto fixo em condomínio. Curso de vigilante atualizado.' },
-            { id:'v11', titulo:'Diarista', empresa:'Família Cardoso', cidade:'Viana', area:'Limpeza', tipo_contrato:'Diária', salario:'R$ 130/diária + transporte', descricao:'2x por semana, casa de família. Bairro Centro. Almoço incluído.' },
-            { id:'v12', titulo:'Auxiliar de pedreiro', empresa:'Reformas Maracu', cidade:'Matinha', area:'Construção', tipo_contrato:'Diária', salario:'R$ 130/diária', descricao:'Obra em Matinha. Saída de Viana com transporte garantido.' }
-        ];
+        if (error) console.error('Erro ao carregar vagas:', error.message);
+
+        // Sem fallback de demonstração — mostra a lista real, mesmo que vazia
+        todas = data || [];
         renderizar();
     }
     carregar();
@@ -84,24 +79,35 @@
         renderizar();
     }
 
+    function escapeHtml(s) {
+        return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
     function renderizar() {
         const grid = document.getElementById('vagasGrid');
         const lista = filtro ? todas.filter(v => v.cidade === filtro) : todas;
         if (!lista.length) {
-            grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--cn-mute)">Nenhuma vaga encontrada.</p>';
+            grid.innerHTML = `<div class="empty-state">
+                <p>${filtro ? 'Nenhuma vaga encontrada nessa cidade.' : 'Nenhuma vaga disponível no momento.'}</p>
+                <p style="margin-top:.5rem"><a href="publicar-vaga.html">Sua empresa quer publicar uma vaga? →</a></p>
+            </div>`;
             return;
         }
-        grid.innerHTML = lista.map(v => `
-            <a href="#" class="vaga-card">
-                <div class="vaga-empresa">${v.empresa}</div>
-                <h3 class="vaga-titulo">${v.titulo}</h3>
-                <div class="vaga-local">📍 ${v.cidade} · ${v.area} · ${v.tipo_contrato}</div>
+        grid.innerHTML = lista.map(v => {
+            const numero = (v.whatsapp_contato || '').replace(/\D/g, '');
+            const msg = encodeURIComponent(`Olá! Vi a vaga "${v.titulo}" na Conecta Viana e tenho interesse.`);
+            const href = numero ? `https://wa.me/55${numero}?text=${msg}` : `mailto:?subject=${encodeURIComponent('Interesse na vaga: ' + v.titulo)}`;
+            return `
+            <a href="${href}" target="_blank" rel="noopener" class="vaga-card">
+                <div class="vaga-empresa">${escapeHtml(v.empresa)}</div>
+                <h3 class="vaga-titulo">${escapeHtml(v.titulo)}</h3>
+                <div class="vaga-local">📍 ${escapeHtml(v.cidade)} · ${escapeHtml(v.area)} · ${escapeHtml(v.tipo_contrato)}</div>
                 <div class="vaga-footer">
-                    <div class="vaga-salario">${v.salario || 'A combinar'}</div>
+                    <div class="vaga-salario">${escapeHtml(v.salario) || 'A combinar'}</div>
                     <span style="color:var(--cn-primary);font-weight:600;font-size:.82rem">Candidatar-se →</span>
                 </div>
-            </a>
-        `).join('');
+            </a>`;
+        }).join('');
     }
 </script>
 <script src="conecta-session.js"></script>
