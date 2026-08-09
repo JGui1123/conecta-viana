@@ -12,7 +12,6 @@
         body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
         nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(247,245,240,.96); border-bottom: 1px solid var(--cn-line); }
         .logo-link { display: flex; align-items: center; gap: .5rem; text-decoration: none; } .logo-link svg { width: 34px; height: 34px; } .logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); }
-        .nav-links { display: flex; gap: 1.75rem; list-style: none; } .nav-links a { font-size: .875rem; color: var(--cn-mute); text-decoration: none; }
         .btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
 
         .state-wrap { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
@@ -23,17 +22,39 @@
         .btn { display: inline-block; padding: .85rem 1.8rem; background: var(--cn-primary); color: #fff; border-radius: 10px; text-decoration: none; font-weight: 700; font-family: var(--cn-font-display); font-size: .88rem; border: none; cursor: pointer; }
         .btn.secundario { background: transparent; color: var(--cn-primary); border: 1.5px solid var(--cn-primary); }
 
-        .aula-wrap { max-width: 880px; margin: 0 auto; padding: 2rem; }
+        .course-layout { display: grid; grid-template-columns: 320px 1fr; min-height: calc(100vh - 64px); }
+        .sidebar-aulas { background: var(--cn-paper); border-right: 1px solid var(--cn-line); padding: 1.5rem 0; overflow-y: auto; max-height: calc(100vh - 64px); position: sticky; top: 64px; }
+        .sidebar-titulo { padding: 0 1.5rem 1rem; font-family: var(--cn-font-display); font-weight: 700; font-size: 1.05rem; border-bottom: 1px solid var(--cn-line); margin-bottom: .5rem; }
+        .mod-bloco { margin-bottom: .5rem; }
+        .mod-titulo { padding: .8rem 1.5rem .4rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--cn-mute); }
+        .aula-item { display: flex; align-items: center; gap: .6rem; padding: .65rem 1.5rem; cursor: pointer; font-size: .87rem; color: var(--cn-ink); border-left: 3px solid transparent; }
+        .aula-item:hover { background: var(--cn-bone); }
+        .aula-item.active { background: var(--cn-primary-l); border-left-color: var(--cn-primary); font-weight: 600; color: var(--cn-primary-d); }
+        .aula-icon { flex-shrink: 0; font-size: .9rem; }
+        .aula-dur { margin-left: auto; font-size: .72rem; color: var(--cn-mute); flex-shrink: 0; }
+
+        .aula-main { padding: 2rem; max-width: 880px; }
         .aula-cat { font-size: .75rem; font-weight: 700; color: var(--cn-primary); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .5rem; }
-        .aula-titulo { font-family: var(--cn-font-display); font-size: 1.8rem; font-weight: 700; margin: 0 0 1.5rem; }
+        .aula-titulo { font-family: var(--cn-font-display); font-size: 1.6rem; font-weight: 700; margin: 0 0 .6rem; }
+        .aula-desc { color: var(--cn-mute); margin-bottom: 1.5rem; line-height: 1.6; }
         .video-box { position: relative; width: 100%; padding-top: 56.25%; background: var(--cn-ink); border-radius: var(--cn-radius); overflow: hidden; margin-bottom: 1.5rem; }
-        .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-        .video-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; gap: 1rem; }
+        .video-box iframe, .video-box video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .audio-box { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: var(--cn-radius); padding: 1.2rem; margin-bottom: 1.5rem; }
+        .audio-box audio { width: 100%; }
         .card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: var(--cn-radius); padding: 1.8rem; margin-bottom: 1.5rem; }
         .card h2 { font-family: var(--cn-font-display); font-size: 1.05rem; margin: 0 0 1rem; }
-        .card p { line-height: 1.7; white-space: pre-wrap; margin: 0; }
-        .aula-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
-        @media (max-width: 900px) { .nav-links { display: none; } }
+        .card-conteudo { line-height: 1.7; }
+        .card-conteudo p { margin: 0 0 1em; }
+        .materiais-lista { display: flex; flex-direction: column; gap: .6rem; }
+        .material-item { display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem; background: var(--cn-bone); border-radius: 10px; text-decoration: none; color: var(--cn-ink); font-size: .88rem; font-weight: 600; transition: .2s; }
+        .material-item:hover { background: var(--cn-primary-l); }
+        .aula-nav-footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+        .empty-aula { text-align: center; padding: 3rem 1rem; color: var(--cn-mute); }
+
+        @media (max-width: 900px) {
+            .course-layout { grid-template-columns: 1fr; }
+            .sidebar-aulas { position: relative; top: 0; max-height: none; border-right: none; border-bottom: 1px solid var(--cn-line); }
+        }
     </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0F5132">
@@ -42,12 +63,11 @@
 <body>
 <nav>
     <a href="index.html" class="logo-link"><svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg><span class="logo-txt">Conecta</span></a>
-    <ul class="nav-links"><li><a href="chamados.html">Chamados</a></li><li><a href="marketplace.html">Serviços</a></li><li><a href="vagas.html">Vagas</a></li><li><a href="capacitacao.html">Capacitação</a></li><li><a href="carteirinha.html">Carteirinha</a></li></ul>
     <div class="nav-actions"><a href="painel.html" class="btn-nav">Meu painel ↗</a></div>
 </nav>
 
 <div id="stateArea"></div>
-<div id="aulaArea" style="display:none"></div>
+<div id="courseArea" style="display:none"></div>
 
 <script>
     const SUPABASE_URL = window.CONECTA_SUPABASE_URL;
@@ -55,8 +75,12 @@
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const cursoId = new URLSearchParams(window.location.search).get('curso');
 
+    let cursoAtual = null;
+    let modulosAtuais = [];
+    let aulaAtivaId = new URLSearchParams(window.location.search).get('aula');
+
     function mostrarEstado(icone, titulo, texto, botoesHtml) {
-        document.getElementById('aulaArea').style.display = 'none';
+        document.getElementById('courseArea').style.display = 'none';
         document.getElementById('stateArea').innerHTML = `
             <div class="state-wrap">
                 <div class="state-card">
@@ -71,6 +95,10 @@
     function youtubeEmbed(url) {
         const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/);
         return m ? `https://www.youtube.com/embed/${m[1]}` : null;
+    }
+    function vimeoEmbed(url) {
+        const m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+        return m ? `https://player.vimeo.com/video/${m[1]}` : null;
     }
 
     async function ehAdmin(userId) {
@@ -98,95 +126,175 @@
                 '<a href="capacitacao.html" class="btn">← Ver cursos disponíveis</a>');
             return;
         }
+        cursoAtual = curso;
 
         const userIsAdmin = await ehAdmin(session.user.id);
-        if (userIsAdmin) {
-            renderizarAula(curso);
-            return;
-        }
+        if (userIsAdmin) { await carregarConteudo(); return; }
 
         if (curso.gratis) {
-            // Matrícula automática em curso grátis
             await db.from('matriculas').upsert(
                 { user_id: session.user.id, curso_id: cursoId, status: 'ativo' },
                 { onConflict: 'user_id,curso_id' }
             );
-            renderizarAula(curso);
+            await carregarConteudo();
             return;
         }
 
-        // Curso pago — verifica matrícula aprovada
         const { data: matricula } = await db.from('matriculas')
-            .select('*')
-            .eq('user_id', session.user.id)
-            .eq('curso_id', cursoId)
-            .maybeSingle();
+            .select('*').eq('user_id', session.user.id).eq('curso_id', cursoId).maybeSingle();
 
         if (!matricula) {
             mostrarEstado('💳', 'Você ainda não se matriculou', `Esse é um curso pago (R$ ${parseFloat(curso.preco || 0).toFixed(2)}). Volte à página do curso para efetuar o pagamento.`,
                 '<a href="capacitacao.html" class="btn">← Ver cursos e matricular-se</a>');
             return;
         }
-
-        if (matricula.status === 'ativo') {
-            renderizarAula(curso);
-            return;
-        }
-
+        if (matricula.status === 'ativo') { await carregarConteudo(); return; }
         if (matricula.status === 'pendente_pagamento') {
-            mostrarEstado('⏳', 'Pagamento em análise', 'Recebemos seu registro de pagamento. A administração da Conecta vai confirmar e liberar seu acesso em até 24h. Você será notificado no painel.',
+            mostrarEstado('⏳', 'Pagamento em análise', 'Recebemos seu registro de pagamento. A administração da Conecta vai confirmar e liberar seu acesso em até 24h.',
                 '<a href="painel.html" class="btn secundario">Voltar ao painel</a>');
             return;
         }
-
         mostrarEstado('🚫', 'Acesso não liberado', 'Sua matrícula neste curso ainda não foi aprovada pela administração.',
             '<a href="painel.html" class="btn secundario">Voltar ao painel</a>');
     }
 
-    function renderizarAula(curso) {
-        document.getElementById('stateArea').innerHTML = '';
-        const area = document.getElementById('aulaArea');
-        area.style.display = 'block';
-
-        let videoHtml = '';
-        if (curso.video_url) {
-            const embed = youtubeEmbed(curso.video_url);
-            videoHtml = embed
-                ? `<div class="video-box"><iframe src="${embed}" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>`
-                : `<div class="video-box"><div class="video-fallback">🎬<a href="${curso.video_url}" target="_blank" rel="noopener" class="btn">Assistir vídeo da aula</a></div></div>`;
+    async function carregarConteudo() {
+        const { data: modulos } = await db.from('modulos').select('*').eq('curso_id', cursoId).order('ordem');
+        modulosAtuais = [];
+        for (const m of (modulos || [])) {
+            const { data: aulas } = await db.from('aulas').select('*').eq('modulo_id', m.id).order('ordem');
+            modulosAtuais.push({ ...m, aulas: aulas || [] });
         }
 
-        const conteudoHtml = curso.conteudo
-            ? `<div class="card"><h2>📖 Conteúdo da aula</h2><p>${escapeHtml(curso.conteudo)}</p></div>`
-            : '';
+        document.getElementById('stateArea').innerHTML = '';
+        const area = document.getElementById('courseArea');
+        area.style.display = 'block';
 
-        const materialHtml = curso.material_url
-            ? `<div class="aula-actions"><a href="${curso.material_url}" target="_blank" rel="noopener" class="btn secundario">📄 Baixar material de apoio</a></div>`
-            : '';
+        const todasAulas = modulosAtuais.flatMap(m => m.aulas);
+        if (!todasAulas.length) {
+            area.innerHTML = `
+                <div class="aula-main" style="max-width:720px;margin:0 auto">
+                    <h1 class="aula-titulo">${escapeHtml(cursoAtual.nome)}</h1>
+                    <div class="empty-aula">O conteúdo deste curso ainda está sendo preparado pela administração. Volte em breve.</div>
+                </div>`;
+            return;
+        }
 
-        const semConteudoHtml = (!curso.video_url && !curso.conteudo && !curso.material_url)
-            ? `<div class="card"><p style="color:var(--cn-mute)">O conteúdo desta aula ainda está sendo preparado pela administração. Volte em breve.</p></div>`
-            : '';
+        if (!aulaAtivaId || !todasAulas.find(a => a.id === aulaAtivaId)) {
+            aulaAtivaId = todasAulas[0].id;
+        }
 
-        area.innerHTML = `
-            <div class="aula-wrap">
-                <div class="aula-cat">${curso.categoria || ''}</div>
-                <h1 class="aula-titulo">${curso.nome}</h1>
-                ${videoHtml}
-                ${conteudoHtml}
-                ${semConteudoHtml}
-                ${materialHtml}
+        renderLayout();
+    }
+
+    function renderLayout() {
+        const sidebarHtml = modulosAtuais.map(m => `
+            <div class="mod-bloco">
+                <div class="mod-titulo">${escapeHtml(m.titulo)}</div>
+                ${m.aulas.map(a => `
+                    <div class="aula-item ${a.id === aulaAtivaId ? 'active' : ''}" onclick="selecionarAula('${a.id}')">
+                        <span class="aula-icon">${a.id === aulaAtivaId ? '▶️' : '⚪'}</span>
+                        <span>${escapeHtml(a.titulo)}</span>
+                        ${a.video_duracao_min ? `<span class="aula-dur">${a.video_duracao_min}min</span>` : ''}
+                    </div>
+                `).join('')}
+            </div>
+        `).join('');
+
+        document.getElementById('courseArea').innerHTML = `
+            <div class="course-layout">
+                <aside class="sidebar-aulas">
+                    <div class="sidebar-titulo">${escapeHtml(cursoAtual.nome)}</div>
+                    ${sidebarHtml}
+                </aside>
+                <main class="aula-main" id="aulaMain"></main>
             </div>`;
+        renderAulaAtiva();
+    }
+
+    function selecionarAula(id) {
+        aulaAtivaId = id;
+        const url = new URL(window.location);
+        url.searchParams.set('aula', id);
+        window.history.replaceState({}, '', url);
+        renderLayout();
+    }
+
+    function renderAulaAtiva() {
+        const todasAulas = modulosAtuais.flatMap(m => m.aulas);
+        const aula = todasAulas.find(a => a.id === aulaAtivaId);
+        if (!aula) return;
+
+        let videoHtml = '';
+        if (aula.video_url) {
+            if (aula.video_tipo === 'youtube') {
+                const embed = youtubeEmbed(aula.video_url);
+                videoHtml = embed ? `<div class="video-box"><iframe src="${embed}" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>` : '';
+            } else if (aula.video_tipo === 'vimeo') {
+                const embed = vimeoEmbed(aula.video_url);
+                videoHtml = embed ? `<div class="video-box"><iframe src="${embed}" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>` : '';
+            } else if (aula.video_tipo === 'upload') {
+                videoHtml = `<div class="video-box"><video src="${aula.video_url}" controls></video></div>`;
+            }
+        }
+
+        const audioHtml = aula.audio_url
+            ? `<div class="audio-box"><audio src="${aula.audio_url}" controls></audio></div>`
+            : '';
+
+        const conteudoHtml = aula.conteudo
+            ? `<div class="card"><h2>📖 Conteúdo da aula</h2><div class="card-conteudo">${aula.conteudo}</div></div>`
+            : '';
+
+        document.getElementById('aulaMain').innerHTML = `
+            <div class="aula-cat">${escapeHtml(cursoAtual.categoria || '')}</div>
+            <h1 class="aula-titulo">${escapeHtml(aula.titulo)}</h1>
+            ${aula.descricao ? `<p class="aula-desc">${escapeHtml(aula.descricao)}</p>` : ''}
+            ${videoHtml}
+            ${audioHtml}
+            ${conteudoHtml}
+            <div class="card" id="materiaisCard" style="display:none">
+                <h2>📎 Materiais complementares</h2>
+                <div class="materiais-lista" id="materiaisLista"></div>
+            </div>
+            <div class="aula-nav-footer" id="navFooter"></div>
+        `;
+
+        carregarMateriais(aula.id);
+        renderNavFooter(aula.id);
+    }
+
+    async function carregarMateriais(aulaId) {
+        const { data } = await db.from('materiais').select('*').eq('aula_id', aulaId).order('ordem');
+        if (!data || !data.length) return;
+        document.getElementById('materiaisCard').style.display = 'block';
+        const icone = { pdf:'📄', link:'🔗', imagem:'🖼️', planilha:'📊', documento:'📝', outro:'📎' };
+        document.getElementById('materiaisLista').innerHTML = data.map(m => `
+            <a href="${m.url}" target="_blank" rel="noopener" class="material-item">
+                <span>${icone[m.tipo] || '📎'}</span><span>${escapeHtml(m.titulo)}</span>
+            </a>
+        `).join('');
+    }
+
+    function renderNavFooter(aulaAtualId) {
+        const todasAulas = modulosAtuais.flatMap(m => m.aulas);
+        const idx = todasAulas.findIndex(a => a.id === aulaAtualId);
+        const anterior = idx > 0 ? todasAulas[idx - 1] : null;
+        const proxima = idx < todasAulas.length - 1 ? todasAulas[idx + 1] : null;
+
+        document.getElementById('navFooter').innerHTML = `
+            ${anterior ? `<button class="btn secundario" onclick="selecionarAula('${anterior.id}')">← ${escapeHtml(anterior.titulo)}</button>` : '<span></span>'}
+            ${proxima ? `<button class="btn" onclick="selecionarAula('${proxima.id}')">${escapeHtml(proxima.titulo)} →</button>` : '<span></span>'}
+        `;
     }
 
     function escapeHtml(s) {
-        return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     init();
 </script>
 <script src="conecta-session.js"></script>
 <script src="conecta-shared.js"></script>
-<div data-conecta-chatbot></div>
 </body>
 </html>
