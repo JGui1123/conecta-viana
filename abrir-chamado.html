@@ -7,11 +7,18 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <style>
-:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-accent-l:#FFF8E1; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; --cn-radius:12px; }
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-accent-l:#FFF8E1; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-success:#10B981; --cn-danger:#EF4444; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; --cn-radius:12px; }
 body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
 nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(247,245,240,.96); border-bottom: 1px solid var(--cn-line); }
 .logo-link { display: flex; align-items: center; gap: .5rem; text-decoration: none; } .logo-link svg { width: 34px; height: 34px; } .logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); }
 .btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
+
+.login-gate { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.gate-card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 18px; padding: 3rem; max-width: 460px; text-align: center; box-shadow: 0 16px 40px rgba(11,31,26,.08); }
+.gate-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--cn-primary-l); margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.gate-card h2 { font-family: var(--cn-font-display); margin: 0 0 .8rem; font-size: 1.5rem; }
+.gate-card p { color: var(--cn-mute); line-height: 1.6; margin-bottom: 1.8rem; }
+.gate-card .btn { display: inline-block; padding: .9rem 2rem; background: var(--cn-primary); color: #fff; border-radius: 10px; text-decoration: none; font-weight: 700; font-family: var(--cn-font-display); }
 
 .layout { max-width: 720px; margin: 0 auto; padding: 2.5rem 2rem; }
 .back-link { color: var(--cn-primary); text-decoration: none; font-size: .85rem; font-weight: 600; margin-bottom: 1.2rem; display: inline-flex; align-items: center; gap: 5px; }
@@ -42,13 +49,17 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 .actions { display: flex; gap: 1rem; margin-top: 2rem; }
 .btn { padding: 1rem 1.5rem; border-radius: 12px; font-weight: 700; cursor: pointer; border: none; font-size: .95rem; font-family: var(--cn-font-display); transition: .2s; text-decoration: none; text-align: center; }
 .btn-primary { background: var(--cn-primary); color: #fff; flex: 2; }
-.btn-primary:hover { background: var(--cn-primary-d); transform: translateY(-1px); box-shadow: 0 10px 26px rgba(30,92,255,.32); }
+.btn-primary:hover { background: var(--cn-primary-d); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 .btn-secondary { background: var(--cn-paper); color: var(--cn-mute); border: 1.5px solid var(--cn-line); flex: 1; }
 
 .success-msg { background: rgba(16,185,129,.12); border: 1px solid var(--cn-success); border-radius: 12px; padding: 1.5rem; margin-top: 1.5rem; display: none; }
 .success-msg.show { display: block; }
 .success-msg h3 { color: #065F46; margin: 0 0 .5rem; font-family: var(--cn-font-display); }
 .success-msg p { margin: 0; color: #065F46; font-size: .88rem; }
+
+.error-msg { background: rgba(239,68,68,.1); border: 1px solid var(--cn-danger); border-radius: 12px; padding: 1.2rem; margin-top: 1.2rem; display: none; color: #991B1B; font-size: .88rem; }
+.error-msg.show { display: block; }
 
 @media (max-width:600px){ .form-grid{grid-template-columns:1fr} .urg-grid{grid-template-columns:1fr} }
 </style>
@@ -67,7 +78,17 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     <div class="nav-actions"><a href="login.html" class="btn-nav">Entrar ↗</a></div>
 </nav>
 
-<div class="layout">
+<!-- GATE: precisa estar logado pra abrir chamado -->
+<div id="loginGate" class="login-gate" style="display:none">
+    <div class="gate-card">
+        <div class="gate-icon">🔒</div>
+        <h2>Faça login pra continuar</h2>
+        <p>Pra abrir um chamado e acompanhar sua solicitação no painel, você precisa estar logado na Conecta.</p>
+        <a href="login.html?redirect=abrir-chamado.html" class="btn">Entrar / Criar conta</a>
+    </div>
+</div>
+
+<div class="layout" id="conteudo" style="display:none">
     <a href="chamados.html" class="back-link">← Voltar para Chamados</a>
     <div class="header">
         <div class="h-tag">🛎️ Novo Chamado</div>
@@ -76,7 +97,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     </div>
 
     <form id="formChamado" onsubmit="publicar(event)">
-        <!-- 1. Sobre o serviço -->
         <div class="form-card">
             <div class="section-title"><span class="step-badge">1</span> O que você precisa?</div>
 
@@ -115,7 +135,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
             </div>
         </div>
 
-        <!-- 2. Urgência -->
         <div class="form-card">
             <div class="section-title"><span class="step-badge">2</span> Qual a urgência?</div>
             <div class="urg-grid">
@@ -137,7 +156,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
             </div>
         </div>
 
-        <!-- 3. Onde e quem -->
         <div class="form-card">
             <div class="section-title"><span class="step-badge">3</span> Onde você está?</div>
             <div class="form-grid">
@@ -170,9 +188,11 @@ textarea.form-control { resize: vertical; min-height: 100px; }
             <div class="helper">🔒 Seus dados de contato ficam restritos à administração da Conecta. Quando um prestador for atribuído ao seu chamado, você receberá notificação no painel.</div>
         </div>
 
+        <div class="error-msg" id="erroForm"></div>
+
         <div class="actions">
             <a href="chamados.html" class="btn btn-secondary">Cancelar</a>
-            <button type="submit" class="btn btn-primary">Publicar chamado →</button>
+            <button type="submit" class="btn btn-primary" id="btnPublicar">Publicar chamado →</button>
         </div>
     </form>
 
@@ -187,8 +207,25 @@ const SUPABASE_URL = window.CONECTA_SUPABASE_URL;
 const SUPABASE_KEY = window.CONECTA_SUPABASE_KEY;
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let urgencia = 'media';
+let currentUser = null;
 
-// Pré-preenche do hero Chamado Rápido
+// ═══ EXIGE LOGIN ═══
+(async function checarLogin() {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) {
+        document.getElementById('loginGate').style.display = 'flex';
+        return;
+    }
+    currentUser = session.user;
+    document.getElementById('conteudo').style.display = 'block';
+
+    try {
+        const { data: pf } = await db.from('perfis').select('nome, whatsapp').eq('id', currentUser.id).single();
+        if (pf?.nome) document.getElementById('solicitante').value = pf.nome;
+        if (pf?.whatsapp) document.getElementById('whatsapp').value = pf.whatsapp;
+    } catch (_) {}
+})();
+
 const params = new URLSearchParams(window.location.search);
 if (params.get('titulo')) document.getElementById('titulo').value = params.get('titulo');
 if (params.get('categoria')) document.getElementById('categoria').value = params.get('categoria');
@@ -208,7 +245,21 @@ function maskPhone(i) {
 
 async function publicar(e) {
     e.preventDefault();
+
+    if (!currentUser) {
+        document.getElementById('loginGate').style.display = 'flex';
+        document.getElementById('conteudo').style.display = 'none';
+        return;
+    }
+
+    const erroEl = document.getElementById('erroForm');
+    erroEl.classList.remove('show');
+    const btn = document.getElementById('btnPublicar');
+    btn.disabled = true;
+    btn.textContent = 'Publicando...';
+
     const data = {
+        user_id: currentUser.id,
         titulo: document.getElementById('titulo').value,
         descricao: document.getElementById('descricao').value,
         categoria: document.getElementById('categoria').value,
@@ -221,10 +272,15 @@ async function publicar(e) {
         status: 'aberto'
     };
 
-    try {
-        // Tenta inserir; se a tabela não existir, segue para sucesso de qualquer forma (modo demo)
-        await db.from('chamados').insert([data]);
-    } catch(_) { /* ignora — modo demo */ }
+    const { error } = await db.from('chamados').insert([data]);
+
+    if (error) {
+        erroEl.textContent = '❌ Não foi possível publicar seu chamado: ' + error.message;
+        erroEl.classList.add('show');
+        btn.disabled = false;
+        btn.textContent = 'Publicar chamado →';
+        return;
+    }
 
     document.getElementById('formChamado').style.display = 'none';
     document.getElementById('sucesso').classList.add('show');
