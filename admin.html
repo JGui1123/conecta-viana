@@ -255,16 +255,16 @@ tr:hover td { background: var(--cn-bone); }
             <div class="card">
                 <div class="card-title">🏛️ Empresa Parceira</div>
                 <div class="form-row">
-                    <div class="form-group"><label>Nome da empresa</label><input type="text" data-config="apoio_prefeitura_nome" placeholder="Ex: DJ Informática"></div>
-                    <div class="form-group"><label>Site oficial</label><input type="text" data-config="apoio_prefeitura_site" placeholder="ex: viana.ma.gov.br"></div>
+                    <div class="form-group"><label>Nome da empresa</label><input type="text" data-config="apoio_empresa_nome" placeholder="Ex: DJ Informática"></div>
+                    <div class="form-group"><label>Site oficial</label><input type="text" data-config="apoio_empresa_site" placeholder="ex: viana.ma.gov.br"></div>
                 </div>
-                <div class="form-group"><label>Descrição da parceria</label><textarea data-config="apoio_prefeitura_descricao" rows="3"></textarea></div>
+                <div class="form-group"><label>Descrição da parceria</label><textarea data-config="apoio_empresa_descricao" rows="3"></textarea></div>
                 <div class="form-group">
-                    <label>Brasão / logotipo da prefeitura</label>
-                    <input type="hidden" id="cfg_apoio_prefeitura_brasao_url" data-config="apoio_prefeitura_brasao_url">
+                    <label>Brasão / logotipo da empresa</label>
+                    <input type="hidden" id="cfg_apoio_empresa_brasao_url" data-config="apoio_empresa_brasao_url">
                     <div data-conecta-upload
-                         data-target="#cfg_apoio_prefeitura_brasao_url"
-                         data-folder="prefeitura"
+                         data-target="#cfg_apoio_empresa_brasao_url"
+                         data-folder="empresa"
                          data-label="Brasão / logo oficial"
                          data-resize-w="400"
                          data-resize-h="400"
@@ -282,7 +282,7 @@ tr:hover td { background: var(--cn-bone); }
                     <input type="hidden" id="cfg_apoio_Empresário_foto_url" data-config="apoio_Empresário_foto_url">
                     <div data-conecta-upload
                          data-target="#cfg_apoio_Empresário_foto_url"
-                         data-folder="prefeitura"
+                         data-folder="empresa"
                          data-label="Foto do Empresário"
                          data-resize-w="500"
                          data-resize-h="500"
@@ -424,8 +424,8 @@ tr:hover td { background: var(--cn-bone); }
                     </div>
                     <div class="form-group" style="background:#FEF3C7;padding:.7rem 1rem;border-radius:8px">
                         <label class="check-row" style="display:flex;align-items:center;gap:8px;cursor:pointer">
-                            <input type="checkbox" data-config-bool="iss_oficial_prefeitura_so_verificado" style="width:auto">
-                            <span>🏛️ Chamados oficiais da prefeitura <strong>só pra verificados</strong></span>
+                            <input type="checkbox" data-config-bool="iss_oficial_empresa_so_verificado" style="width:auto">
+                            <span>🏛️ Chamados oficiais da empresa <strong>só pra verificados</strong></span>
                         </label>
                     </div>
                 </div>
@@ -1036,7 +1036,7 @@ async function carregarChamados() {
         const statusCls = { aberto: 'status-pendente', em_atendimento: 'status-ativo', concluido: 'status-aprovado', cancelado: 'status-rejeitado' };
         el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Chamado</th><th>Categoria</th><th>Solicitante</th><th>Local</th><th>Valor</th><th>Status</th><th>Atribuído a</th><th>Ações</th></tr></thead><tbody>${data.map(c => `
             <tr>
-                <td><strong>${escapeHtml(c.titulo)}</strong>${c.oficial_prefeitura ? ' <span style="background:#FEF3C7;color:#92400E;font-size:.65rem;padding:2px 7px;border-radius:8px;font-weight:700">🏛️ OFICIAL</span>' : ''}<div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml((c.descricao || '').slice(0,80))}…</div></td>
+                <td><strong>${escapeHtml(c.titulo)}</strong>${c.oficial_empresa ? ' <span style="background:#FEF3C7;color:#92400E;font-size:.65rem;padding:2px 7px;border-radius:8px;font-weight:700">🏛️ OFICIAL</span>' : ''}<div style="font-size:.72rem;color:var(--cn-mute)">${escapeHtml((c.descricao || '').slice(0,80))}…</div></td>
                 <td>${escapeHtml(c.categoria || '—')}</td>
                 <td>${escapeHtml(c.solicitante || '—')}<br><small style="color:var(--cn-mute)">${escapeHtml(c.whatsapp || '')}</small></td>
                 <td>${escapeHtml(c.bairro || '')}, ${escapeHtml(c.cidade || '')}</td>
@@ -1065,8 +1065,8 @@ async function editarChamado(id) {
         </div>
         <div style="background:#FEF3C7;border-radius:10px;padding:1rem;margin:1rem 0">
             <label class="check-row" style="display:flex;align-items:center;gap:8px;font-size:.95rem;cursor:pointer">
-                <input type="checkbox" id="chOficial" ${c.oficial_prefeitura ? 'checked' : ''} style="width:18px;height:18px">
-                <span><strong>🏛️ Chamado oficial da prefeitura</strong></span>
+                <input type="checkbox" id="chOficial" ${c.oficial_empresa ? 'checked' : ''} style="width:18px;height:18px">
+                <span><strong>🏛️ Chamado oficial da empresa</strong></span>
             </label>
             <p style="font-size:.78rem;color:var(--cn-mute);margin:.5rem 0 0;padding-left:26px">Marcado: apenas prestadores com ISS verificado podem ser atribuídos. Use para serviços contratados pela administração .</p>
         </div>
@@ -1084,7 +1084,7 @@ async function salvarChamado(id) {
         descricao: document.getElementById('chDesc').value || null,
         categoria: document.getElementById('chCat').value || null,
         valor_estimado: parseFloat(document.getElementById('chVal').value) || null,
-        oficial_prefeitura: document.getElementById('chOficial').checked
+        oficial_empresa: document.getElementById('chOficial').checked
     };
     if (!dados.titulo) { toast('Título é obrigatório', 'error'); return; }
     try {
@@ -1098,10 +1098,10 @@ async function atribuirChamado(chamadoId, titulo, categoria) {
     const { data: chamado } = await db.from('chamados').select('*').eq('id', chamadoId).single();
 
     // Lê configurações ISS
-    const { data: cfgs } = await db.from('site_config').select('chave, valor').in('chave', ['iss_limite_valor','iss_oficial_prefeitura_so_verificado']);
+    const { data: cfgs } = await db.from('site_config').select('chave, valor').in('chave', ['iss_limite_valor','iss_oficial_empresa_so_verificado']);
     const cfg = {}; (cfgs || []).forEach(x => cfg[x.chave] = x.valor);
     const limite = parseFloat(cfg.iss_limite_valor) || 200;
-    const soVerif = cfg.iss_oficial_prefeitura_so_verificado === 'true';
+    const soVerif = cfg.iss_oficial_empresa_so_verificado === 'true';
 
     let prestadores = [];
     try {
@@ -1119,9 +1119,9 @@ async function atribuirChamado(chamadoId, titulo, categoria) {
         let elegivel = true;
         let motivo = null;
         if (!p.iss_em_dia) {
-            if (chamado.oficial_prefeitura && soVerif) {
+            if (chamado.oficial_empresa && soVerif) {
                 elegivel = false;
-                motivo = 'Chamado oficial da prefeitura — apenas verificados';
+                motivo = 'Chamado oficial da empresa — apenas verificados';
             } else if (chamado.valor_estimado && chamado.valor_estimado > limite) {
                 elegivel = false;
                 motivo = `Valor R$ ${chamado.valor_estimado} > limite R$ ${limite} para não-verificados`;
@@ -1138,7 +1138,7 @@ async function atribuirChamado(chamadoId, titulo, categoria) {
         return 0;
     });
 
-    const alertaOficial = chamado.oficial_prefeitura ? '<div style="background:#FEF3C7;border-left:4px solid #FFB81C;padding:.7rem 1rem;border-radius:6px;margin-bottom:1rem;font-size:.82rem">🏛️ <strong>Chamado oficial da prefeitura.</strong> Apenas prestadores com ISS em dia podem aceitar.</div>' : '';
+    const alertaOficial = chamado.oficial_empresa ? '<div style="background:#FEF3C7;border-left:4px solid #FFB81C;padding:.7rem 1rem;border-radius:6px;margin-bottom:1rem;font-size:.82rem">🏛️ <strong>Chamado oficial da empresa.</strong> Apenas prestadores com ISS em dia podem aceitar.</div>' : '';
     const alertaValor = chamado.valor_estimado ? `<div style="background:#E0F2FE;padding:.6rem 1rem;border-radius:6px;margin-bottom:1rem;font-size:.82rem">💰 Valor estimado: <strong>R$ ${chamado.valor_estimado}</strong>${chamado.valor_estimado > limite ? ` — acima de R$ ${limite}, exige ISS` : ''}</div>` : '';
 
     const html = `
