@@ -253,9 +253,9 @@ tr:hover td { background: var(--cn-bone); }
                 </div>
             </div>
             <div class="card">
-                <div class="card-title">🏛️ Prefeitura / Município</div>
+                <div class="card-title">🏛️ Empresa Parceira</div>
                 <div class="form-row">
-                    <div class="form-group"><label>Nome do município</label><input type="text" data-config="apoio_prefeitura_nome" placeholder="Ex: Prefeitura Municipal de Viana"></div>
+                    <div class="form-group"><label>Nome da empresa</label><input type="text" data-config="apoio_prefeitura_nome" placeholder="Ex: DJ Informática"></div>
                     <div class="form-group"><label>Site oficial</label><input type="text" data-config="apoio_prefeitura_site" placeholder="ex: viana.ma.gov.br"></div>
                 </div>
                 <div class="form-group"><label>Descrição da parceria</label><textarea data-config="apoio_prefeitura_descricao" rows="3"></textarea></div>
@@ -275,7 +275,7 @@ tr:hover td { background: var(--cn-bone); }
                 <div class="card-title">👤 Empresário</div>
                 <div class="form-row">
                     <div class="form-group"><label>Nome</label><input type="text" data-config="apoio_Empresário_nome"></div>
-                    <div class="form-group"><label>Cargo</label><input type="text" data-config="apoio_Empresário_cargo" placeholder="Ex: Empresário Municipal"></div>
+                    <div class="form-group"><label>Cargo</label><input type="text" data-config="apoio_Empresário_cargo" placeholder="Ex: Empresário "></div>
                 </div>
                 <div class="form-group">
                     <label>Foto do Empresário</label>
@@ -291,23 +291,23 @@ tr:hover td { background: var(--cn-bone); }
                 <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_Empresário_quote" rows="2"></textarea></div>
             </div>
             <div class="card">
-                <div class="card-title">👤 Vereador parceiro</div>
+                <div class="card-title">👤 Colaborador parceiro</div>
                 <div class="form-row">
-                    <div class="form-group"><label>Nome</label><input type="text" data-config="apoio_vereador_nome"></div>
-                    <div class="form-group"><label>Cargo</label><input type="text" data-config="apoio_vereador_cargo"></div>
+                    <div class="form-group"><label>Nome</label><input type="text" data-config="apoio_Colaborador_nome"></div>
+                    <div class="form-group"><label>Cargo</label><input type="text" data-config="apoio_Colaborador_cargo"></div>
                 </div>
                 <div class="form-group">
-                    <label>Foto do Vereador</label>
-                    <input type="hidden" id="cfg_apoio_vereador_foto_url" data-config="apoio_vereador_foto_url">
+                    <label>Foto do Colaborador</label>
+                    <input type="hidden" id="cfg_apoio_Colaborador_foto_url" data-config="apoio_Colaborador_foto_url">
                     <div data-conecta-upload
-                         data-target="#cfg_apoio_vereador_foto_url"
-                         data-folder="vereador"
-                         data-label="Foto do Vereador"
+                         data-target="#cfg_apoio_Colaborador_foto_url"
+                         data-folder="Colaborador"
+                         data-label="Foto do Colaborador"
                          data-resize-w="500"
                          data-resize-h="500"
                          data-fit="cover"></div>
                 </div>
-                <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_vereador_quote" rows="2"></textarea></div>
+                <div class="form-group"><label>Citação <span class="opt">(opcional)</span></label><textarea data-config="apoio_Colaborador_quote" rows="2"></textarea></div>
             </div>
             <button class="btn btn-primary" onclick="salvarConfig()">💾 Salvar</button>
         </section>
@@ -1068,7 +1068,7 @@ async function editarChamado(id) {
                 <input type="checkbox" id="chOficial" ${c.oficial_prefeitura ? 'checked' : ''} style="width:18px;height:18px">
                 <span><strong>🏛️ Chamado oficial da prefeitura</strong></span>
             </label>
-            <p style="font-size:.78rem;color:var(--cn-mute);margin:.5rem 0 0;padding-left:26px">Marcado: apenas prestadores com ISS verificado podem ser atribuídos. Use para serviços contratados pela administração municipal.</p>
+            <p style="font-size:.78rem;color:var(--cn-mute);margin:.5rem 0 0;padding-left:26px">Marcado: apenas prestadores com ISS verificado podem ser atribuídos. Use para serviços contratados pela administração .</p>
         </div>
         <div class="modal-actions">
             <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
