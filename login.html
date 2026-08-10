@@ -559,13 +559,24 @@ async function handleCadastro(e) {
         });
         if (error) throw error;
 
-        await db.from('perfis').insert([{
-            id: data.user.id,
-            nome, email, whatsapp, telefone,
-            cpf, cnpj, razao_social,
-            cidade, bairro, endereco, cep, estado,
-            tipo_perfil: perfil, area
-        }]);
+        // A linha básica em "perfis" já é criada automaticamente por um gatilho
+        // no banco (funciona mesmo sem sessão ativa, ex: aguardando confirmação
+        // de e-mail). Aqui só complementamos com os campos do formulário —
+        // por isso é upsert, não insert, e checamos o erro de verdade.
+        let perfilSalvoComSucesso = true;
+        if (data?.session) {
+            const { error: perfilError } = await db.from('perfis').upsert([{
+                id: data.user.id,
+                nome, email, whatsapp, telefone,
+                cpf, cnpj, razao_social,
+                cidade, bairro, endereco, cep, estado,
+                tipo_perfil: perfil, area
+            }], { onConflict: 'id' });
+            if (perfilError) {
+                perfilSalvoComSucesso = false;
+                console.error('Erro ao salvar dados do perfil:', perfilError.message);
+            }
+        }
 
         localStorage.setItem('conecta_user_nome', nome);
         localStorage.setItem('conecta_user_tipo', perfil);
@@ -575,11 +586,21 @@ async function handleCadastro(e) {
         document.getElementById('section-sucesso').classList.remove('hidden');
         document.querySelector('.tabs').style.display = 'none';
         document.getElementById('sucessoTitle').textContent = `Bem-vindo(a), ${nome.split(' ')[0]}! 🎉`;
-        document.getElementById('sucessoMsg').textContent = perfil === 'empresa'
-            ? 'Sua conta empresarial está pronta. Levando você ao painel…'
-            : 'Tudo pronto! Levando você ao painel…';
 
-        setTimeout(() => window.location.href = 'painel.html', 2200);
+        if (!data?.session) {
+            // Conta criada mas exige confirmação de e-mail — a sessão ainda não existe
+            document.getElementById('sucessoMsg').textContent = 'Enviamos um link de confirmação para o seu e-mail. Confirme antes de fazer login pela primeira vez.';
+        } else if (!perfilSalvoComSucesso) {
+            document.getElementById('sucessoMsg').textContent = 'Conta criada! Alguns dados do seu perfil não foram salvos — complete-os em "Meu Perfil" depois de entrar.';
+        } else {
+            document.getElementById('sucessoMsg').textContent = perfil === 'empresa'
+                ? 'Sua conta empresarial está pronta. Levando você ao painel…'
+                : 'Tudo pronto! Levando você ao painel…';
+        }
+
+        if (data?.session) {
+            setTimeout(() => window.location.href = 'painel.html', 2200);
+        }
     } catch (error) {
         btn.disabled = false; btn.innerHTML = 'Criar conta gratuita →';
         showErr(translateError(error.message || 'Erro ao criar conta.'));
