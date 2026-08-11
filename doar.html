@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apoie a Conecta Viana</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root { --cn-ink:#0B1F1A; --cn-primary:#0F5132; --cn-primary-d:#0A3D24; --cn-primary-l:#E6F2EC; --cn-accent:#FFB81C; --cn-bone:#F8F5EE; --cn-paper:#FFFFFF; --cn-line:#E3DFD3; --cn-mute:#6B7280; --cn-font-display:'Sora',sans-serif; --cn-font-body:'Inter',sans-serif; --cn-radius:14px; }
+* { box-sizing: border-box; }
+body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(--cn-ink); margin: 0; }
+nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; height: 64px; background: rgba(247,245,240,.96); border-bottom: 1px solid var(--cn-line); }
+.logo-link { display: flex; align-items: center; gap: .5rem; text-decoration: none; } .logo-link svg { width: 34px; height: 34px; } .logo-txt { font-family: var(--cn-font-display); font-size: 1.2rem; font-weight: 700; color: var(--cn-ink); }
+.btn-nav { background: var(--cn-primary); color: #fff; font-size: .85rem; font-weight: 600; padding: .55rem 1.25rem; border-radius: 8px; text-decoration: none; }
+
+.wrap { max-width: 560px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+.doar-card { background: var(--cn-paper); border: 1.5px solid var(--cn-line); border-radius: var(--cn-radius); padding: 2rem; box-shadow: 0 8px 30px rgba(11,31,26,.06); }
+.doar-titulo { font-family: var(--cn-font-display); font-size: 1.4rem; font-weight: 700; margin: 0 0 .6rem; }
+.doar-texto { font-size: .92rem; line-height: 1.65; color: var(--cn-ink); margin-bottom: 1.5rem; }
+.doar-texto strong { color: var(--cn-primary-d); }
+
+.secao-label { font-size: .85rem; font-weight: 700; margin: 1.4rem 0 .6rem; text-align: center; }
+
+.valores-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.valor-btn { border: 1.5px solid var(--cn-line); background: var(--cn-paper); border-radius: 10px; padding: .8rem; font-family: var(--cn-font-display); font-weight: 700; font-size: 1rem; cursor: pointer; transition: .15s; color: var(--cn-ink); }
+.valor-btn:hover { border-color: var(--cn-primary); }
+.valor-btn.active { background: var(--cn-primary); border-color: var(--cn-primary); color: #fff; }
+.valor-outro { grid-column: span 3; display: flex; align-items: center; gap: .5rem; border: 1.5px solid var(--cn-line); border-radius: 10px; padding: .5rem .8rem; }
+.valor-outro.active { border-color: var(--cn-primary); box-shadow: 0 0 0 3px var(--cn-primary-l); }
+.valor-outro span { font-weight: 700; color: var(--cn-mute); }
+.valor-outro input { border: none; outline: none; font-family: var(--cn-font-display); font-weight: 700; font-size: 1rem; width: 100%; }
+
+.freq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.freq-btn { border: 1.5px solid var(--cn-line); background: var(--cn-paper); border-radius: 10px; padding: .7rem; font-weight: 600; font-size: .85rem; cursor: pointer; color: var(--cn-ink); }
+.freq-btn.active { background: var(--cn-primary-l); border-color: var(--cn-primary); color: var(--cn-primary-d); }
+.freq-nota { font-size: .74rem; color: var(--cn-mute); margin-top: .5rem; text-align: center; display: none; }
+.freq-nota.show { display: block; }
+
+.check-row { display: flex; align-items: flex-start; gap: 8px; margin: 1.2rem 0; font-size: .82rem; color: var(--cn-mute); }
+.check-row input { margin-top: 3px; }
+
+.btn-continuar { width: 100%; padding: .95rem; background: var(--cn-primary); color: #fff; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-family: var(--cn-font-display); font-size: .95rem; margin-top: .5rem; }
+.btn-continuar:hover { background: var(--cn-primary-d); }
+.btn-continuar:disabled { opacity: .5; cursor: not-allowed; }
+
+.pix-area { display: none; text-align: center; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--cn-line); }
+.pix-area.show { display: block; }
+.pix-chave-box { background: #f1f5f9; padding: 1rem; border-radius: 10px; font-family: var(--cn-font-display); font-weight: 700; font-size: 1.05rem; user-select: all; word-break: break-all; margin: 1rem 0; }
+.pix-valor { font-size: .9rem; color: var(--cn-mute); }
+.pix-valor strong { color: var(--cn-ink); font-family: var(--cn-font-display); font-size: 1.2rem; }
+
+.form-doador { display: none; margin-top: 1rem; }
+.form-doador.show { display: block; }
+.form-doador input { width: 100%; padding: .7rem .9rem; border: 1.5px solid var(--cn-line); border-radius: 8px; font-family: inherit; font-size: .88rem; outline: none; margin-bottom: .7rem; }
+.form-doador input:focus { border-color: var(--cn-primary); }
+.form-doador label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: 4px; }
+
+.sucesso-box { display: none; text-align: center; padding: 1rem 0; }
+.sucesso-box.show { display: block; }
+.sucesso-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+.faq-mini { margin-top: 2rem; font-size: .82rem; color: var(--cn-mute); text-align: center; line-height: 1.7; }
+.faq-mini a { color: var(--cn-primary); font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<nav>
+    <a href="index.html" class="logo-link"><svg width="34" height="34" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-label="Conecta"><circle cx="42" cy="55" r="28" fill="#0F5132"/><circle cx="68" cy="55" r="28" fill="#FFB81C" fill-opacity="0.92"/></svg><span class="logo-txt">Conecta</span></a>
+    <div class="nav-actions"><a href="index.html" class="btn-nav">← Voltar ao site</a></div>
+</nav>
+
+<div class="wrap">
+    <div class="doar-card">
+
+        <!-- ETAPA 1: escolher valor/frequência -->
+        <div id="etapaEscolha">
+            <h1 class="doar-titulo">Ajude a Conecta Viana a continuar gratuita</h1>
+            <p class="doar-texto">A Conecta é <strong>100% gratuita</strong> para cidadãos, autônomos e empresas de Viana. Ela se mantém com doações de pessoas como você. Se a plataforma já te ajudou a encontrar um serviço, uma vaga ou um curso, considere retribuir.</p>
+
+            <div class="secao-label">Escolha um valor (R$)</div>
+            <div class="valores-grid" id="valoresGrid">
+                <button class="valor-btn" data-v="15">R$ 15</button>
+                <button class="valor-btn" data-v="20">R$ 20</button>
+                <button class="valor-btn active" data-v="30">R$ 30</button>
+                <button class="valor-btn" data-v="50">R$ 50</button>
+                <button class="valor-btn" data-v="100">R$ 100</button>
+                <div class="valor-outro" id="valorOutroWrap"><span>R$</span><input type="number" id="valorOutro" placeholder="Outro valor" min="1"></div>
+            </div>
+
+            <div class="secao-label">Com que frequência?</div>
+            <div class="freq-grid" id="freqGrid">
+                <button class="freq-btn active" data-f="unica">Uma vez</button>
+                <button class="freq-btn" data-f="mensal">Mensal</button>
+                <button class="freq-btn" data-f="anual">Anual</button>
+            </div>
+            <div class="freq-nota" id="freqNota">A cobrança recorrente ainda é manual: enviaremos um lembrete por e-mail nessa frequência, e você paga o PIX de novo quando quiser continuar apoiando.</div>
+
+            <label class="check-row">
+                <input type="checkbox" id="anonimaCheck">
+                <span>Prefiro doar de forma anônima (não aparecer publicamente como apoiador)</span>
+            </label>
+
+            <button class="btn-continuar" id="btnContinuar">Continuar →</button>
+        </div>
+
+        <!-- ETAPA 2: dados + PIX -->
+        <div id="etapaPagamento" style="display:none">
+            <h1 class="doar-titulo">Quase lá!</h1>
+            <p class="doar-texto">Confirme seus dados (opcional) e finalize com PIX.</p>
+
+            <div class="form-doador show">
+                <label>Nome <span style="font-weight:400;color:var(--cn-mute)">(opcional)</span></label>
+                <input type="text" id="doadorNome" placeholder="Como você quer ser identificado">
+                <label>E-mail <span style="font-weight:400;color:var(--cn-mute)">(opcional, pra recibo)</span></label>
+                <input type="email" id="doadorEmail" placeholder="seu@email.com">
+            </div>
+
+            <div class="pix-area show">
+                <div class="pix-valor">Valor da doação: <strong id="valorConfirmado">R$ 30</strong></div>
+                <div class="pix-chave-box" id="pixChaveTexto">Carregando chave PIX…</div>
+                <p style="font-size:.78rem;color:var(--cn-mute)">Toque na chave para copiar. Depois de pagar, clique abaixo.</p>
+                <button class="btn-continuar" id="btnJaDoei">✓ Já doei, confirmar</button>
+                <button class="btn-continuar" style="background:transparent;color:var(--cn-mute);border:1.5px solid var(--cn-line);margin-top:.5rem" onclick="voltarEtapa()">← Voltar</button>
+            </div>
+        </div>
+
+        <!-- ETAPA 3: sucesso -->
+        <div class="sucesso-box" id="etapaSucesso">
+            <div class="sucesso-icon">💚</div>
+            <h1 class="doar-titulo">Muito obrigado!</h1>
+            <p class="doar-texto">Sua doação foi registrada e está aguardando confirmação da administração. Assim que o PIX for identificado, ela é confirmada. Você está ajudando a manter a Conecta gratuita pra toda Viana.</p>
+            <a href="index.html" class="btn-continuar" style="display:block;text-decoration:none;box-sizing:border-box">Voltar ao site</a>
+        </div>
+
+        <div class="faq-mini">
+            Dúvidas sobre doações? <a href="mailto:contato@conecta.com.br">Fale com a gente</a>.
+        </div>
+    </div>
+</div>
+
+<script>
+    const db = window.criarSupabaseClient ? window.criarSupabaseClient() : supabase.createClient(window.CONECTA_SUPABASE_URL, window.CONECTA_SUPABASE_KEY);
+    let valorEscolhido = 30;
+    let freqEscolhida = 'unica';
+    let anonima = false;
+    let pixChave = 'pagamentos@conecta.com.br';
+
+    (async () => {
+        try {
+            const { data } = await db.from('site_config').select('valor').eq('chave', 'pix_chave').single();
+            if (data?.valor) pixChave = data.valor;
+        } catch (_) {}
+    })();
+
+    document.querySelectorAll('.valor-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.valor-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('valorOutroWrap').classList.remove('active');
+            btn.classList.add('active');
+            document.getElementById('valorOutro').value = '';
+            valorEscolhido = parseFloat(btn.dataset.v);
+        });
+    });
+    document.getElementById('valorOutro').addEventListener('input', function() {
+        document.querySelectorAll('.valor-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('valorOutroWrap').classList.add('active');
+        valorEscolhido = parseFloat(this.value) || 0;
+    });
+
+    document.querySelectorAll('.freq-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.freq-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            freqEscolhida = btn.dataset.f;
+            document.getElementById('freqNota').classList.toggle('show', freqEscolhida !== 'unica');
+        });
+    });
+
+    document.getElementById('btnContinuar').addEventListener('click', () => {
+        if (!valorEscolhido || valorEscolhido <= 0) { alert('Escolha ou digite um valor válido.'); return; }
+        document.getElementById('etapaEscolha').style.display = 'none';
+        document.getElementById('etapaPagamento').style.display = 'block';
+        document.getElementById('valorConfirmado').textContent = 'R$ ' + valorEscolhido.toFixed(2);
+        document.getElementById('pixChaveTexto').textContent = pixChave;
+        anonima = document.getElementById('anonimaCheck').checked;
+    });
+
+    function voltarEtapa() {
+        document.getElementById('etapaPagamento').style.display = 'none';
+        document.getElementById('etapaEscolha').style.display = 'block';
+    }
+
+    document.getElementById('btnJaDoei').addEventListener('click', async () => {
+        const btn = document.getElementById('btnJaDoei');
+        btn.disabled = true; btn.textContent = 'Registrando…';
+
+        let doadorId = null;
+        try {
+            const { data: { session } } = await db.auth.getSession();
+            if (session) doadorId = session.user.id;
+        } catch (_) {}
+
+        const { error } = await db.from('doacoes').insert([{
+            doador_id: doadorId,
+            nome_doador: anonima ? null : (document.getElementById('doadorNome').value || null),
+            email: document.getElementById('doadorEmail').value || null,
+            valor: valorEscolhido,
+            frequencia: freqEscolhida,
+            anonima,
+            status: 'pendente_confirmacao'
+        }]);
+
+        if (error) {
+            alert('❌ Não foi possível registrar sua doação: ' + error.message);
+            btn.disabled = false; btn.textContent = '✓ Já doei, confirmar';
+            return;
+        }
+
+        document.getElementById('etapaPagamento').style.display = 'none';
+        document.getElementById('etapaSucesso').classList.add('show');
+    });
+</script>
+</body>
+</html>
