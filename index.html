@@ -100,29 +100,29 @@ a { color: inherit; }
 /* ─── CARROSSEL DE PARCEIROS ESTILO OLX ─── */
 .partner-promo { max-width: 1160px; margin: -3.5rem auto 0; padding: 0 2rem; position: relative; z-index: 3; }
 .pp-track-wrap { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(11,31,26,.2); }
-.pp-slide { display: none; min-height: 170px; align-items: center; justify-content: space-between; gap: 2rem; padding: 1.8rem 2.2rem; background: linear-gradient(120deg, #0F5132, #1F8A56); position: relative; }
+.pp-slide { display: none; align-items: center; justify-content: flex-start; padding: 2.4rem 2.6rem; min-height: 260px; background: linear-gradient(120deg, #0F5132, #1F8A56); background-size: cover; background-position: center; position: relative; }
 .pp-slide.active { display: flex; }
-.pp-slide.has-photo { background-size: cover; background-position: center; }
-.pp-slide.has-photo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,31,26,.82) 0%, rgba(11,31,26,.35) 60%, rgba(11,31,26,.1) 100%); }
-.pp-text { position: relative; z-index: 1; color: #fff; max-width: 60%; }
-.pp-eyebrow { display: inline-block; background: #FFB81C; color: #0B1F1A; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: .8rem; }
-.pp-nome { font-family: 'Sora',sans-serif; font-size: clamp(1.3rem, 2.6vw, 1.9rem); font-weight: 700; line-height: 1.2; margin: 0 0 .4rem; }
-.pp-ramo { font-size: .88rem; color: rgba(255,255,255,.8); margin-bottom: 1.1rem; }
-.pp-cta { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #0F5132; padding: .7rem 1.4rem; border-radius: 10px; text-decoration: none; font-weight: 700; font-family: 'Sora',sans-serif; font-size: .87rem; transition: .2s; }
-.pp-cta:hover { background: #FFB81C; color: #0B1F1A; transform: translateY(-1px); }
-.pp-logo { position: relative; z-index: 1; width: 96px; height: 96px; border-radius: 16px; background: rgba(255,255,255,.15); border: 2px solid rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-family: 'Sora',sans-serif; font-weight: 700; font-size: 2rem; color: #fff; }
+.pp-slide.has-photo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,31,26,.85) 0%, rgba(11,31,26,.55) 45%, rgba(11,31,26,.08) 85%); }
+.pp-text { position: relative; z-index: 1; color: #fff; max-width: 52%; }
+.pp-eyebrow { display: inline-block; background: #FFB81C; color: #0B1F1A; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: .9rem; }
+.pp-nome { font-family: 'Sora',sans-serif; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 700; line-height: 1.15; margin: 0 0 .5rem; }
+.pp-ramo { font-size: .92rem; color: rgba(255,255,255,.82); margin-bottom: 1.4rem; line-height: 1.5; }
+.pp-cta { display: inline-flex; align-items: center; gap: 8px; background: #10B981; color: #fff; padding: .8rem 1.6rem; border-radius: 10px; text-decoration: none; font-weight: 700; font-family: 'Sora',sans-serif; font-size: .9rem; transition: .2s; box-shadow: 0 8px 20px rgba(16,185,129,.35); }
+.pp-cta:hover { background: #0d9c6f; transform: translateY(-1px); }
+.pp-logo { position: relative; z-index: 1; width: 88px; height: 88px; border-radius: 16px; background: rgba(255,255,255,.15); border: 2px solid rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-family: 'Sora',sans-serif; font-weight: 700; font-size: 2rem; color: #fff; margin-left: auto; }
 .pp-logo img { width: 100%; height: 100%; object-fit: cover; }
-.pp-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 38px; height: 38px; border-radius: 50%; background: rgba(0,0,0,.25); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.25); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .2s; }
-.pp-nav:hover { background: rgba(0,0,0,.45); }
-.pp-nav.prev { left: .9rem; } .pp-nav.next { right: .9rem; }
-.pp-nav svg { width: 16px; height: 16px; }
-.pp-dots { display: flex; justify-content: center; gap: 6px; padding: .8rem 0; background: #fff; }
-.pp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cn-line,#E3DFD3); border: none; cursor: pointer; padding: 0; transition: .2s; }
-.pp-dot.active { background: #0F5132; width: 22px; border-radius: 4px; }
+.pp-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.9); border: none; color: #0B1F1A; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .2s; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.pp-nav:hover { background: #fff; transform: translateY(-50%) scale(1.06); }
+.pp-nav.prev { left: 1rem; } .pp-nav.next { right: 1rem; }
+.pp-nav svg { width: 20px; height: 20px; }
+.pp-dots { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 6px; padding: 6px 10px; background: rgba(11,31,26,.35); backdrop-filter: blur(6px); border-radius: 20px; }
+.pp-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.5); border: none; cursor: pointer; padding: 0; transition: .2s; }
+.pp-dot.active { background: #fff; width: 20px; border-radius: 4px; }
 .pp-label-row { display: flex; align-items: center; gap: 8px; padding: .7rem 2.2rem 0; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #6B7280; }
 @media (max-width: 700px) {
-    .pp-slide { flex-direction: column-reverse; text-align: center; padding: 1.4rem; }
+    .pp-slide { min-height: 320px; padding: 1.6rem; align-items: flex-end; }
     .pp-text { max-width: 100%; }
+    .pp-logo { display: none; }
 }
 
 .cta-strip { background: #fff; border: 1px solid #E3DFD3; border-radius: 16px; padding: 1.5rem 2rem; margin: 1.5rem auto 0; max-width: 1160px; box-shadow: 0 16px 40px rgba(11,31,26,.12); display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; position: relative; z-index: 2; }
@@ -308,9 +308,9 @@ section.block-tinted { background: #fff; }
 <div class="donation-banner" id="donationBanner">
     <div class="db-inner">
         <span class="db-icon">💚</span>
-        <div class="db-text"><strong>A Conecta é gratuita</strong> pra pessoas físicas em Viana — e se mantém com ajuda de doações de pessoas como vocês. Já te ajudamos de alguma forma?</div>
+        <div class="db-text"><strong>A Conecta é gratuita</strong> pra todo mundo em Viana — e se mantém com doações de pessoas como você. Já te ajudamos com um chamado, vaga ou curso?</div>
         <div class="db-actions">
-            <a href="doar.html" class="db-btn">Considere apoiar agora →</a>
+            <a href="doar.html" class="db-btn">Apoiar agora →</a>
             <button class="db-close" id="dbCloseBtn" aria-label="Fechar">✕</button>
         </div>
     </div>
@@ -903,7 +903,7 @@ async function carregarCarrosselParceiros() {
                 <div class="pp-ramo">${escapeHtml(p.subtitulo || '')}</div>
                 <a class="pp-cta" href="${l.href}" ${l.externo ? 'target="_blank" rel="noopener"' : ''}>Ver mais →</a>
             </div>
-            <div class="pp-logo">${temFoto ? `<img src="${escapeHtml(p.imagem_url)}" alt="">` : inicial}</div>
+            ${!temFoto ? `<div class="pp-logo">${inicial}</div>` : ''}
         </div>`;
     }).join('');
 
