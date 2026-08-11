@@ -16,6 +16,20 @@
 body { font-family: 'Inter', sans-serif; background: #F8F5EE; color: #0B1F1A; margin: 0; }
 a { color: inherit; }
 
+/* ─── BANNER DE DOAÇÃO (aparece ao abrir o site) ─── */
+.donation-banner { background: linear-gradient(90deg, #0B1F1A, #0F5132 55%, #0B1F1A); border-bottom: 3px solid #FFB81C; color: #fff; display: none; }
+.donation-banner.show { display: block; }
+.db-inner { max-width: 1160px; margin: 0 auto; padding: .85rem 2rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.db-icon { font-size: 1.4rem; flex-shrink: 0; }
+.db-text { flex: 1; min-width: 220px; font-size: .87rem; line-height: 1.5; }
+.db-text strong { color: #FFB81C; }
+.db-actions { display: flex; align-items: center; gap: .6rem; flex-shrink: 0; }
+.db-btn { background: #FFB81C; color: #0B1F1A; font-weight: 800; font-family: 'Sora',sans-serif; padding: .55rem 1.3rem; border-radius: 24px; text-decoration: none; font-size: .85rem; white-space: nowrap; transition: .2s; }
+.db-btn:hover { background: #fff; transform: translateY(-1px); }
+.db-close { background: rgba(255,255,255,.12); border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: .95rem; flex-shrink: 0; }
+.db-close:hover { background: rgba(255,255,255,.25); }
+@media (max-width: 700px) { .db-inner { padding: .8rem 1.2rem; } }
+
 /* ─── TOPBAR INSTITUCIONAL ─── */
 .topbar { background: linear-gradient(90deg, #0B1F1A, #0F5132 50%, #0B1F1A); color: #fff; font-size: .82rem; padding: 10px 2rem; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; min-height: 40px; border-bottom: 3px solid #FFB81C; }
 .topbar-brasao { width: 28px; height: 28px; border-radius: 50%; background: #FFB81C; display: inline-flex; align-items: center; justify-content: center; color: #0B1F1A; font-weight: 700; font-family: 'Sora',sans-serif; font-size: .8rem; overflow: hidden; }
@@ -33,10 +47,8 @@ a { color: inherit; }
 .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; background-size: cover; background-position: center; cursor: default; }
 .hero-slide.is-link { cursor: pointer; }
 .hero-slide.active { opacity: 1; }
-/* Overlay mais leve — fotos ficam mais nítidas, mas mantém legibilidade do texto */
 .hero-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(15,81,50,.62) 0%, rgba(31,138,86,.55) 100%); }
 
-/* Setas discretas */
 .hero-carousel-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.18); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.6); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .25s; opacity: 0; padding: 0; }
 .hero:hover .hero-carousel-nav { opacity: .8; }
 .hero-carousel-nav:hover { background: rgba(0,0,0,.4); color: #fff; opacity: 1 !important; transform: translateY(-50%) scale(1.06); }
@@ -58,13 +70,11 @@ a { color: inherit; }
 .hero h1 em { font-style: normal; font-weight: 800; color: #FFB81C; }
 .hero-sub { font-size: 1.1rem; color: rgba(255,255,255,.85); max-width: 580px; line-height: 1.65; margin-bottom: 2rem; }
 
-/* Chips de contato no hero */
 .contact-chips { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: 2rem; }
 .contact-chip { display: inline-flex; align-items: center; gap: 9px; padding: .55rem 1.05rem; background: #fff; border: 1.5px solid rgba(255,255,255,.95); border-radius: 26px; color: #0B1F1A; text-decoration: none; font-weight: 600; font-size: .87rem; transition: .25s; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
 .contact-chip:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.18); }
 .contact-chip svg { display: block; flex-shrink: 0; }
 
-/* Hero direita: foto institucional */
 .hero-side { display: flex; justify-content: center; }
 .hero-side-empty { display: none; }
 .hero-card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 20px; padding: 1.5rem; backdrop-filter: blur(12px); max-width: 320px; text-align: center; }
@@ -75,7 +85,6 @@ a { color: inherit; }
 .hero-card-quote { font-style: italic; font-size: .87rem; color: rgba(255,255,255,.8); line-height: 1.55; }
 .hero-card-selo { display: inline-block; margin-top: 1rem; background: #FFB81C; color: #0B1F1A; padding: 5px 13px; border-radius: 16px; font-size: .65rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 
-/* Busca */
 .search-card { background: #fff; border-radius: 16px; padding: .55rem; box-shadow: 0 24px 60px rgba(11,31,26,.22); display: grid; grid-template-columns: 1.6fr 1fr 1fr auto; gap: .35rem; max-width: 920px; }
 .search-card input, .search-card select { border: none; outline: none; background: transparent; padding: .9rem 1.1rem; font-family: inherit; font-size: .92rem; color: #0B1F1A; border-radius: 10px; }
 .search-card input::placeholder { color: #9CA3AF; }
@@ -88,7 +97,35 @@ a { color: inherit; }
 .hot-tags a { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); padding: 5px 12px; border-radius: 20px; font-size: .8rem; color: #fff; text-decoration: none; transition: .2s; }
 .hot-tags a:hover { background: rgba(255,184,28,.18); border-color: #FFB81C; color: #FFB81C; }
 
-.cta-strip { background: #fff; border: 1px solid #E3DFD3; border-radius: 16px; padding: 1.5rem 2rem; margin: -3.5rem auto 0; max-width: 1160px; box-shadow: 0 16px 40px rgba(11,31,26,.12); display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; position: relative; z-index: 2; }
+/* ─── CARROSSEL DE PARCEIROS ESTILO OLX ─── */
+.partner-promo { max-width: 1160px; margin: -3.5rem auto 0; padding: 0 2rem; position: relative; z-index: 3; }
+.pp-track-wrap { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(11,31,26,.2); }
+.pp-slide { display: none; min-height: 170px; align-items: center; justify-content: space-between; gap: 2rem; padding: 1.8rem 2.2rem; background: linear-gradient(120deg, #0F5132, #1F8A56); position: relative; }
+.pp-slide.active { display: flex; }
+.pp-slide.has-photo { background-size: cover; background-position: center; }
+.pp-slide.has-photo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,31,26,.82) 0%, rgba(11,31,26,.35) 60%, rgba(11,31,26,.1) 100%); }
+.pp-text { position: relative; z-index: 1; color: #fff; max-width: 60%; }
+.pp-eyebrow { display: inline-block; background: #FFB81C; color: #0B1F1A; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: .8rem; }
+.pp-nome { font-family: 'Sora',sans-serif; font-size: clamp(1.3rem, 2.6vw, 1.9rem); font-weight: 700; line-height: 1.2; margin: 0 0 .4rem; }
+.pp-ramo { font-size: .88rem; color: rgba(255,255,255,.8); margin-bottom: 1.1rem; }
+.pp-cta { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #0F5132; padding: .7rem 1.4rem; border-radius: 10px; text-decoration: none; font-weight: 700; font-family: 'Sora',sans-serif; font-size: .87rem; transition: .2s; }
+.pp-cta:hover { background: #FFB81C; color: #0B1F1A; transform: translateY(-1px); }
+.pp-logo { position: relative; z-index: 1; width: 96px; height: 96px; border-radius: 16px; background: rgba(255,255,255,.15); border: 2px solid rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-family: 'Sora',sans-serif; font-weight: 700; font-size: 2rem; color: #fff; }
+.pp-logo img { width: 100%; height: 100%; object-fit: cover; }
+.pp-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 38px; height: 38px; border-radius: 50%; background: rgba(0,0,0,.25); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.25); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .2s; }
+.pp-nav:hover { background: rgba(0,0,0,.45); }
+.pp-nav.prev { left: .9rem; } .pp-nav.next { right: .9rem; }
+.pp-nav svg { width: 16px; height: 16px; }
+.pp-dots { display: flex; justify-content: center; gap: 6px; padding: .8rem 0; background: #fff; }
+.pp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cn-line,#E3DFD3); border: none; cursor: pointer; padding: 0; transition: .2s; }
+.pp-dot.active { background: #0F5132; width: 22px; border-radius: 4px; }
+.pp-label-row { display: flex; align-items: center; gap: 8px; padding: .7rem 2.2rem 0; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #6B7280; }
+@media (max-width: 700px) {
+    .pp-slide { flex-direction: column-reverse; text-align: center; padding: 1.4rem; }
+    .pp-text { max-width: 100%; }
+}
+
+.cta-strip { background: #fff; border: 1px solid #E3DFD3; border-radius: 16px; padding: 1.5rem 2rem; margin: 1.5rem auto 0; max-width: 1160px; box-shadow: 0 16px 40px rgba(11,31,26,.12); display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; position: relative; z-index: 2; }
 .cta-strip-left { display: flex; align-items: center; gap: 1.2rem; }
 .cta-strip-icon { width: 56px; height: 56px; background: #E6F2EC; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.6rem; }
 .cta-strip-title { font-family: 'Sora',sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
@@ -108,10 +145,8 @@ section.block-tinted { background: #fff; }
 
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.2rem; }
 
-/* LAYOUT 2 colunas: categorias + notícias insta */
 .cat-noticias-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 2rem; align-items: start; }
 
-/* MURAL de eventos */
 .mural-strip { background: linear-gradient(90deg, rgba(15,81,50,.06), rgba(255,184,28,.08)); border-top: 1px solid var(--cn-line); border-bottom: 1px solid var(--cn-line); padding: 1rem 0; overflow: hidden; margin: 2rem 0; position: relative; }
 .mural-strip::before { content: '✨ COMUNIDADE'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--cn-bone); padding: 0 1rem; font-size: .65rem; font-weight: 700; letter-spacing: .15em; color: var(--cn-primary); }
 .mural-track { display: flex; gap: 1.5rem; animation: muralScroll 50s linear infinite; }
@@ -143,8 +178,6 @@ section.block-tinted { background: #fff; }
 .cat-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,31,26,0) 50%, rgba(11,31,26,.55) 100%); }
 .cat-body { padding: 1rem 1.1rem 1.1rem; }
 .cat-label { font-family: 'Sora',sans-serif; font-size: .95rem; font-weight: 700; margin-bottom: 4px; }
-.cat-count { font-size: .72rem; color: #6B7280; }
-.cat-label { font-size: .85rem; font-weight: 600; }
 .cat-count { font-size: .72rem; color: #6B7280; }
 
 .opor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
@@ -229,7 +262,6 @@ section.block-tinted { background: #fff; }
 .step-title { font-family: 'Sora',sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: .4rem; }
 .step-desc { font-size: .85rem; color: #6B7280; line-height: 1.6; }
 
-/* ─── FALE CONOSCO — cards grandes ─── */
 .fale-block { background: linear-gradient(180deg, #FFF8E1 0%, #fff 100%); padding: 5rem 2rem; }
 .fale-inner { max-width: 1160px; margin: 0 auto; }
 .fale-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
@@ -249,7 +281,6 @@ section.block-tinted { background: #fff; }
 .fale-card-titulo { font-family: 'Sora',sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
 .fale-card-valor { color: #6B7280; font-size: .87rem; font-weight: 500; word-break: break-word; }
 
-/* ─── FAB WhatsApp flutuante ─── */
 .fab-whatsapp { position: fixed; bottom: 1.5rem; left: 1.5rem; width: 60px; height: 60px; border-radius: 50%; background: #25D366; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(37,211,102,.4); z-index: 500; text-decoration: none; transition: .25s; font-size: 1.6rem; }
 .fab-whatsapp:hover { transform: translateY(-2px) scale(1.06); box-shadow: 0 16px 40px rgba(37,211,102,.55); }
 .fab-whatsapp::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: #25D366; opacity: .35; animation: fabPulse 2s ease-out infinite; z-index: -1; }
@@ -273,6 +304,18 @@ section.block-tinted { background: #fff; }
 </head>
 <body>
 
+<!-- BANNER DE DOAÇÃO -->
+<div class="donation-banner" id="donationBanner">
+    <div class="db-inner">
+        <span class="db-icon">💚</span>
+        <div class="db-text"><strong>A Conecta é gratuita</strong> pra todo mundo em Viana — e se mantém com doações de pessoas como você. Já te ajudamos com um chamado, vaga ou curso?</div>
+        <div class="db-actions">
+            <a href="doar.html" class="db-btn">Apoiar agora →</a>
+            <button class="db-close" id="dbCloseBtn" aria-label="Fechar">✕</button>
+        </div>
+    </div>
+</div>
+
 <div class="topbar" id="topbar"></div>
 
 <div data-conecta-nav></div>
@@ -293,7 +336,6 @@ section.block-tinted { background: #fff; }
             <h1 id="heroTitulo">Conecta</h1>
             <p class="hero-sub" id="heroSub">Plataforma de inclusão produtiva digital.</p>
 
-            <!-- CHIPS DE CONTATO (aparecem no hero) -->
             <div class="contact-chips" id="contactChips"></div>
 
             <form class="search-card" onsubmit="executarBusca(event)">
@@ -325,11 +367,24 @@ section.block-tinted { background: #fff; }
                 <a href="abrir-chamado.html">Abrir chamado</a>
             </div>
         </div>
-        <div class="hero-side hero-side-empty" id="heroSide">
-            <!-- Card do prefeito (preenchido por JS se admin configurou) -->
-        </div>
+        <div class="hero-side hero-side-empty" id="heroSide"></div>
     </div>
 </section>
+
+<!-- CARROSSEL DE PARCEIROS ESTILO OLX -->
+<div class="partner-promo" id="partnerPromo" style="display:none">
+    <div class="pp-label-row">🏢 Empresas parceiras da Conecta</div>
+    <div class="pp-track-wrap">
+        <button class="pp-nav prev" id="ppPrev" aria-label="Parceiro anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div id="ppTrack"></div>
+        <button class="pp-nav next" id="ppNext" aria-label="Próximo parceiro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="pp-dots" id="ppDots"></div>
+    </div>
+</div>
 
 <div class="cta-strip">
     <div class="cta-strip-left">
@@ -362,7 +417,6 @@ section.block-tinted { background: #fff; }
     </div>
 </section>
 
-<!-- MURAL DE EVENTOS DA COMUNIDADE -->
 <div class="mural-strip" id="muralStrip" style="display:none">
     <div class="mural-track" id="muralTrack"></div>
 </div>
@@ -459,7 +513,6 @@ section.block-tinted { background: #fff; }
     </div>
 </section>
 
-<!-- FALE CONOSCO — cards grandes -->
 <section class="fale-block" id="faleBlock" style="display:none">
     <div class="fale-inner">
         <div class="block-head" style="text-align:center">
@@ -488,7 +541,6 @@ section.block-tinted { background: #fff; }
 <div data-conecta-footer></div>
 <div data-conecta-chatbot></div>
 
-<!-- FAB WhatsApp flutuante (preenchido se admin configurou) -->
 <a class="fab-whatsapp hidden" id="fabWhatsapp" href="#" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">
     <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
 </a>
@@ -504,13 +556,23 @@ function escapeHtml(s) {
     return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// ═══ BANNER DE DOAÇÃO ═══
+function iniciarBannerDoacao() {
+    if (sessionStorage.getItem('conecta_doacao_fechada') === '1') return;
+    document.getElementById('donationBanner').classList.add('show');
+    document.getElementById('dbCloseBtn').addEventListener('click', () => {
+        document.getElementById('donationBanner').classList.remove('show');
+        sessionStorage.setItem('conecta_doacao_fechada', '1');
+    });
+}
+iniciarBannerDoacao();
+
 async function carregarSiteConfig() {
     try {
         const { data } = await db.from('site_config').select('chave, valor');
         if (data) data.forEach(r => siteConfig[r.chave] = r.valor || '');
     } catch (_) {}
 
-    // Topbar com brasão
     const topbar = document.getElementById('topbar');
     if (siteConfig.apoio_prefeitura_nome) {
         const brasao = siteConfig.apoio_prefeitura_brasao_url
@@ -522,7 +584,6 @@ async function carregarSiteConfig() {
         `;
     }
 
-    // Hero
     if (siteConfig.hero_tag) document.getElementById('heroTag').textContent = siteConfig.hero_tag;
     else document.getElementById('heroTag').style.display = 'none';
     if (siteConfig.hero_titulo) document.getElementById('heroTitulo').innerHTML = siteConfig.hero_titulo;
@@ -530,7 +591,6 @@ async function carregarSiteConfig() {
     if (siteConfig.hero_subtitulo) document.getElementById('heroSub').textContent = siteConfig.hero_subtitulo;
     else document.getElementById('heroSub').textContent = 'Plataforma gratuita de empregos, serviços e capacitação. Atribuição de chamados feita pela nossa equipe.';
 
-    // Chips de contato no hero (com ícones SVG reais — cores oficiais das marcas)
     const chipsEl = document.getElementById('contactChips');
     const chips = [];
 
@@ -541,17 +601,16 @@ async function carregarSiteConfig() {
         const id = 'ig_' + Math.random().toString(36).slice(2, 9);
         return `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><defs><radialGradient id="${id}" cx="0.3" cy="1" r="1"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><path fill="url(#${id})" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069M12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0m0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324M12 16a4 4 0 110-8 4 4 0 010 8m6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881"/></svg>`;
     }
-    function iconFb(s) {
-        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="#1877F2" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647"/></svg>`;
-    }
     function iconMail(s) {
         return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path fill="#A0282E" d="M2 6c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2z"/><path d="M22 6 12 13 2 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
     }
     function iconPhone(s) {
         return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="#0F5132"><path d="M19.23 15.26l-2.54-.29a1.99 1.99 0 0 0-1.64.57l-1.84 1.84a15.045 15.045 0 0 1-6.59-6.59l1.85-1.85c.43-.43.64-1.03.57-1.64l-.29-2.52a2.001 2.001 0 0 0-1.99-1.77H5.03c-1.13 0-2.07.94-2 2.07.53 8.54 7.36 15.36 15.89 15.89 1.13.07 2.07-.87 2.07-2v-1.73c.01-1.01-.75-1.86-1.76-1.98z"/></svg>`;
     }
-    // exporta pra usar fora dessa função também
     window._cnIcons = { whats: iconWhats, insta: iconInsta, fb: iconFb, mail: iconMail, phone: iconPhone };
+    function iconFb(s) {
+        return `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="#1877F2" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647"/></svg>`;
+    }
 
     if (siteConfig.contato_whatsapp) {
         const wpp = siteConfig.contato_whatsapp.replace(/\D/g,'');
@@ -566,7 +625,6 @@ async function carregarSiteConfig() {
     }
     chipsEl.innerHTML = chips.join('');
 
-    // Hero side card (prefeito grande)
     if (siteConfig.apoio_prefeito_nome) {
         const fotoHtml = siteConfig.apoio_prefeito_foto_url
             ? `<img src="${escapeHtml(siteConfig.apoio_prefeito_foto_url)}" alt="">`
@@ -585,7 +643,6 @@ async function carregarSiteConfig() {
         `;
     }
 
-    // FAB WhatsApp flutuante
     if (siteConfig.contato_whatsapp) {
         const wpp = siteConfig.contato_whatsapp.replace(/\D/g,'');
         const fab = document.getElementById('fabWhatsapp');
@@ -593,7 +650,6 @@ async function carregarSiteConfig() {
         fab.classList.remove('hidden');
     }
 
-    // Stats
     if (siteConfig.show_stats_block === 'true') {
         let hasAny = false;
         for (let i = 1; i <= 4; i++) {
@@ -605,7 +661,6 @@ async function carregarSiteConfig() {
         if (hasAny) document.getElementById('statsBar').style.display = 'block';
     }
 
-    // Apoio institucional
     if (siteConfig.show_apoio_block === 'true') {
         const tem = (k) => !!siteConfig[k];
         const algumApoio = tem('apoio_prefeito_nome') || tem('apoio_vereador_nome') || tem('apoio_prefeitura_descricao');
@@ -613,7 +668,6 @@ async function carregarSiteConfig() {
         if (algumApoio) {
             document.getElementById('apoioBlock').style.display = 'block';
 
-            // Prefeitura
             if (tem('apoio_prefeitura_descricao')) {
                 document.getElementById('cardPrefeitura').style.display = 'grid';
                 const brasaoEl = document.getElementById('prefeituraBrasao');
@@ -632,7 +686,6 @@ async function carregarSiteConfig() {
                 }
             }
 
-            // Prefeito (segundo card grande)
             if (tem('apoio_prefeito_nome')) {
                 document.getElementById('cardPrefeito').style.display = 'block';
                 document.getElementById('prefeitoNome').textContent = siteConfig.apoio_prefeito_nome;
@@ -648,7 +701,6 @@ async function carregarSiteConfig() {
                 }
             }
 
-            // Vereador
             if (tem('apoio_vereador_nome')) {
                 document.getElementById('cardVereador').style.display = 'block';
                 document.getElementById('vereadorNome').textContent = siteConfig.apoio_vereador_nome;
@@ -666,7 +718,6 @@ async function carregarSiteConfig() {
         }
     }
 
-    // FALE CONOSCO — cards grandes (com SVGs reais)
     const faleCards = [];
     if (siteConfig.contato_whatsapp) {
         const wpp = siteConfig.contato_whatsapp.replace(/\D/g,'');
@@ -819,6 +870,73 @@ async function carregarParceiros() {
     `).join('');
 }
 
+// ═══ CARROSSEL DE PARCEIROS ESTILO OLX (logo abaixo do hero) ═══
+function linkPromocao(p) {
+    if (p.tipo_destino === 'parceiro') return { href: `parceiro.html?id=${escapeHtml(p.destino_id)}`, externo: false };
+    if (p.tipo_destino === 'perfil') return { href: `usuario.html?id=${escapeHtml(p.destino_id)}`, externo: false };
+    if (p.tipo_destino === 'produto') return { href: `marketplace.html?produto=${escapeHtml(p.destino_id)}`, externo: false };
+    if (p.tipo_destino === 'externo') return { href: p.destino_url || '#', externo: true };
+    return { href: '#', externo: false };
+}
+
+async function carregarCarrosselParceiros() {
+    let promos = [];
+    try {
+        const { data } = await db.from('promocoes').select('*').eq('ativa', true).order('ordem').limit(8);
+        promos = data || [];
+    } catch (_) {}
+    if (!promos.length) return;
+
+    const wrap = document.getElementById('partnerPromo');
+    const track = document.getElementById('ppTrack');
+    const dotsEl = document.getElementById('ppDots');
+    wrap.style.display = 'block';
+
+    track.innerHTML = promos.map((p, i) => {
+        const temFoto = !!p.imagem_url;
+        const inicial = (p.titulo || '?')[0].toUpperCase();
+        const l = linkPromocao(p);
+        return `<div class="pp-slide ${i === 0 ? 'active' : ''} ${temFoto ? 'has-photo' : ''}" ${temFoto ? `style="background-image:url('${escapeHtml(p.imagem_url)}')"` : ''}>
+            <div class="pp-text">
+                <span class="pp-eyebrow">${p.tipo_destino === 'externo' ? 'Anúncio' : 'Parceiro Conecta'}</span>
+                <h3 class="pp-nome">${escapeHtml(p.titulo)}</h3>
+                <div class="pp-ramo">${escapeHtml(p.subtitulo || '')}</div>
+                <a class="pp-cta" href="${l.href}" ${l.externo ? 'target="_blank" rel="noopener"' : ''}>Ver mais →</a>
+            </div>
+            <div class="pp-logo">${temFoto ? `<img src="${escapeHtml(p.imagem_url)}" alt="">` : inicial}</div>
+        </div>`;
+    }).join('');
+
+    if (promos.length > 1) {
+        dotsEl.innerHTML = promos.map((_, i) => `<button class="pp-dot ${i === 0 ? 'active' : ''}" data-i="${i}"></button>`).join('');
+    }
+
+    let current = 0;
+    function go(idx) {
+        track.querySelectorAll('.pp-slide').forEach((el, i) => el.classList.toggle('active', i === idx));
+        dotsEl.querySelectorAll('.pp-dot').forEach((el, i) => el.classList.toggle('active', i === idx));
+        current = idx;
+    }
+    dotsEl.querySelectorAll('.pp-dot').forEach(d => d.addEventListener('click', () => { go(parseInt(d.dataset.i)); resetTimer(); }));
+
+    const prevBtn = document.getElementById('ppPrev');
+    const nextBtn = document.getElementById('ppNext');
+    if (promos.length > 1) {
+        prevBtn.style.display = 'flex';
+        nextBtn.style.display = 'flex';
+        prevBtn.addEventListener('click', () => { go((current - 1 + promos.length) % promos.length); resetTimer(); });
+        nextBtn.addEventListener('click', () => { go((current + 1) % promos.length); resetTimer(); });
+    } else {
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+    }
+
+    let timer = null;
+    function startTimer() { if (promos.length > 1) timer = setInterval(() => go((current + 1) % promos.length), 5000); }
+    function resetTimer() { clearInterval(timer); startTimer(); }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) startTimer();
+}
+
 function executarBusca(e) {
     e.preventDefault();
     const texto = document.getElementById('buscaTexto').value;
@@ -835,6 +953,7 @@ function executarBusca(e) {
 if (db) {
     carregarSiteConfig();
     carregarCarrossel();
+    carregarCarrosselParceiros();
     carregarCategorias();
     carregarNoticiasInsta();
     carregarMural();
@@ -843,7 +962,6 @@ if (db) {
     carregarParceiros();
 }
 
-// ═══ MURAL DE EVENTOS ═══
 async function carregarMural() {
     try {
         const { data } = await db.from('mural_eventos').select('*, perfis:user_id(nome)').order('criado_em', { ascending: false }).limit(20);
@@ -859,7 +977,6 @@ async function carregarMural() {
                 <span class="mural-time">${tempo}</span>
             </div>`;
         }).join('');
-        // Duplica pra fazer loop infinito
         track.innerHTML = items + items;
         document.getElementById('muralStrip').style.display = 'block';
     } catch (e) { console.warn('Mural:', e); }
@@ -874,7 +991,6 @@ function tempoRelativo(d) {
     return Math.floor(diff/2592000) + 'm';
 }
 
-// ═══ NOTÍCIAS DO INSTAGRAM (sidebar do index) ═══
 async function carregarNoticiasInsta() {
     try {
         const [noticiasRes, cfgRes] = await Promise.all([
@@ -906,11 +1022,9 @@ async function carregarNoticiasInsta() {
     } catch (e) { console.warn('Notícias:', e); }
 }
 
-// ═══ CARROSSEL DO HERO ═══
 async function carregarCarrossel() {
     let slides = [];
     try {
-        // Estáticas + artigos publicados marcados pro carrossel — misturados por ordem
         const [staticsRes, artigosRes, cfgRes] = await Promise.all([
             db.from('hero_imagens').select('*').eq('ativa', true).order('ordem'),
             db.from('artigos').select('id, slug, titulo, resumo, imagem_url, ordem_carrossel').eq('publicado', true).eq('no_carrossel', true).not('imagem_url', 'is', null).order('ordem_carrossel'),
@@ -921,27 +1035,14 @@ async function carregarCarrossel() {
         if (!ativo) return;
 
         (staticsRes.data || []).forEach(s => slides.push({
-            tipo: 'estatica',
-            url: s.imagem_url,
-            titulo: s.titulo,
-            legenda: s.legenda,
-            link: s.link,
-            ordem: s.ordem
+            tipo: 'estatica', url: s.imagem_url, titulo: s.titulo, legenda: s.legenda, link: s.link, ordem: s.ordem
         }));
         (artigosRes.data || []).forEach(a => slides.push({
-            tipo: 'artigo',
-            url: a.imagem_url,
-            titulo: a.titulo,
-            legenda: a.resumo,
-            link: `artigos.html?slug=${a.slug}`,
-            ordem: a.ordem_carrossel
+            tipo: 'artigo', url: a.imagem_url, titulo: a.titulo, legenda: a.resumo, link: `artigos.html?slug=${a.slug}`, ordem: a.ordem_carrossel
         }));
 
-        // Ordena (admin define ordem dentro de cada tipo)
         slides.sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
-    } catch (e) {
-        console.warn('Carrossel:', e);
-    }
+    } catch (e) { console.warn('Carrossel:', e); }
 
     if (!slides.length) return;
 
@@ -964,7 +1065,6 @@ async function carregarCarrossel() {
         ).join('');
     }
 
-    // Caption do primeiro slide
     function setCaption(i) {
         const s = slides[i];
         const tag = s.tipo === 'artigo' ? '<span class="cap-tag">Artigo</span>' : '';
@@ -973,14 +1073,9 @@ async function carregarCarrossel() {
     }
     setCaption(0);
 
-    // Navegação
     function go(idx) {
-        carouselEl.querySelectorAll('.hero-slide').forEach((el, i) => {
-            el.classList.toggle('active', i === idx);
-        });
-        dotsEl.querySelectorAll('.hero-carousel-dot').forEach((el, i) => {
-            el.classList.toggle('active', i === idx);
-        });
+        carouselEl.querySelectorAll('.hero-slide').forEach((el, i) => el.classList.toggle('active', i === idx));
+        dotsEl.querySelectorAll('.hero-carousel-dot').forEach((el, i) => el.classList.toggle('active', i === idx));
         setCaption(idx);
         current = idx;
     }
@@ -989,60 +1084,35 @@ async function carregarCarrossel() {
     let timer = null;
     const INTERVAL = 6000;
 
-    function next() {
-        go((current + 1) % slides.length);
-    }
+    function next() { go((current + 1) % slides.length); }
 
-    // Click no dot
     dotsEl.querySelectorAll('.hero-carousel-dot').forEach(d => {
-        d.addEventListener('click', () => {
-            go(parseInt(d.dataset.i));
-            resetTimer();
-        });
+        d.addEventListener('click', () => { go(parseInt(d.dataset.i)); resetTimer(); });
     });
 
-    // Setas
     const prevBtn = document.getElementById('heroPrev');
     const nextBtn = document.getElementById('heroNext');
     if (slides.length > 1) {
         prevBtn.style.display = 'flex';
         nextBtn.style.display = 'flex';
-        prevBtn.addEventListener('click', () => {
-            go((current - 1 + slides.length) % slides.length);
-            resetTimer();
-        });
-        nextBtn.addEventListener('click', () => {
-            next();
-            resetTimer();
-        });
+        prevBtn.addEventListener('click', () => { go((current - 1 + slides.length) % slides.length); resetTimer(); });
+        nextBtn.addEventListener('click', () => { next(); resetTimer(); });
     } else {
         prevBtn.style.display = 'none';
         nextBtn.style.display = 'none';
     }
 
-    // Click no slide com link → navega
     carouselEl.querySelectorAll('.hero-slide.is-link').forEach(el => {
-        el.addEventListener('click', () => {
-            window.location.href = el.dataset.link;
-        });
+        el.addEventListener('click', () => { window.location.href = el.dataset.link; });
     });
 
-    function startTimer() {
-        if (slides.length > 1) timer = setInterval(next, INTERVAL);
-    }
-    function resetTimer() {
-        clearInterval(timer);
-        startTimer();
-    }
+    function startTimer() { if (slides.length > 1) timer = setInterval(next, INTERVAL); }
+    function resetTimer() { clearInterval(timer); startTimer(); }
 
-    // Pause em hover
     carouselEl.addEventListener('mouseenter', () => clearInterval(timer));
     carouselEl.addEventListener('mouseleave', startTimer);
 
-    // Respeita prefers-reduced-motion
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        startTimer();
-    }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) startTimer();
 }
 </script>
 <script>
