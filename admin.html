@@ -167,6 +167,7 @@ tr:hover td { background: var(--cn-bone); }
             <button class="nav-item" onclick="showTab('artigos',this)">📰 Artigos</button>
             <button class="nav-item" onclick="showTab('parceiros',this)">🏢 Parceiros</button>
             <button class="nav-item" onclick="showTab('cursos',this)">🎓 Cursos</button>
+            <button class="nav-item" onclick="showTab('promocoes',this)">📣 Promoções (Hero)</button>
             <button class="nav-item" onclick="showTab('vouchers',this)">🎫 Vouchers</button>
         </div>
         <div class="sb-section">
@@ -567,6 +568,14 @@ tr:hover td { background: var(--cn-bone); }
             <div id="lista-cursos"></div>
         </section>
 
+        <!-- PROMOÇÕES DO HERO -->
+        <section class="section" id="section-promocoes">
+            <h1 class="page-title">📣 Promoções (Hero)</h1>
+            <p class="page-sub">Banner rotativo estilo OLX logo abaixo do hero da home. Cada promoção pode levar pro perfil de um parceiro, de uma empresa/usuário, um produto do marketplace, ou um link externo.</p>
+            <button class="btn btn-primary" onclick="abrirNovaPromocao()" style="margin-bottom:1.5rem">+ Nova promoção</button>
+            <div id="lista-promocoes"></div>
+        </section>
+
         <!-- VOUCHERS -->
         <section class="section" id="section-vouchers">
             <h1 class="page-title">🎫 Vouchers</h1>
@@ -679,6 +688,7 @@ const loaders = {
     'artigos': carregarArtigos,
     'parceiros': carregarParceirosGestao,
     'cursos': carregarCursos,
+    'promocoes': carregarPromocoes,
     'vouchers': carregarVouchers,
     'usuarios': carregarUsuarios
 };
@@ -1993,6 +2003,116 @@ async function excluirCurso(id) {
 }
 
 // ═══ VOUCHERS ═══
+// ═══ PROMOÇÕES DO HERO ═══
+const PROMO_LABEL = { parceiro: '🏢 Perfil de parceiro', perfil: '👤 Perfil de empresa/usuário', produto: '🛒 Produto do marketplace', externo: '🔗 Link externo' };
+
+async function carregarPromocoes() {
+    try {
+        const { data } = await db.from('promocoes').select('*').order('ordem');
+        const el = document.getElementById('lista-promocoes');
+        if (!data?.length) { el.innerHTML = '<div class="empty"><h3>Nenhuma promoção cadastrada</h3><p>Crie a primeira pra ativar o carrossel na home.</p></div>'; return; }
+        el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Imagem</th><th>Título</th><th>Destino</th><th>Ordem</th><th>Ativa</th><th>Ações</th></tr></thead><tbody>${data.map(p => `
+            <tr>
+                <td>${p.imagem_url ? `<img src="${escapeHtml(p.imagem_url)}" style="width:70px;height:45px;object-fit:cover;border-radius:6px" alt="">` : '—'}</td>
+                <td><strong>${escapeHtml(p.titulo)}</strong>${p.subtitulo ? `<div style="font-size:.78rem;color:var(--cn-mute)">${escapeHtml(p.subtitulo)}</div>` : ''}</td>
+                <td style="font-size:.82rem">${PROMO_LABEL[p.tipo_destino] || p.tipo_destino}</td>
+                <td>${p.ordem}</td>
+                <td><span class="status ${p.ativa ? 'status-aprovado' : 'status-rejeitado'}">${p.ativa ? 'Sim' : 'Não'}</span></td>
+                <td>
+                    <button class="btn btn-ghost btn-sm" onclick="editarPromocao('${p.id}')">✏️</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirPromocao('${p.id}')">🗑️</button>
+                </td>
+            </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+function abrirNovaPromocao(p) {
+    const x = p || { titulo: '', subtitulo: '', imagem_url: '', tipo_destino: 'parceiro', destino_id: '', destino_url: '', ordem: 0, ativa: true };
+    const html = `
+        <div class="form-group"><label>Título *</label><input type="text" id="promoTit" value="${escapeHtml(x.titulo)}" placeholder="Ex: Padaria Sabor do Maracu"></div>
+        <div class="form-group"><label>Subtítulo <span class="opt">(ramo, chamada, etc.)</span></label><input type="text" id="promoSub" value="${escapeHtml(x.subtitulo || '')}" placeholder="Ex: 15% OFF para carteirinha Conecta"></div>
+        <div class="form-group">
+            <label>Imagem do banner</label>
+            <input type="hidden" id="promoImg" value="${escapeHtml(x.imagem_url || '')}">
+            <div data-conecta-upload data-target="#promoImg" data-folder="promocoes" data-label="Imagem da promoção" data-resize-w="1200" data-resize-h="500" data-fit="cover" data-initial="${escapeHtml(x.imagem_url || '')}"></div>
+        </div>
+        <div class="form-group">
+            <label>Ao clicar, leva para:</label>
+            <select id="promoTipo" onchange="atualizarCamposDestinoPromo()">
+                <option value="parceiro" ${x.tipo_destino==='parceiro'?'selected':''}>🏢 Perfil de um parceiro (carteirinha)</option>
+                <option value="perfil" ${x.tipo_destino==='perfil'?'selected':''}>👤 Perfil de uma empresa/usuário</option>
+                <option value="produto" ${x.tipo_destino==='produto'?'selected':''}>🛒 Um produto/serviço do marketplace</option>
+                <option value="externo" ${x.tipo_destino==='externo'?'selected':''}>🔗 Link externo</option>
+            </select>
+        </div>
+        <div class="form-group" id="promoDestinoIdWrap">
+            <label id="promoDestinoIdLabel">ID do parceiro *</label>
+            <input type="text" id="promoDestinoId" value="${escapeHtml(x.destino_id || '')}" placeholder="Cole o ID (UUID) — copie da URL do perfil, ex: parceiro.html?id=AQUI">
+        </div>
+        <div class="form-group" id="promoDestinoUrlWrap" style="display:none">
+            <label>URL de destino *</label>
+            <input type="text" id="promoDestinoUrl" value="${escapeHtml(x.destino_url || '')}" placeholder="https://...">
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Ordem (menor = primeiro)</label><input type="number" id="promoOrd" value="${x.ordem || 0}"></div>
+            <div class="form-group"><label class="check-row" style="display:flex;gap:6px"><input type="checkbox" id="promoAtv" ${x.ativa !== false ? 'checked' : ''} style="width:auto"> Ativa</label></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="salvarPromocao('${x.id || ''}')">💾 Salvar</button>
+        </div>`;
+    abrirModal(x.id ? 'Editar promoção' : 'Nova promoção', html);
+    setTimeout(atualizarCamposDestinoPromo, 0);
+}
+
+function atualizarCamposDestinoPromo() {
+    const tipo = document.getElementById('promoTipo').value;
+    const idWrap = document.getElementById('promoDestinoIdWrap');
+    const urlWrap = document.getElementById('promoDestinoUrlWrap');
+    const label = document.getElementById('promoDestinoIdLabel');
+    if (tipo === 'externo') {
+        idWrap.style.display = 'none';
+        urlWrap.style.display = 'block';
+    } else {
+        idWrap.style.display = 'block';
+        urlWrap.style.display = 'none';
+        label.textContent = tipo === 'parceiro' ? 'ID do parceiro *' : tipo === 'perfil' ? 'ID do usuário/empresa *' : 'ID do produto *';
+    }
+}
+
+async function editarPromocao(id) {
+    const { data } = await db.from('promocoes').select('*').eq('id', id).single();
+    if (data) abrirNovaPromocao(data);
+}
+
+async function salvarPromocao(id) {
+    const tipo = document.getElementById('promoTipo').value;
+    const dados = {
+        titulo: document.getElementById('promoTit').value,
+        subtitulo: document.getElementById('promoSub').value || null,
+        imagem_url: document.getElementById('promoImg').value || null,
+        tipo_destino: tipo,
+        destino_id: tipo !== 'externo' ? (document.getElementById('promoDestinoId').value || null) : null,
+        destino_url: tipo === 'externo' ? (document.getElementById('promoDestinoUrl').value || null) : null,
+        ordem: parseInt(document.getElementById('promoOrd').value) || 0,
+        ativa: document.getElementById('promoAtv').checked
+    };
+    if (!dados.titulo) { toast('Título é obrigatório', 'error'); return; }
+    if (tipo !== 'externo' && !dados.destino_id) { toast('Informe o ID de destino', 'error'); return; }
+    if (tipo === 'externo' && !dados.destino_url) { toast('Informe a URL de destino', 'error'); return; }
+    try {
+        if (id) await db.from('promocoes').update(dados).eq('id', id);
+        else await db.from('promocoes').insert([dados]);
+        fecharModal(); toast('✅ Salvo!', 'success'); carregarPromocoes();
+    } catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
+async function excluirPromocao(id) {
+    if (!confirm('Excluir esta promoção?')) return;
+    try { await db.from('promocoes').delete().eq('id', id); toast('Excluída', 'success'); carregarPromocoes(); }
+    catch (e) { toast('Erro: ' + e.message, 'error'); }
+}
+
 async function carregarVouchers() {
     try {
         const { data } = await db.from('vouchers').select('*, parceiros(nome)').order('criado_em', { ascending: false });
