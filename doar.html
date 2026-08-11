@@ -62,6 +62,12 @@ nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: sp
 
 .faq-mini { margin-top: 2rem; font-size: .82rem; color: var(--cn-mute); text-align: center; line-height: 1.7; }
 .faq-mini a { color: var(--cn-primary); font-weight: 600; text-decoration: none; }
+
+.mural-doadores { margin-top: 1.8rem; padding-top: 1.4rem; border-top: 1px solid var(--cn-line); }
+.mural-doadores-titulo { font-size: .74rem; font-weight: 700; color: var(--cn-mute); text-transform: uppercase; letter-spacing: .1em; text-align: center; margin-bottom: .8rem; }
+.mural-doadores-lista { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+.doador-pill { background: var(--cn-bone); color: var(--cn-mute); font-size: .74rem; padding: .3rem .7rem; border-radius: 14px; }
+.doador-pill strong { color: var(--cn-ink); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -133,6 +139,11 @@ nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: sp
             <a href="index.html" class="btn-continuar" style="display:block;text-decoration:none;box-sizing:border-box">Voltar ao site</a>
         </div>
 
+        <div class="mural-doadores" id="muralDoadores" style="display:none">
+            <div class="mural-doadores-titulo">💚 Apoiadores recentes</div>
+            <div class="mural-doadores-lista" id="muralDoadoresLista"></div>
+        </div>
+
         <div class="faq-mini">
             Dúvidas sobre doações? <a href="mailto:contato@conecta.com.br">Fale com a gente</a>.
         </div>
@@ -144,12 +155,19 @@ nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: sp
     let valorEscolhido = 30;
     let freqEscolhida = 'unica';
     let anonima = false;
-    let pixChave = 'pagamentos@conecta.com.br';
+    // Chave PIX de doação é FIXA no código — propositalmente não vem de
+    // site_config, então nenhum admin consegue alterá-la pelo painel.
+    const pixChave = 'guilermo_monteiro@hotmail.com';
 
     (async () => {
         try {
-            const { data } = await db.from('site_config').select('valor').eq('chave', 'pix_chave').single();
-            if (data?.valor) pixChave = data.valor;
+            const { data } = await db.rpc('mural_doacoes', { p_limit: 24 });
+            if (data && data.length) {
+                document.getElementById('muralDoadores').style.display = 'block';
+                document.getElementById('muralDoadoresLista').innerHTML = data.map(d =>
+                    `<span class="doador-pill"><strong>${(d.nome_doador || '').split(' ')[0]}</strong> apoiou 💚</span>`
+                ).join('');
+            }
         } catch (_) {}
     })();
 
