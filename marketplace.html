@@ -30,20 +30,39 @@
         .ph-tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--cn-primary); margin-bottom: .6rem; }
         .ph-title { font-family: var(--cn-font-display); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 600; letter-spacing: -.03em; margin: 0 0 .6rem; }
         .ph-sub { font-size: .92rem; color: var(--cn-mute); max-width: 580px; margin: 0 auto; line-height: 1.7; }
+        .filtro-ativo { max-width: 1160px; margin: 1.2rem auto 0; padding: 0 2rem; display: flex; align-items: center; gap: .6rem; }
+        .filtro-chip { background: var(--cn-primary); color: #fff; font-size: .82rem; font-weight: 600; padding: .4rem .9rem; border-radius: 20px; display: inline-flex; align-items: center; gap: 8px; }
+        .filtro-chip button { background: rgba(255,255,255,.25); border: none; color: #fff; border-radius: 50%; width: 18px; height: 18px; cursor: pointer; font-size: .7rem; line-height: 1; }
         .page-wrap { max-width: 1160px; margin: 0 auto; padding: 2rem; }
         .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.1rem; }
-        .prod-card { background: var(--cn-paper); border: 1.5px solid var(--cn-line); border-radius: var(--cn-radius); overflow: hidden; transition: all .22s; cursor: pointer; }
+        .prod-card { background: var(--cn-paper); border: 1.5px solid var(--cn-line); border-radius: var(--cn-radius); overflow: hidden; transition: all .22s; }
         .prod-card:hover { box-shadow: var(--cn-shadow); transform: translateY(-3px); }
         .prod-img { height: 160px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 3rem; position: relative; background-color: var(--cn-primary-l); }
         .prod-badge { position: absolute; top: .6rem; left: .6rem; font-size: .65rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
-        .pb-serv { background: #D1FAE5; color: #065F46; } .pb-fisico { background: #DBEAFE; color: #1E40AF; } .pb-digital { background: #EDE9FE; color: #5B21B6; }
+        .pb-serv { background: #D1FAE5; color: #065F46; }
         .prod-body { padding: 1rem; } .prod-vendedor { font-size: .75rem; color: var(--cn-mute); margin-bottom: .3rem; }
         .prod-nome { font-family: var(--cn-font-display); font-size: .95rem; font-weight: 700; margin-bottom: .35rem; }
         .prod-desc { font-size: .78rem; color: var(--cn-mute); margin-bottom: .75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .prod-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--cn-line); padding-top: .75rem; }
         .prod-preco { font-family: var(--cn-font-display); font-size: 1rem; font-weight: 700; }
+        .btn-contratar { background: var(--cn-primary); color: #fff; border: none; border-radius: 8px; padding: .5rem 1rem; font-size: .78rem; font-weight: 600; cursor: pointer; font-family: var(--cn-font-body); }
+        .btn-contratar:hover { background: var(--cn-primary-d); }
         .empty-state { grid-column: 1/-1; text-align: center; padding: 4rem 1rem; color: var(--cn-mute); }
         .empty-state a { color: var(--cn-primary); font-weight: 600; text-decoration: none; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(10,22,40,.65); z-index: 500; display: none; align-items: center; justify-content: center; padding: 1.5rem; backdrop-filter: blur(4px); }
+        .modal-overlay.show { display: flex; }
+        .modal-box { background: var(--cn-paper); border-radius: 16px; max-width: 460px; width: 100%; padding: 2rem; box-shadow: 0 20px 60px rgba(10,22,40,.3); }
+        .modal-box h3 { font-family: var(--cn-font-display); margin: 0 0 .3rem; font-size: 1.2rem; }
+        .modal-sub { color: var(--cn-mute); font-size: .85rem; margin-bottom: 1.2rem; line-height: 1.5; }
+        .modal-box label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: 5px; }
+        .modal-box input { width: 100%; padding: .7rem .9rem; border: 1.5px solid var(--cn-line); border-radius: 8px; font-family: inherit; font-size: .9rem; outline: none; margin-bottom: 1rem; }
+        .modal-box input:focus { border-color: var(--cn-primary); }
+        .pix-chave { background: #f1f5f9; padding: .7rem 1rem; border-radius: 8px; font-weight: 600; user-select: all; text-align: center; margin-bottom: .8rem; word-break: break-all; }
+        .modal-actions { display: flex; gap: .6rem; margin-top: 1rem; }
+        .btn-modal-p { flex: 2; background: var(--cn-primary); color: #fff; padding: .8rem; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: var(--cn-font-display); font-size: .85rem; }
+        .btn-modal-s { flex: 1; background: transparent; color: var(--cn-mute); padding: .8rem; border: 1.5px solid var(--cn-line); border-radius: 10px; font-weight: 600; cursor: pointer; }
+
         @media (max-width: 900px) { .nav-links { display: none; } }
         @media (max-width: 480px) { .prod-grid { grid-template-columns: 1fr 1fr; } }
     </style>
@@ -71,15 +90,39 @@
         <p class="ph-sub">Encanador, eletricista, diarista, manicure e muito mais — direto com profissionais autônomos e empresas da sua região.</p>
     </div>
 </div>
+<div class="filtro-ativo" id="filtroAtivo" style="display:none"></div>
 <div class="page-wrap"><div class="prod-grid" id="prodGrid"></div></div>
+
+<!-- Modal de contratação / pagamento PIX -->
+<div class="modal-overlay" id="modalPix" onclick="fecharModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h3 id="modalTitulo">Contratar serviço</h3>
+        <p class="modal-sub">O pagamento é feito via PIX para a Conecta. Depois de confirmado pela administração, o valor é repassado ao prestador.</p>
+        <label>Valor combinado com o prestador (R$) *</label>
+        <input type="number" id="valorPedido" min="1" step="0.01" placeholder="Ex: 80.00">
+        <div class="pix-chave" id="pixChaveTexto">Carregando chave PIX…</div>
+        <p style="font-size:.78rem;color:var(--cn-mute);text-align:center">Após pagar, clique em confirmar para notificar a administração.</p>
+        <div class="modal-actions">
+            <button class="btn-modal-p" id="btnConfirmarPedido">✓ Já paguei, confirmar pedido</button>
+            <button class="btn-modal-s" onclick="fecharModal()">Cancelar</button>
+        </div>
+    </div>
+</div>
 
 <script>
     const SUPABASE_URL = window.CONECTA_SUPABASE_URL;
     const SUPABASE_KEY = window.CONECTA_SUPABASE_KEY;
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let servicos = [];
+    let pixChave = '';
+    const catAtiva = new URLSearchParams(window.location.search).get('cat') || '';
 
     async function carregar() {
+        try {
+            const { data } = await db.from('site_config').select('valor').eq('chave', 'pix_chave').single();
+            pixChave = data?.valor || 'pagamentos@conecta.com.br';
+        } catch (_) { pixChave = 'pagamentos@conecta.com.br'; }
+
         const { data, error } = await db.from('produtos')
             .select('*')
             .eq('aprovado', true)
@@ -88,9 +131,14 @@
             .order('criado_em', { ascending: false });
 
         if (error) console.error('Erro ao carregar serviços:', error.message);
-
-        // Sem fallback de demonstração — mostra a lista real, mesmo que vazia
         servicos = data || [];
+
+        if (catAtiva) {
+            document.getElementById('filtroAtivo').style.display = 'flex';
+            document.getElementById('filtroAtivo').innerHTML = `
+                <span class="filtro-chip">📂 ${escapeHtml(catAtiva)} <button onclick="window.location.href='marketplace.html'">✕</button></span>`;
+        }
+
         renderizar();
     }
     carregar();
@@ -101,25 +149,73 @@
 
     function renderizar() {
         const grid = document.getElementById('prodGrid');
-        if (!servicos.length) {
+        const lista = catAtiva ? servicos.filter(p => (p.categoria || '').toLowerCase() === catAtiva.toLowerCase()) : servicos;
+
+        if (!lista.length) {
             grid.innerHTML = `<div class="empty-state">
-                <p>Nenhum serviço cadastrado ainda.</p>
-                <p style="margin-top:.5rem"><a href="login.html">Seja o primeiro a anunciar →</a></p>
+                <p>${catAtiva ? `Nenhum serviço na categoria "${escapeHtml(catAtiva)}" ainda.` : 'Nenhum serviço cadastrado ainda.'}</p>
+                <p style="margin-top:.5rem"><a href="${catAtiva ? 'marketplace.html' : 'login.html'}">${catAtiva ? 'Ver todos os serviços →' : 'Seja o primeiro a anunciar →'}</a></p>
             </div>`;
             return;
         }
-        grid.innerHTML = servicos.map(p => `
+        grid.innerHTML = lista.map(p => `
             <div class="prod-card">
                 <div class="prod-img" style="background-image:url('${p.imagem_url || ''}')">${!p.imagem_url ? '🔧' : ''}<span class="prod-badge pb-serv">${escapeHtml(p.categoria || 'Serviço')}</span></div>
                 <div class="prod-body">
                     <div class="prod-vendedor">👤 ${escapeHtml(p.vendedor)}</div>
                     <div class="prod-nome">${escapeHtml(p.nome)}</div>
                     <div class="prod-desc">${escapeHtml(p.descricao)}</div>
-                    <div class="prod-footer"><div class="prod-preco">${escapeHtml(p.preco) || 'A combinar'}</div></div>
+                    <div class="prod-footer">
+                        <div class="prod-preco">${escapeHtml(p.preco) || 'A combinar'}</div>
+                        <button class="btn-contratar" onclick="abrirContratacao('${p.id}')">Contratar</button>
+                    </div>
                 </div>
             </div>
         `).join('');
     }
+
+    async function abrirContratacao(produtoId) {
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) {
+            alert('Faça login para contratar um serviço.');
+            window.location.href = 'login.html';
+            return;
+        }
+        const produto = servicos.find(p => p.id === produtoId);
+        if (!produto) return;
+
+        document.getElementById('modalTitulo').textContent = `Contratar: ${produto.nome}`;
+        document.getElementById('pixChaveTexto').textContent = pixChave;
+        document.getElementById('valorPedido').value = '';
+
+        document.getElementById('btnConfirmarPedido').onclick = async () => {
+            const valor = parseFloat(document.getElementById('valorPedido').value);
+            if (!valor || valor <= 0) { alert('Informe o valor combinado com o prestador.'); return; }
+
+            const { error } = await db.from('pedidos').insert([{
+                produto_id: produto.id,
+                produto_nome: produto.nome,
+                comprador_id: session.user.id,
+                vendedor_id: produto.user_id,
+                valor,
+                status: 'pendente_pagamento'
+            }]);
+            if (error) {
+                alert('❌ Não foi possível registrar o pedido: ' + error.message);
+                return;
+            }
+            alert('✅ Pedido registrado!\n\nA administração confirmará seu pagamento PIX e o prestador será notificado para iniciar o serviço.');
+            fecharModal();
+        };
+
+        document.getElementById('modalPix').classList.add('show');
+    }
+
+    function fecharModal(e) {
+        if (e && e.target.id !== 'modalPix') return;
+        document.getElementById('modalPix').classList.remove('show');
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
 </script>
 <script src="conecta-session.js"></script>
 <script src="conecta-shared.js"></script>
