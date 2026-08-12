@@ -97,33 +97,38 @@ a { color: inherit; }
 .hot-tags a { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); padding: 5px 12px; border-radius: 20px; font-size: .8rem; color: #fff; text-decoration: none; transition: .2s; }
 .hot-tags a:hover { background: rgba(255,184,28,.18); border-color: #FFB81C; color: #FFB81C; }
 
-/* ─── CARROSSEL DE PARCEIROS ESTILO OLX ─── */
+/* ─── CARROSSEL DE PARCEIROS ESTILO OLX/MAGALU (sólido, sem transparência) ─── */
 .partner-promo { max-width: 1160px; margin: -3.5rem auto 0; padding: 0 2rem; position: relative; z-index: 3; }
-.pp-track-wrap { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(11,31,26,.2); }
-.pp-slide { display: none; align-items: center; justify-content: flex-start; padding: 2.4rem 2.6rem; min-height: 260px; background: linear-gradient(120deg, #0F5132, #1F8A56); background-size: cover; background-position: center; position: relative; }
+.pp-track-wrap { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(11,31,26,.2); background: #0F5132; }
+.pp-slide { display: none; min-height: 260px; }
 .pp-slide.active { display: flex; }
-.pp-slide.has-photo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,31,26,.85) 0%, rgba(11,31,26,.55) 45%, rgba(11,31,26,.08) 85%); }
-.pp-text { position: relative; z-index: 1; color: #fff; max-width: 52%; }
-.pp-eyebrow { display: inline-block; background: #FFB81C; color: #0B1F1A; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: .9rem; }
-.pp-nome { font-family: 'Sora',sans-serif; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 700; line-height: 1.15; margin: 0 0 .5rem; }
+.pp-content { flex: 1 1 46%; background: linear-gradient(135deg, #0F5132, #0A3D24); padding: 2.4rem 2.6rem; display: flex; flex-direction: column; justify-content: center; color: #fff; position: relative; z-index: 1; }
+.pp-image { flex: 1 1 54%; background-size: cover; background-position: center; background-color: #0A3D24; position: relative; min-height: 260px; }
+.pp-image.pp-image-empty { display: flex; align-items: center; justify-content: center; font-family: 'Sora',sans-serif; font-weight: 700; font-size: 4.5rem; color: rgba(255,255,255,.18); }
+.pp-eyebrow { display: inline-block; background: #FFB81C; color: #0B1F1A; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: .9rem; align-self: flex-start; }
+.pp-nome { font-family: 'Sora',sans-serif; font-size: clamp(1.4rem, 2.8vw, 2rem); font-weight: 700; line-height: 1.15; margin: 0 0 .5rem; }
 .pp-ramo { font-size: .92rem; color: rgba(255,255,255,.82); margin-bottom: 1.4rem; line-height: 1.5; }
-.pp-cta { display: inline-flex; align-items: center; gap: 8px; background: #10B981; color: #fff; padding: .8rem 1.6rem; border-radius: 10px; text-decoration: none; font-weight: 700; font-family: 'Sora',sans-serif; font-size: .9rem; transition: .2s; box-shadow: 0 8px 20px rgba(16,185,129,.35); }
+.pp-cta { display: inline-flex; align-items: center; gap: 8px; background: #10B981; color: #fff; padding: .8rem 1.6rem; border-radius: 10px; text-decoration: none; font-weight: 700; font-family: 'Sora',sans-serif; font-size: .9rem; transition: .2s; box-shadow: 0 8px 20px rgba(16,185,129,.35); align-self: flex-start; }
 .pp-cta:hover { background: #0d9c6f; transform: translateY(-1px); }
-.pp-logo { position: relative; z-index: 1; width: 88px; height: 88px; border-radius: 16px; background: rgba(255,255,255,.15); border: 2px solid rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-family: 'Sora',sans-serif; font-weight: 700; font-size: 2rem; color: #fff; margin-left: auto; }
-.pp-logo img { width: 100%; height: 100%; object-fit: cover; }
-.pp-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.9); border: none; color: #0B1F1A; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .2s; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.pp-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.95); border: none; color: #0B1F1A; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .2s; box-shadow: 0 6px 18px rgba(0,0,0,.22); }
 .pp-nav:hover { background: #fff; transform: translateY(-50%) scale(1.06); }
 .pp-nav.prev { left: 1rem; } .pp-nav.next { right: 1rem; }
 .pp-nav svg { width: 20px; height: 20px; }
-.pp-dots { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 6px; padding: 6px 10px; background: rgba(11,31,26,.35); backdrop-filter: blur(6px); border-radius: 20px; }
+.pp-dots { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 6px; padding: 6px 10px; background: rgba(11,31,26,.45); backdrop-filter: blur(6px); border-radius: 20px; }
 .pp-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.5); border: none; cursor: pointer; padding: 0; transition: .2s; }
 .pp-dot.active { background: #fff; width: 20px; border-radius: 4px; }
 .pp-label-row { display: flex; align-items: center; gap: 8px; padding: .7rem 2.2rem 0; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #6B7280; }
 @media (max-width: 700px) {
-    .pp-slide { min-height: 320px; padding: 1.6rem; align-items: flex-end; }
-    .pp-text { max-width: 100%; }
-    .pp-logo { display: none; }
+    .pp-slide { flex-direction: column-reverse; min-height: auto; }
+    .pp-content, .pp-image { flex: 1 1 auto; }
+    .pp-image { min-height: 160px; }
+    .pp-content { padding: 1.6rem; }
 }
+
+/* ─── SELO "DESENVOLVIDO POR" ─── */
+.dev-credit { text-align: center; padding: 1rem 1rem 1.6rem; font-size: .74rem; color: #9CA3AF; background: #F8F5EE; }
+.dev-credit a { color: #0F5132; font-weight: 700; text-decoration: none; }
+.dev-credit a:hover { text-decoration: underline; }
 
 .cta-strip { background: #fff; border: 1px solid #E3DFD3; border-radius: 16px; padding: 1.5rem 2rem; margin: 1.5rem auto 0; max-width: 1160px; box-shadow: 0 16px 40px rgba(11,31,26,.12); display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; position: relative; z-index: 2; }
 .cta-strip-left { display: flex; align-items: center; gap: 1.2rem; }
@@ -539,6 +544,7 @@ section.block-tinted { background: #fff; }
 </section>
 
 <div data-conecta-footer></div>
+<div class="dev-credit">Desenvolvido por <a href="#" target="_blank" rel="noopener">SEU NOME / MARCA AQUI</a></div>
 <div data-conecta-chatbot></div>
 
 <a class="fab-whatsapp hidden" id="fabWhatsapp" href="#" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">
@@ -896,14 +902,14 @@ async function carregarCarrosselParceiros() {
         const temFoto = !!p.imagem_url;
         const inicial = (p.titulo || '?')[0].toUpperCase();
         const l = linkPromocao(p);
-        return `<div class="pp-slide ${i === 0 ? 'active' : ''} ${temFoto ? 'has-photo' : ''}" ${temFoto ? `style="background-image:url('${escapeHtml(p.imagem_url)}')"` : ''}>
-            <div class="pp-text">
+        return `<div class="pp-slide ${i === 0 ? 'active' : ''}">
+            <div class="pp-content">
                 <span class="pp-eyebrow">${p.tipo_destino === 'externo' ? 'Anúncio' : 'Parceiro Conecta'}</span>
                 <h3 class="pp-nome">${escapeHtml(p.titulo)}</h3>
                 <div class="pp-ramo">${escapeHtml(p.subtitulo || '')}</div>
                 <a class="pp-cta" href="${l.href}" ${l.externo ? 'target="_blank" rel="noopener"' : ''}>Ver mais →</a>
             </div>
-            ${!temFoto ? `<div class="pp-logo">${inicial}</div>` : ''}
+            <div class="pp-image ${!temFoto ? 'pp-image-empty' : ''}" ${temFoto ? `style="background-image:url('${escapeHtml(p.imagem_url)}')"` : ''}>${!temFoto ? inicial : ''}</div>
         </div>`;
     }).join('');
 
