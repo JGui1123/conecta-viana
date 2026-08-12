@@ -16,7 +16,7 @@
 body { font-family: 'Inter', sans-serif; background: #F8F5EE; color: #0B1F1A; margin: 0; }
 a { color: inherit; }
 
-/* ─── BANNER DE DOAÇÃO ─── */
+/* ─── BANNER DE DOAÇÃO (aparece ao abrir o site) ─── */
 .donation-banner { background: linear-gradient(90deg, #0B1F1A, #0F5132 55%, #0B1F1A); border-bottom: 3px solid #FFB81C; color: #fff; display: none; }
 .donation-banner.show { display: block; }
 .db-inner { max-width: 1160px; margin: 0 auto; padding: .85rem 2rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
@@ -30,7 +30,7 @@ a { color: inherit; }
 .db-close:hover { background: rgba(255,255,255,.25); }
 @media (max-width: 700px) { .db-inner { padding: .8rem 1.2rem; } }
 
-/* ─── TOPBAR ─── */
+/* ─── TOPBAR INSTITUCIONAL ─── */
 .topbar { background: linear-gradient(90deg, #0B1F1A, #0F5132 50%, #0B1F1A); color: #fff; font-size: .82rem; padding: 10px 2rem; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; min-height: 40px; border-bottom: 3px solid #FFB81C; }
 .topbar-brasao { width: 28px; height: 28px; border-radius: 50%; background: #FFB81C; display: inline-flex; align-items: center; justify-content: center; color: #0B1F1A; font-weight: 700; font-family: 'Sora',sans-serif; font-size: .8rem; overflow: hidden; }
 .topbar-brasao img { width: 100%; height: 100%; object-fit: cover; }
@@ -38,45 +38,66 @@ a { color: inherit; }
 .topbar-selo { background: rgba(255,184,28,.15); color: #FFB81C; border: 1px solid rgba(255,184,28,.35); padding: 3px 10px; border-radius: 14px; font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .topbar:empty { display: none; }
 
-/* ─── HERO (NOVO CARROSSEL ESTILO OLX) ─── */
-.hero { position: relative; height: 70vh; min-height: 420px; overflow: hidden; background: #0B1F1A; }
-.hero-slide-container { width: 100%; height: 100%; position: relative; }
-.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; background-size: cover; background-position: center; display: flex; align-items: center; padding: 0 8%; cursor: pointer; }
+/* ─── HERO ─── */
+.hero { background: linear-gradient(135deg, #0F5132 0%, #1F8A56 100%); color: #fff; padding: 4rem 2rem 7rem; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at top right, rgba(255,184,28,.18), transparent 50%), radial-gradient(ellipse at bottom left, rgba(160,40,46,.12), transparent 50%); pointer-events: none; z-index: 1; }
+
+/* CARROSSEL no fundo do hero */
+.hero-carousel { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; background-size: cover; background-position: center; cursor: default; }
+.hero-slide.is-link { cursor: pointer; }
 .hero-slide.active { opacity: 1; }
-.hero-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(11,31,26,.55) 0%, rgba(31,138,86,.45) 100%); }
-.hero-content { position: relative; z-index: 2; max-width: 600px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.35); }
-.hero-content .hero-tag { display: inline-block; background: #FFB81C; color: #0B1F1A; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 4px 14px; border-radius: 20px; margin-bottom: 1rem; }
-.hero-content h2 { font-family: 'Sora', sans-serif; font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 700; line-height: 1.1; margin: 0 0 .8rem; letter-spacing: -.02em; }
-.hero-content p { font-size: 1.1rem; color: rgba(255,255,255,.85); line-height: 1.6; margin: 0 0 1.5rem; max-width: 500px; }
-.hero-content .hero-cta { display: inline-block; background: #FFB81C; color: #0B1F1A; font-weight: 700; font-family: 'Sora',sans-serif; padding: .8rem 2rem; border-radius: 30px; text-decoration: none; font-size: .95rem; transition: .25s; box-shadow: 0 8px 24px rgba(255,184,28,.3); }
-.hero-content .hero-cta:hover { background: #fff; transform: translateY(-2px); }
+.hero-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(15,81,50,.62) 0%, rgba(31,138,86,.55) 100%); }
 
-.hero-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; width: 48px; height: 48px; border-radius: 50%; background: rgba(0,0,0,.25); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.15); color: #fff; font-size: 1.6rem; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .25s; opacity: 0; }
-.hero:hover .hero-nav { opacity: 1; }
-.hero-nav:hover { background: rgba(0,0,0,.45); }
-.hero-nav.prev { left: 1.2rem; }
-.hero-nav.next { right: 1.2rem; }
-@media (max-width: 700px) { .hero-nav { display: none; } }
+.hero-carousel-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.18); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.6); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .25s; opacity: 0; padding: 0; }
+.hero:hover .hero-carousel-nav { opacity: .8; }
+.hero-carousel-nav:hover { background: rgba(0,0,0,.4); color: #fff; opacity: 1 !important; transform: translateY(-50%) scale(1.06); }
+.hero-carousel-nav.prev { left: 1.2rem; }
+.hero-carousel-nav.next { right: 1.2rem; }
+.hero-carousel-nav svg { width: 18px; height: 18px; }
+@media (max-width: 700px) { .hero-carousel-nav { display: none; } }
 
-.hero-dots { position: absolute; bottom: 1.5rem; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 10; }
-.hero-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.4); border: none; cursor: pointer; transition: .3s; padding: 0; }
-.hero-dot.active { background: #FFB81C; width: 28px; border-radius: 4px; }
+.hero-carousel-dots { position: absolute; bottom: 1.2rem; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
+.hero-carousel-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.4); border: none; cursor: pointer; transition: .25s; padding: 0; }
+.hero-carousel-dot.active { background: #FFB81C; width: 28px; border-radius: 4px; }
+.hero-slide-caption { position: absolute; bottom: 3.5rem; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.55); backdrop-filter: blur(8px); padding: .55rem 1.2rem; border-radius: 24px; font-size: .82rem; color: #fff; z-index: 5; display: flex; align-items: center; gap: 8px; max-width: 80%; pointer-events: none; transition: opacity .4s; }
+.hero-slide-caption:empty { display: none; }
+.hero-slide-caption .cap-tag { background: #FFB81C; color: #0B1F1A; font-size: .65rem; font-weight: 800; padding: 2px 8px; border-radius: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.hero-inner { max-width: 1160px; margin: 0 auto; position: relative; z-index: 1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; }
+.hero-tag { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,184,28,.18); color: #FFB81C; border: 1px solid rgba(255,184,28,.35); padding: 7px 14px; border-radius: 24px; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 1.4rem; }
+.hero-tag:empty { display: none; }
+.hero h1 { font-family: 'Sora', sans-serif; font-size: clamp(2.4rem, 4.6vw, 3.8rem); font-weight: 600; line-height: 1; letter-spacing: -.035em; margin: 0 0 1.2rem; max-width: 680px; }
+.hero h1 em { font-style: normal; font-weight: 800; color: #FFB81C; }
+.hero-sub { font-size: 1.1rem; color: rgba(255,255,255,.85); max-width: 580px; line-height: 1.65; margin-bottom: 2rem; }
 
-/* ─── BUSCA E TAGS (mantidas) ─── */
-.hero-search-area { position: absolute; bottom: 5rem; left: 50%; transform: translateX(-50%); z-index: 5; width: 90%; max-width: 920px; }
-.search-card { background: #fff; border-radius: 16px; padding: .55rem; box-shadow: 0 24px 60px rgba(11,31,26,.3); display: grid; grid-template-columns: 1.6fr 1fr 1fr auto; gap: .35rem; }
+.contact-chips { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: 2rem; }
+.contact-chip { display: inline-flex; align-items: center; gap: 9px; padding: .55rem 1.05rem; background: #fff; border: 1.5px solid rgba(255,255,255,.95); border-radius: 26px; color: #0B1F1A; text-decoration: none; font-weight: 600; font-size: .87rem; transition: .25s; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.contact-chip:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+.contact-chip svg { display: block; flex-shrink: 0; }
+
+.hero-side { display: flex; justify-content: center; }
+.hero-side-empty { display: none; }
+.hero-card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 20px; padding: 1.5rem; backdrop-filter: blur(12px); max-width: 320px; text-align: center; }
+.hero-card-foto { width: 140px; height: 140px; border-radius: 50%; margin: 0 auto 1rem; overflow: hidden; border: 4px solid #FFB81C; box-shadow: 0 12px 30px rgba(0,0,0,.3); background: linear-gradient(135deg, #0A3D24, #1F8A56); display: flex; align-items: center; justify-content: center; font-family: 'Sora',sans-serif; font-weight: 700; font-size: 2.5rem; color: rgba(255,255,255,.4); }
+.hero-card-foto img { width: 100%; height: 100%; object-fit: cover; }
+.hero-card-nome { font-family: 'Sora',sans-serif; font-weight: 700; font-size: 1.15rem; line-height: 1.2; margin-bottom: 3px; }
+.hero-card-cargo { font-size: .78rem; color: #FFB81C; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; margin-bottom: 1rem; }
+.hero-card-quote { font-style: italic; font-size: .87rem; color: rgba(255,255,255,.8); line-height: 1.55; }
+.hero-card-selo { display: inline-block; margin-top: 1rem; background: #FFB81C; color: #0B1F1A; padding: 5px 13px; border-radius: 16px; font-size: .65rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+
+.search-card { background: #fff; border-radius: 16px; padding: .55rem; box-shadow: 0 24px 60px rgba(11,31,26,.22); display: grid; grid-template-columns: 1.6fr 1fr 1fr auto; gap: .35rem; max-width: 920px; }
 .search-card input, .search-card select { border: none; outline: none; background: transparent; padding: .9rem 1.1rem; font-family: inherit; font-size: .92rem; color: #0B1F1A; border-radius: 10px; }
 .search-card input::placeholder { color: #9CA3AF; }
 .search-card input:focus, .search-card select:focus { background: #F8F5EE; }
 .search-card .search-btn { background: #0F5132; color: #fff; border: none; padding: .9rem 1.6rem; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: 'Sora',sans-serif; font-size: .9rem; transition: .2s; }
 .search-card .search-btn:hover { background: #0A3D24; }
-.hot-tags { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; }
-.hot-tags span { color: rgba(255,255,255,.7); font-size: .8rem; }
+
+.hot-tags { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; max-width: 920px; }
+.hot-tags span { color: rgba(255,255,255,.6); font-size: .8rem; }
 .hot-tags a { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); padding: 5px 12px; border-radius: 20px; font-size: .8rem; color: #fff; text-decoration: none; transition: .2s; }
 .hot-tags a:hover { background: rgba(255,184,28,.18); border-color: #FFB81C; color: #FFB81C; }
-@media (max-width: 700px) { .hero-search-area { bottom: 3rem; } .search-card { grid-template-columns: 1fr; } }
 
-/* ─── CARROSSEL DE PARCEIROS (já existente) ─── */
+/* ─── CARROSSEL DE PARCEIROS ESTILO OLX ─── */
 .partner-promo { max-width: 1160px; margin: -3.5rem auto 0; padding: 0 2rem; position: relative; z-index: 3; }
 .pp-track-wrap { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(11,31,26,.2); }
 .pp-slide { display: none; align-items: center; justify-content: flex-start; padding: 2.4rem 2.6rem; min-height: 260px; background: linear-gradient(120deg, #0F5132, #1F8A56); background-size: cover; background-position: center; position: relative; }
@@ -104,7 +125,6 @@ a { color: inherit; }
     .pp-logo { display: none; }
 }
 
-/* ─── CTA STRIP (mantido) ─── */
 .cta-strip { background: #fff; border: 1px solid #E3DFD3; border-radius: 16px; padding: 1.5rem 2rem; margin: 1.5rem auto 0; max-width: 1160px; box-shadow: 0 16px 40px rgba(11,31,26,.12); display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; position: relative; z-index: 2; }
 .cta-strip-left { display: flex; align-items: center; gap: 1.2rem; }
 .cta-strip-icon { width: 56px; height: 56px; background: #E6F2EC; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.6rem; }
@@ -113,7 +133,6 @@ a { color: inherit; }
 .cta-strip-btn { background: #A0282E; color: #fff; padding: .85rem 1.6rem; border-radius: 10px; text-decoration: none; font-weight: 700; font-family: 'Sora',sans-serif; font-size: .9rem; transition: .2s; white-space: nowrap; }
 .cta-strip-btn:hover { background: #6B1B20; transform: translateY(-1px); }
 
-/* ─── BLOCOS (categorias, oportunidades, etc) ─── */
 section.block { padding: 4rem 2rem; }
 section.block-tinted { background: #fff; }
 .block-inner { max-width: 1160px; margin: 0 auto; }
@@ -125,7 +144,34 @@ section.block-tinted { background: #fff; }
 .block-link { color: #0F5132; font-weight: 600; font-size: .9rem; text-decoration: none; }
 
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.2rem; }
+
 .cat-noticias-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 2rem; align-items: start; }
+
+.mural-strip { background: linear-gradient(90deg, rgba(15,81,50,.06), rgba(255,184,28,.08)); border-top: 1px solid var(--cn-line); border-bottom: 1px solid var(--cn-line); padding: 1rem 0; overflow: hidden; margin: 2rem 0; position: relative; }
+.mural-strip::before { content: '✨ COMUNIDADE'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--cn-bone); padding: 0 1rem; font-size: .65rem; font-weight: 700; letter-spacing: .15em; color: var(--cn-primary); }
+.mural-track { display: flex; gap: 1.5rem; animation: muralScroll 50s linear infinite; }
+.mural-track:hover { animation-play-state: paused; }
+@keyframes muralScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+.mural-item { display: flex; align-items: center; gap: .6rem; padding: .4rem .9rem; background: #fff; border: 1px solid var(--cn-line); border-radius: 24px; white-space: nowrap; font-size: .82rem; flex-shrink: 0; }
+.mural-item-icon { font-size: 1.1rem; line-height: 1; }
+.mural-item strong { font-weight: 700; }
+.mural-item .mural-time { color: var(--cn-mute); font-size: .68rem; }
+.noticias-box { background: var(--cn-paper); border: 1px solid #E3DFD3; border-radius: 16px; padding: 1.3rem; position: sticky; top: 80px; }
+.noticias-box-head { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; padding-bottom: .8rem; border-bottom: 1px solid #E3DFD3; }
+.noticias-box-head svg { width: 22px; height: 22px; color: #E1306C; flex-shrink: 0; }
+.noticias-box-head h3 { font-family: 'Sora',sans-serif; font-size: 1rem; font-weight: 700; margin: 0; flex: 1; }
+.noticias-box-head a { font-size: .72rem; color: var(--cn-mute); text-decoration: none; }
+.noticias-box-head a:hover { color: var(--cn-primary); }
+.noticia-item { display: block; text-decoration: none; color: inherit; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #F0EBE0; transition: .2s; }
+.noticia-item:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.noticia-item:hover { transform: translateX(2px); }
+.noticia-thumb { width: 100%; aspect-ratio: 1/1; background-size: cover; background-position: center; border-radius: 10px; margin-bottom: .6rem; }
+.noticia-leg { font-size: .82rem; color: var(--cn-ink); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.noticia-date { font-size: .68rem; color: var(--cn-mute); margin-top: 4px; }
+@media (max-width: 900px) {
+    .cat-noticias-wrap { grid-template-columns: 1fr; }
+    .noticias-box { position: static; }
+}
 .cat-item { background: #fff; border: 1px solid #E3DFD3; border-radius: 16px; padding: 0; text-align: left; text-decoration: none; color: #0B1F1A; transition: .25s; display: block; cursor: pointer; overflow: hidden; }
 .cat-item:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(11,31,26,.15); }
 .cat-img { width: 100%; height: 140px; background-size: cover; background-position: center; background-color: #E6F2EC; position: relative; }
@@ -137,7 +183,7 @@ section.block-tinted { background: #fff; }
 .opor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
 .opor-card { background: #fff; border: 1px solid #E3DFD3; border-radius: 14px; overflow: hidden; text-decoration: none; color: #0B1F1A; transition: .25s; display: flex; flex-direction: column; }
 .opor-card:hover { border-color: #0F5132; box-shadow: 0 16px 40px rgba(11,31,26,.12); transform: translateY(-2px); }
-.opor-img { width: 100%; height: 180px; background: linear-gradient(135deg, #E6F2EC, #FFF8E1); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.opor-img { width: 100%; height: 180px; background: linear-gradient(135deg, #E6F2EC, #FFF8E1); display: flex; align-items: center; justify-content: center; }
 .opor-img img { width: 100%; height: 100%; object-fit: cover; }
 .opor-img-empty { color: #6B7280; font-size: 2.4rem; font-weight: 700; font-family: 'Sora',sans-serif; }
 .opor-body { padding: 1.1rem 1.2rem; flex: 1; display: flex; flex-direction: column; }
@@ -155,7 +201,7 @@ section.block-tinted { background: #fff; }
 .empty-block-card p { margin: 0 0 1rem; font-size: .9rem; line-height: 1.6; }
 .empty-block-card a { color: #0F5132; font-weight: 600; text-decoration: none; }
 
-/* ─── APOIO ─── */
+/* ─── APOIO INSTITUCIONAL GRANDE ─── */
 .apoio-block { background: linear-gradient(180deg, #fff 0%, #E6F2EC 100%); padding: 5rem 2rem; border-top: 1px solid #E3DFD3; border-bottom: 1px solid #E3DFD3; }
 .apoio-inner { max-width: 1160px; margin: 0 auto; }
 .apoio-head { text-align: center; margin-bottom: 3rem; }
@@ -182,14 +228,12 @@ section.block-tinted { background: #fff; }
 .apoio-prefeitura-desc { color: rgba(255,255,255,.8); font-size: .95rem; line-height: 1.65; margin-bottom: 1rem; }
 .apoio-prefeitura-site { color: #FFB81C; font-weight: 700; text-decoration: none; font-size: .85rem; }
 
-/* ─── STATS ─── */
 .stats-bar { background: #0B1F1A; padding: 3rem 2rem; border-top: 4px solid #FFB81C; }
 .stats-inner { max-width: 1160px; margin: 0 auto; display: grid; grid-template-columns: repeat(4,1fr); gap: 2rem; text-align: center; }
 .stat-num { font-family: 'Sora',sans-serif; font-size: 2.6rem; font-weight: 700; color: #fff; line-height: 1; letter-spacing: -.03em; }
 .stat-num span { color: #FFB81C; font-weight: 600; }
 .stat-lbl { font-size: .82rem; color: rgba(255,255,255,.55); margin-top: .5rem; }
 
-/* ─── PARCEIROS ─── */
 .partners-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1.25rem; }
 .partner-item { background: #fff; border: 1px solid #E3DFD3; border-radius: 12px; padding: 1.2rem; text-align: center; text-decoration: none; color: #0B1F1A; transition: .2s; }
 .partner-item:hover { border-color: #0F5132; transform: translateY(-2px); }
@@ -198,7 +242,6 @@ section.block-tinted { background: #fff; }
 .partner-nome { font-size: .85rem; font-weight: 700; margin-bottom: 2px; line-height: 1.3; }
 .partner-ramo { font-size: .72rem; color: #6B7280; }
 
-/* ─── ARTIGOS ─── */
 .artigos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
 .artigo-card { background: #fff; border: 1px solid #E3DFD3; border-radius: 16px; overflow: hidden; text-decoration: none; color: #0B1F1A; transition: .25s; display: flex; flex-direction: column; }
 .artigo-card:hover { border-color: #0F5132; transform: translateY(-3px); box-shadow: 0 16px 40px rgba(11,31,26,.12); }
@@ -213,14 +256,12 @@ section.block-tinted { background: #fff; }
 .artigo-resumo { color: #6B7280; font-size: .85rem; line-height: 1.6; flex: 1; }
 .artigo-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #E3DFD3; font-size: .78rem; color: #6B7280; }
 
-/* ─── STEPS ─── */
 .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
 .step-card { text-align: left; padding: 1.5rem; }
 .step-num { display: inline-flex; width: 36px; height: 36px; border-radius: 50%; background: #0F5132; color: #fff; font-family: 'Sora',sans-serif; font-weight: 700; align-items: center; justify-content: center; margin-bottom: .9rem; }
 .step-title { font-family: 'Sora',sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: .4rem; }
 .step-desc { font-size: .85rem; color: #6B7280; line-height: 1.6; }
 
-/* ─── FALE ─── */
 .fale-block { background: linear-gradient(180deg, #FFF8E1 0%, #fff 100%); padding: 5rem 2rem; }
 .fale-inner { max-width: 1160px; margin: 0 auto; }
 .fale-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
@@ -240,45 +281,19 @@ section.block-tinted { background: #fff; }
 .fale-card-titulo { font-family: 'Sora',sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
 .fale-card-valor { color: #6B7280; font-size: .87rem; font-weight: 500; word-break: break-word; }
 
-/* ─── FAB ─── */
 .fab-whatsapp { position: fixed; bottom: 1.5rem; left: 1.5rem; width: 60px; height: 60px; border-radius: 50%; background: #25D366; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(37,211,102,.4); z-index: 500; text-decoration: none; transition: .25s; font-size: 1.6rem; }
 .fab-whatsapp:hover { transform: translateY(-2px) scale(1.06); box-shadow: 0 16px 40px rgba(37,211,102,.55); }
 .fab-whatsapp::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: #25D366; opacity: .35; animation: fabPulse 2s ease-out infinite; z-index: -1; }
 @keyframes fabPulse { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.6); opacity: 0; } }
 .fab-whatsapp.hidden { display: none; }
 
-/* ─── NOTÍCIAS ─── */
-.noticias-box { background: #F8F5EE; border: 1px solid #E3DFD3; border-radius: 16px; padding: 1.3rem; position: sticky; top: 80px; }
-.noticias-box-head { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; padding-bottom: .8rem; border-bottom: 1px solid #E3DFD3; }
-.noticias-box-head svg { width: 22px; height: 22px; color: #E1306C; flex-shrink: 0; }
-.noticias-box-head h3 { font-family: 'Sora',sans-serif; font-size: 1rem; font-weight: 700; margin: 0; flex: 1; }
-.noticias-box-head a { font-size: .72rem; color: #6B7280; text-decoration: none; }
-.noticias-box-head a:hover { color: #0F5132; }
-.noticia-item { display: block; text-decoration: none; color: inherit; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #F0EBE0; transition: .2s; }
-.noticia-item:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
-.noticia-item:hover { transform: translateX(2px); }
-.noticia-thumb { width: 100%; aspect-ratio: 1/1; background-size: cover; background-position: center; border-radius: 10px; margin-bottom: .6rem; }
-.noticia-leg { font-size: .82rem; color: #0B1F1A; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.noticia-date { font-size: .68rem; color: #6B7280; margin-top: 4px; }
-
-/* ─── MURAL ─── */
-.mural-strip { background: linear-gradient(90deg, rgba(15,81,50,.06), rgba(255,184,28,.08)); border-top: 1px solid #E3DFD3; border-bottom: 1px solid #E3DFD3; padding: 1rem 0; overflow: hidden; margin: 2rem 0; position: relative; }
-.mural-strip::before { content: '✨ COMUNIDADE'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #F8F5EE; padding: 0 1rem; font-size: .65rem; font-weight: 700; letter-spacing: .15em; color: #0F5132; }
-.mural-track { display: flex; gap: 1.5rem; animation: muralScroll 50s linear infinite; }
-.mural-track:hover { animation-play-state: paused; }
-@keyframes muralScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-.mural-item { display: flex; align-items: center; gap: .6rem; padding: .4rem .9rem; background: #fff; border: 1px solid #E3DFD3; border-radius: 24px; white-space: nowrap; font-size: .82rem; flex-shrink: 0; }
-.mural-item-icon { font-size: 1.1rem; line-height: 1; }
-.mural-item strong { font-weight: 700; }
-.mural-item .mural-time { color: #6B7280; font-size: .68rem; }
-
-/* ─── RESPONSIVO ─── */
 @media (max-width: 900px) {
-    .hero { height: 60vh; }
-    .hero-slide { padding: 0 5%; }
-    .hero-search-area { bottom: 3rem; width: 95%; }
-    .cat-noticias-wrap { grid-template-columns: 1fr; }
-    .noticias-box { position: static; }
+    .hero-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-side { order: -1; }
+    .hero-card { max-width: 240px; padding: 1.1rem; }
+    .hero-card-foto { width: 100px; height: 100px; font-size: 1.8rem; }
+    .search-card { grid-template-columns: 1fr; }
+    .cta-strip { flex-direction: column; text-align: center; }
     .apoio-grid { grid-template-columns: 1fr; }
     .apoio-prefeitura { grid-template-columns: 1fr; text-align: center; padding: 1.6rem; }
     .apoio-prefeitura-brasao { margin: 0 auto; }
@@ -302,48 +317,61 @@ section.block-tinted { background: #fff; }
 </div>
 
 <div class="topbar" id="topbar"></div>
+
 <div data-conecta-nav></div>
 
-<!-- NOVO HERO CARROSSEL -->
-<section class="hero" id="heroSection">
-    <div class="hero-slide-container" id="heroSlides"></div>
-    <button class="hero-nav prev" id="heroPrev" type="button" aria-label="Anterior">‹</button>
-    <button class="hero-nav next" id="heroNext" type="button" aria-label="Próximo">›</button>
-    <div class="hero-dots" id="heroDots"></div>
+<section class="hero">
+    <div class="hero-carousel" id="heroCarousel"></div>
+    <button class="hero-carousel-nav prev" id="heroPrev" type="button" aria-label="Slide anterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="hero-carousel-nav next" id="heroNext" type="button" aria-label="Próximo slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <div class="hero-carousel-dots" id="heroDots"></div>
+    <div class="hero-slide-caption" id="heroCaption"></div>
+    <div class="hero-inner">
+        <div>
+            <span class="hero-tag" id="heroTag"></span>
+            <h1 id="heroTitulo">Conecta</h1>
+            <p class="hero-sub" id="heroSub">Plataforma de inclusão produtiva digital.</p>
 
-    <!-- Área de busca mantida -->
-    <div class="hero-search-area">
-        <form class="search-card" onsubmit="executarBusca(event)">
-            <input type="text" id="buscaTexto" placeholder="Buscar serviços, vagas, cursos…" autocomplete="off">
-            <select id="buscaCategoria">
-                <option value="">Todas as categorias</option>
-                <option value="servico">Serviços</option>
-                <option value="vaga">Vagas</option>
-                <option value="curso">Cursos</option>
-                <option value="chamado">Chamados</option>
-                <option value="artigo">Artigos</option>
-            </select>
-            <select id="buscaCidade">
-                <option value="">Todas as cidades</option>
-                <option>Viana</option>
-                <option>Matinha</option>
-                <option>Vitória do Mearim</option>
-                <option>Cajari</option>
-                <option>Penalva</option>
-            </select>
-            <button type="submit" class="search-btn">Buscar</button>
-        </form>
-        <div class="hot-tags">
-            <span>Atalhos:</span>
-            <a href="marketplace.html">Prestadores</a>
-            <a href="vagas.html">Vagas</a>
-            <a href="capacitacao.html">Cursos</a>
-            <a href="abrir-chamado.html">Abrir chamado</a>
+            <div class="contact-chips" id="contactChips"></div>
+
+            <form class="search-card" onsubmit="executarBusca(event)">
+                <input type="text" id="buscaTexto" placeholder="Buscar serviços, vagas, cursos…" autocomplete="off">
+                <select id="buscaCategoria">
+                    <option value="">Todas as categorias</option>
+                    <option value="servico">Serviços</option>
+                    <option value="vaga">Vagas</option>
+                    <option value="curso">Cursos</option>
+                    <option value="chamado">Chamados</option>
+                    <option value="artigo">Artigos</option>
+                </select>
+                <select id="buscaCidade">
+                    <option value="">Todas as cidades</option>
+                    <option>Viana</option>
+                    <option>Matinha</option>
+                    <option>Vitória do Mearim</option>
+                    <option>Cajari</option>
+                    <option>Penalva</option>
+                </select>
+                <button type="submit" class="search-btn">Buscar</button>
+            </form>
+
+            <div class="hot-tags">
+                <span>Atalhos:</span>
+                <a href="marketplace.html">Prestadores</a>
+                <a href="vagas.html">Vagas</a>
+                <a href="capacitacao.html">Cursos</a>
+                <a href="abrir-chamado.html">Abrir chamado</a>
+            </div>
         </div>
+        <div class="hero-side hero-side-empty" id="heroSide"></div>
     </div>
 </section>
 
-<!-- CARROSSEL DE PARCEIROS (já existente) -->
+<!-- CARROSSEL DE PARCEIROS ESTILO OLX -->
 <div class="partner-promo" id="partnerPromo" style="display:none">
     <div class="pp-label-row">🏢 Empresas parceiras da Conecta</div>
     <div class="pp-track-wrap">
@@ -369,7 +397,6 @@ section.block-tinted { background: #fff; }
     <a href="abrir-chamado.html" class="cta-strip-btn">Abrir chamado →</a>
 </div>
 
-<!-- CATEGORIAS + NOTÍCIAS -->
 <section class="block">
     <div class="block-inner">
         <div class="block-head">
@@ -394,7 +421,6 @@ section.block-tinted { background: #fff; }
     <div class="mural-track" id="muralTrack"></div>
 </div>
 
-<!-- OPORTUNIDADES RECENTES -->
 <section class="block block-tinted">
     <div class="block-inner">
         <div class="block-head-row">
@@ -409,23 +435,7 @@ section.block-tinted { background: #fff; }
     </div>
 </section>
 
-<!-- NOVA SEÇÃO: PRODUTOS EM DESTAQUE (MARKETPLACE) -->
 <section class="block">
-    <div class="block-inner">
-        <div class="block-head-row">
-            <div>
-                <div class="block-eyebrow">Marketplace</div>
-                <h2 class="block-title">Produtos em destaque</h2>
-                <p class="block-sub">Serviços e produtos dos nossos prestadores.</p>
-            </div>
-            <a href="marketplace.html" class="block-link">Ver todos →</a>
-        </div>
-        <div id="destaquesGrid" class="opor-grid"></div>
-    </div>
-</section>
-
-<!-- ARTIGOS -->
-<section class="block block-tinted">
     <div class="block-inner">
         <div class="block-head-row">
             <div>
@@ -439,7 +449,6 @@ section.block-tinted { background: #fff; }
     </div>
 </section>
 
-<!-- APOIO INSTITUCIONAL -->
 <section class="apoio-block" id="apoioBlock" style="display:none">
     <div class="apoio-inner">
         <div class="apoio-head">
@@ -479,7 +488,6 @@ section.block-tinted { background: #fff; }
     </div>
 </section>
 
-<!-- STATS -->
 <section class="stats-bar" id="statsBar" style="display:none">
     <div class="stats-inner">
         <div><div class="stat-num" id="stat1Valor"></div><div class="stat-lbl" id="stat1Label"></div></div>
@@ -489,7 +497,6 @@ section.block-tinted { background: #fff; }
     </div>
 </section>
 
-<!-- COMO FUNCIONA -->
 <section class="block block-tinted">
     <div class="block-inner">
         <div class="block-head" style="text-align:center">
@@ -506,7 +513,6 @@ section.block-tinted { background: #fff; }
     </div>
 </section>
 
-<!-- FALE CONOSCO -->
 <section class="fale-block" id="faleBlock" style="display:none">
     <div class="fale-inner">
         <div class="block-head" style="text-align:center">
@@ -518,7 +524,6 @@ section.block-tinted { background: #fff; }
     </div>
 </section>
 
-<!-- PARCEIROS -->
 <section class="block" id="parceirosSection" style="display:none">
     <div class="block-inner">
         <div class="block-head-row">
@@ -551,7 +556,7 @@ function escapeHtml(s) {
     return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-// ─── BANNER DE DOAÇÃO ───
+// ═══ BANNER DE DOAÇÃO ═══
 function iniciarBannerDoacao() {
     if (sessionStorage.getItem('conecta_doacao_fechada') === '1') return;
     document.getElementById('donationBanner').classList.add('show');
@@ -562,7 +567,6 @@ function iniciarBannerDoacao() {
 }
 iniciarBannerDoacao();
 
-// ─── CONFIGURAÇÕES GERAIS ───
 async function carregarSiteConfig() {
     try {
         const { data } = await db.from('site_config').select('chave, valor');
@@ -580,7 +584,13 @@ async function carregarSiteConfig() {
         `;
     }
 
-    // Contatos
+    if (siteConfig.hero_tag) document.getElementById('heroTag').textContent = siteConfig.hero_tag;
+    else document.getElementById('heroTag').style.display = 'none';
+    if (siteConfig.hero_titulo) document.getElementById('heroTitulo').innerHTML = siteConfig.hero_titulo;
+    else document.getElementById('heroTitulo').innerHTML = 'Conectando pessoas a <em>oportunidades reais</em>.';
+    if (siteConfig.hero_subtitulo) document.getElementById('heroSub').textContent = siteConfig.hero_subtitulo;
+    else document.getElementById('heroSub').textContent = 'Plataforma gratuita de empregos, serviços e capacitação. Atribuição de chamados feita pela nossa equipe.';
+
     const chipsEl = document.getElementById('contactChips');
     const chips = [];
 
@@ -597,11 +607,11 @@ async function carregarSiteConfig() {
     function iconPhone(s) {
         return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="#0F5132"><path d="M19.23 15.26l-2.54-.29a1.99 1.99 0 0 0-1.64.57l-1.84 1.84a15.045 15.045 0 0 1-6.59-6.59l1.85-1.85c.43-.43.64-1.03.57-1.64l-.29-2.52a2.001 2.001 0 0 0-1.99-1.77H5.03c-1.13 0-2.07.94-2 2.07.53 8.54 7.36 15.36 15.89 15.89 1.13.07 2.07-.87 2.07-2v-1.73c.01-1.01-.75-1.86-1.76-1.98z"/></svg>`;
     }
+    window._cnIcons = { whats: iconWhats, insta: iconInsta, fb: iconFb, mail: iconMail, phone: iconPhone };
     function iconFb(s) {
         return `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="#1877F2" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647"/></svg>`;
     }
 
-    // Chips de contato (se houver)
     if (siteConfig.contato_whatsapp) {
         const wpp = siteConfig.contato_whatsapp.replace(/\D/g,'');
         chips.push(`<a class="contact-chip whatsapp" href="https://wa.me/${wpp}" target="_blank" rel="noopener">${iconWhats(18)} WhatsApp</a>`);
@@ -613,9 +623,26 @@ async function carregarSiteConfig() {
     if (siteConfig.contato_email) {
         chips.push(`<a class="contact-chip email" href="mailto:${escapeHtml(siteConfig.contato_email)}">${iconMail(18)} Fale por e-mail</a>`);
     }
-    // (Opcional: inserir chips em algum lugar? Mantido, mas não usado no novo hero)
+    chipsEl.innerHTML = chips.join('');
 
-    // WhatsApp FAB
+    if (siteConfig.apoio_prefeito_nome) {
+        const fotoHtml = siteConfig.apoio_prefeito_foto_url
+            ? `<img src="${escapeHtml(siteConfig.apoio_prefeito_foto_url)}" alt="">`
+            : siteConfig.apoio_prefeito_nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+        const quote = siteConfig.apoio_prefeito_quote
+            ? `<p class="hero-card-quote">"${escapeHtml(siteConfig.apoio_prefeito_quote)}"</p>`
+            : '';
+        document.getElementById('heroSide').classList.remove('hero-side-empty');
+        document.getElementById('heroSide').innerHTML = `
+            <div class="hero-card">
+                <div class="hero-card-foto">${fotoHtml}</div>
+                <div class="hero-card-nome">${escapeHtml(siteConfig.apoio_prefeito_nome)}</div>
+                <div class="hero-card-cargo">${escapeHtml(siteConfig.apoio_prefeito_cargo || 'Prefeito Municipal')}</div>
+                ${quote}
+            </div>
+        `;
+    }
+
     if (siteConfig.contato_whatsapp) {
         const wpp = siteConfig.contato_whatsapp.replace(/\D/g,'');
         const fab = document.getElementById('fabWhatsapp');
@@ -623,7 +650,6 @@ async function carregarSiteConfig() {
         fab.classList.remove('hidden');
     }
 
-    // Stats
     if (siteConfig.show_stats_block === 'true') {
         let hasAny = false;
         for (let i = 1; i <= 4; i++) {
@@ -635,13 +661,13 @@ async function carregarSiteConfig() {
         if (hasAny) document.getElementById('statsBar').style.display = 'block';
     }
 
-    // Apoio
     if (siteConfig.show_apoio_block === 'true') {
         const tem = (k) => !!siteConfig[k];
         const algumApoio = tem('apoio_prefeito_nome') || tem('apoio_vereador_nome') || tem('apoio_prefeitura_descricao');
+
         if (algumApoio) {
             document.getElementById('apoioBlock').style.display = 'block';
-            // ... (mesmo código original de apoio)
+
             if (tem('apoio_prefeitura_descricao')) {
                 document.getElementById('cardPrefeitura').style.display = 'grid';
                 const brasaoEl = document.getElementById('prefeituraBrasao');
@@ -659,6 +685,7 @@ async function carregarSiteConfig() {
                     a.style.display = 'inline-block';
                 }
             }
+
             if (tem('apoio_prefeito_nome')) {
                 document.getElementById('cardPrefeito').style.display = 'block';
                 document.getElementById('prefeitoNome').textContent = siteConfig.apoio_prefeito_nome;
@@ -673,6 +700,7 @@ async function carregarSiteConfig() {
                     document.getElementById('prefeitoQuote').textContent = `"${siteConfig.apoio_prefeito_quote}"`;
                 }
             }
+
             if (tem('apoio_vereador_nome')) {
                 document.getElementById('cardVereador').style.display = 'block';
                 document.getElementById('vereadorNome').textContent = siteConfig.apoio_vereador_nome;
@@ -690,7 +718,6 @@ async function carregarSiteConfig() {
         }
     }
 
-    // Fale conosco
     const faleCards = [];
     if (siteConfig.contato_whatsapp) {
         const wpp = siteConfig.contato_whatsapp.replace(/\D/g,'');
@@ -729,7 +756,6 @@ async function carregarSiteConfig() {
     }
 }
 
-// ─── CATEGORIAS ───
 const CATEGORIAS = [
     { nome: 'Hidráulica', img: 'https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=600&h=400&fit=crop', href: 'marketplace.html?cat=Hidr%C3%A1ulica' },
     { nome: 'Elétrica', img: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=600&h=400&fit=crop', href: 'marketplace.html?cat=El%C3%A9trica' },
@@ -765,90 +791,86 @@ async function carregarCategorias() {
     }).join('');
 }
 
-// ─── CARROSSEL HERO (NOVO) ───
-async function carregarCarrosselHero() {
-    let slides = [];
+async function carregarOportunidades() {
+    let oporFinal = [];
     try {
-        const [staticsRes, artigosRes, cfgRes] = await Promise.all([
-            db.from('hero_imagens').select('*').eq('ativa', true).order('ordem'),
-            db.from('artigos').select('id, slug, titulo, resumo, imagem_url, ordem_carrossel').eq('publicado', true).eq('no_carrossel', true).not('imagem_url', 'is', null).order('ordem_carrossel'),
-            db.from('site_config').select('valor').eq('chave', 'hero_carrossel_ativo').single()
+        const [{ data: vagas }, { data: produtos }] = await Promise.all([
+            db.from('vagas').select('*').eq('aprovada', true).eq('ativa', true).order('criado_em', { ascending: false }).limit(3),
+            db.from('produtos').select('*').eq('aprovado', true).eq('ativo', true).eq('tipo', 'Serviço').order('criado_em', { ascending: false }).limit(3)
         ]);
-        const ativo = (cfgRes?.data?.valor !== 'false');
-        if (!ativo) return;
+        (vagas || []).forEach(v => oporFinal.push({ tipo: 'vaga', titulo: v.titulo, emp: v.empresa || '—', cidade: v.cidade || 'Viana', preco: v.salario || 'A combinar', img: v.imagem_url, link: 'vagas.html' }));
+        (produtos || []).forEach(p => oporFinal.push({ tipo: 'servico', titulo: p.nome, emp: p.vendedor || '—', cidade: p.cidade || 'Viana', preco: p.preco || 'A combinar', img: p.imagem_url, link: 'marketplace.html' }));
+    } catch (_) {}
 
-        (staticsRes.data || []).forEach(s => slides.push({
-            tipo: 'estatica', url: s.imagem_url, titulo: s.titulo, legenda: s.legenda, link: s.link, ordem: s.ordem
-        }));
-        (artigosRes.data || []).forEach(a => slides.push({
-            tipo: 'artigo', url: a.imagem_url, titulo: a.titulo, legenda: a.resumo, link: `artigos.html?slug=${a.slug}`, ordem: a.ordem_carrossel
-        }));
-        slides.sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
-    } catch (e) { console.warn('Carrossel hero:', e); }
-
-    if (!slides.length) {
-        // fallback: slide padrão
-        slides = [{ url: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1200&h=600&fit=crop', titulo: 'Conecta', legenda: 'Plataforma de inclusão produtiva', link: '#' }];
+    const el = document.getElementById('oporWrap');
+    if (!oporFinal.length) {
+        el.innerHTML = `<div class="empty-block-card"><h3>Ainda não há oportunidades publicadas</h3><p>Seja o primeiro a publicar uma vaga ou serviço.</p><a href="login.html">Cadastre-se gratuitamente →</a></div>`;
+        return;
     }
-
-    const container = document.getElementById('heroSlides');
-    const dotsContainer = document.getElementById('heroDots');
-
-    container.innerHTML = slides.map((s, i) => `
-        <div class="hero-slide ${i === 0 ? 'active' : ''}" style="background-image: url('${escapeHtml(s.url)}')" data-link="${escapeHtml(s.link || '#')}">
-            <div class="hero-content">
-                ${s.tipo === 'artigo' ? '<span class="hero-tag">Artigo</span>' : ''}
-                <h2>${escapeHtml(s.titulo || '')}</h2>
-                <p>${escapeHtml(s.legenda || '')}</p>
-                ${s.link && s.link !== '#' ? `<a href="${escapeHtml(s.link)}" class="hero-cta" ${s.link.startsWith('http') ? 'target="_blank"' : ''}>Ver oferta →</a>` : ''}
+    el.innerHTML = '<div class="opor-grid">' + oporFinal.map(o => `
+        <a href="${o.link}" class="opor-card">
+            <div class="opor-img">${o.img ? `<img src="${escapeHtml(o.img)}" alt="${escapeHtml(o.titulo)}" loading="lazy">` : `<div class="opor-img-empty">${escapeHtml(o.titulo[0])}</div>`}</div>
+            <div class="opor-body">
+                <span class="opor-badge ${o.tipo === 'vaga' ? 'vaga' : ''}">${o.tipo === 'vaga' ? 'Vaga' : 'Serviço'}</span>
+                <div class="opor-emp">${escapeHtml(o.emp)}</div>
+                <h3 class="opor-titulo">${escapeHtml(o.titulo)}</h3>
+                <div class="opor-local">${escapeHtml(o.cidade)}</div>
+                <div class="opor-foot">
+                    <div class="opor-preco">${escapeHtml(o.preco)}</div>
+                    <span class="opor-link">Ver detalhes →</span>
+                </div>
             </div>
-        </div>
-    `).join('');
-
-    // Dots
-    dotsContainer.innerHTML = slides.map((_, i) =>
-        `<button class="hero-dot ${i === 0 ? 'active' : ''}" data-index="${i}" aria-label="Slide ${i+1}"></button>`
-    ).join('');
-
-    let current = 0;
-    const total = slides.length;
-
-    function goTo(idx) {
-        container.querySelectorAll('.hero-slide').forEach((el, i) => el.classList.toggle('active', i === idx));
-        dotsContainer.querySelectorAll('.hero-dot').forEach((el, i) => el.classList.toggle('active', i === idx));
-        current = idx;
-    }
-
-    // Navegação
-    document.getElementById('heroPrev').addEventListener('click', () => { goTo((current - 1 + total) % total); resetTimer(); });
-    document.getElementById('heroNext').addEventListener('click', () => { goTo((current + 1) % total); resetTimer(); });
-    dotsContainer.querySelectorAll('.hero-dot').forEach(d => {
-        d.addEventListener('click', () => { goTo(parseInt(d.dataset.index)); resetTimer(); });
-    });
-
-    // Clique no slide para redirecionar
-    container.querySelectorAll('.hero-slide').forEach(el => {
-        el.addEventListener('click', (e) => {
-            // Evita conflito com clique no CTA
-            if (e.target.closest('.hero-cta')) return;
-            const link = el.dataset.link;
-            if (link && link !== '#') window.location.href = link;
-        });
-    });
-
-    // Auto-play
-    let timer = null;
-    function startTimer() { if (total > 1) timer = setInterval(() => goTo((current + 1) % total), 6000); }
-    function resetTimer() { clearInterval(timer); startTimer(); }
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) startTimer();
-
-    // Pausa no hover
-    const section = document.getElementById('heroSection');
-    section.addEventListener('mouseenter', () => clearInterval(timer));
-    section.addEventListener('mouseleave', startTimer);
+        </a>
+    `).join('') + '</div>';
 }
 
-// ─── CARROSSEL DE PARCEIROS (já existente, mantido) ───
+async function carregarArtigos() {
+    let artigos = [];
+    try {
+        const { data } = await db.from('artigos').select('*').eq('publicado', true).order('publicado_em', { ascending: false }).limit(3);
+        artigos = data || [];
+    } catch (_) {}
+
+    const el = document.getElementById('artigosWrap');
+    if (!artigos.length) {
+        el.innerHTML = `<div class="empty-block-card"><h3>Em breve — conteúdo editorial</h3><p>Artigos com dicas, notícias e oportunidades serão publicados aqui.</p></div>`;
+        return;
+    }
+    el.innerHTML = '<div class="artigos-grid">' + artigos.map(a => `
+        <a href="artigos.html?slug=${escapeHtml(a.slug)}" class="artigo-card">
+            <div class="artigo-img">${a.imagem_url ? `<img src="${escapeHtml(a.imagem_url)}" alt="${escapeHtml(a.titulo)}" loading="lazy">` : '📰'}</div>
+            <div class="artigo-body">
+                <span class="artigo-cat ${a.categoria || ''}">${escapeHtml((a.categoria || 'Artigo').toUpperCase())}</span>
+                <h3 class="artigo-titulo">${escapeHtml(a.titulo)}</h3>
+                <p class="artigo-resumo">${escapeHtml(a.resumo || '')}</p>
+                <div class="artigo-foot">
+                    <span>${escapeHtml(a.autor_nome || 'Conecta')}</span>
+                    <span>${a.publicado_em ? new Date(a.publicado_em).toLocaleDateString('pt-BR') : ''}</span>
+                </div>
+            </div>
+        </a>
+    `).join('') + '</div>';
+}
+
+async function carregarParceiros() {
+    let parceiros = [];
+    try {
+        const { data } = await db.from('parceiros').select('*').eq('aprovado', true).eq('ativo', true).limit(6);
+        parceiros = data || [];
+    } catch (_) {}
+    if (!parceiros.length) return;
+
+    document.getElementById('parceirosSection').style.display = 'block';
+    document.getElementById('parceirosGrid').innerHTML = parceiros.map(p => `
+        <a class="partner-item" href="parceiro.html?id=${escapeHtml(p.id)}">
+            <div class="partner-img">${p.imagem_url ? `<img src="${escapeHtml(p.imagem_url)}" alt="${escapeHtml(p.nome)}" loading="lazy">` : escapeHtml(p.nome[0])}</div>
+            <div class="partner-nome">${escapeHtml(p.nome)}</div>
+            <div class="partner-ramo">${escapeHtml(p.ramo || '')}</div>
+        </a>
+    `).join('');
+}
+
+// ═══ CARROSSEL DE PARCEIROS ESTILO OLX (logo abaixo do hero) ═══
 function linkPromocao(p) {
     if (p.tipo_destino === 'parceiro') return { href: `parceiro.html?id=${escapeHtml(p.destino_id)}`, externo: false };
     if (p.tipo_destino === 'perfil') return { href: `usuario.html?id=${escapeHtml(p.destino_id)}`, externo: false };
@@ -915,125 +937,60 @@ async function carregarCarrosselParceiros() {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) startTimer();
 }
 
-// ─── OPORTUNIDADES RECENTES ───
-async function carregarOportunidades() {
-    let oporFinal = [];
-    try {
-        const [{ data: vagas }, { data: produtos }] = await Promise.all([
-            db.from('vagas').select('*').eq('aprovada', true).eq('ativa', true).order('criado_em', { ascending: false }).limit(3),
-            db.from('produtos').select('*').eq('aprovado', true).eq('ativo', true).eq('tipo', 'Serviço').order('criado_em', { ascending: false }).limit(3)
-        ]);
-        (vagas || []).forEach(v => oporFinal.push({ tipo: 'vaga', titulo: v.titulo, emp: v.empresa || '—', cidade: v.cidade || 'Viana', preco: v.salario || 'A combinar', img: v.imagem_url, link: 'vagas.html' }));
-        (produtos || []).forEach(p => oporFinal.push({ tipo: 'servico', titulo: p.nome, emp: p.vendedor || '—', cidade: p.cidade || 'Viana', preco: p.preco || 'A combinar', img: p.imagem_url, link: 'marketplace.html' }));
-    } catch (_) {}
-
-    const el = document.getElementById('oporWrap');
-    if (!oporFinal.length) {
-        el.innerHTML = `<div class="empty-block-card"><h3>Ainda não há oportunidades publicadas</h3><p>Seja o primeiro a publicar uma vaga ou serviço.</p><a href="login.html">Cadastre-se gratuitamente →</a></div>`;
-        return;
-    }
-    el.innerHTML = '<div class="opor-grid">' + oporFinal.map(o => `
-        <a href="${o.link}" class="opor-card">
-            <div class="opor-img">${o.img ? `<img src="${escapeHtml(o.img)}" alt="${escapeHtml(o.titulo)}" loading="lazy">` : `<div class="opor-img-empty">${escapeHtml(o.titulo[0])}</div>`}</div>
-            <div class="opor-body">
-                <span class="opor-badge ${o.tipo === 'vaga' ? 'vaga' : ''}">${o.tipo === 'vaga' ? 'Vaga' : 'Serviço'}</span>
-                <div class="opor-emp">${escapeHtml(o.emp)}</div>
-                <h3 class="opor-titulo">${escapeHtml(o.titulo)}</h3>
-                <div class="opor-local">${escapeHtml(o.cidade)}</div>
-                <div class="opor-foot">
-                    <div class="opor-preco">${escapeHtml(o.preco)}</div>
-                    <span class="opor-link">Ver detalhes →</span>
-                </div>
-            </div>
-        </a>
-    `).join('') + '</div>';
+function executarBusca(e) {
+    e.preventDefault();
+    const texto = document.getElementById('buscaTexto').value;
+    const cat = document.getElementById('buscaCategoria').value;
+    const cidade = document.getElementById('buscaCidade').value;
+    const params = new URLSearchParams();
+    if (texto) params.set('q', texto);
+    if (cidade) params.set('cidade', cidade);
+    const map = { servico: 'marketplace.html', vaga: 'vagas.html', curso: 'capacitacao.html', chamado: 'chamados.html', artigo: 'artigos.html' };
+    const dest = map[cat] || 'marketplace.html';
+    window.location.href = `${dest}?${params.toString()}`;
 }
 
-// ─── DESTAQUES (MARKETPLACE) ───
-async function carregarDestaques() {
-    let destaques = [];
-    try {
-        const { data } = await db.from('produtos')
-            .select('*')
-            .eq('aprovado', true)
-            .eq('ativo', true)
-            .order('criado_em', { ascending: false })
-            .limit(6);
-        destaques = data || [];
-    } catch (_) {}
-
-    const el = document.getElementById('destaquesGrid');
-    if (!destaques.length) {
-        el.innerHTML = `<div class="empty-block-card"><h3>Nenhum produto em destaque</h3><p>Publique seu serviço ou produto agora mesmo.</p><a href="login.html">Cadastre-se →</a></div>`;
-        return;
-    }
-
-    el.innerHTML = destaques.map(p => `
-        <a href="marketplace.html?produto=${escapeHtml(p.id)}" class="opor-card">
-            <div class="opor-img">${p.imagem_url ? `<img src="${escapeHtml(p.imagem_url)}" alt="${escapeHtml(p.nome)}" loading="lazy">` : `<div class="opor-img-empty">${escapeHtml(p.nome[0])}</div>`}</div>
-            <div class="opor-body">
-                <span class="opor-badge">${escapeHtml(p.categoria || 'Serviço')}</span>
-                <div class="opor-emp">${escapeHtml(p.vendedor || '—')}</div>
-                <h3 class="opor-titulo">${escapeHtml(p.nome)}</h3>
-                <div class="opor-local">${escapeHtml(p.cidade || 'Viana')}</div>
-                <div class="opor-foot">
-                    <div class="opor-preco">${escapeHtml(p.preco || 'A combinar')}</div>
-                    <span class="opor-link">Ver →</span>
-                </div>
-            </div>
-        </a>
-    `).join('');
+if (db) {
+    carregarSiteConfig();
+    carregarCarrossel();
+    carregarCarrosselParceiros();
+    carregarCategorias();
+    carregarNoticiasInsta();
+    carregarMural();
+    carregarOportunidades();
+    carregarArtigos();
+    carregarParceiros();
 }
 
-// ─── ARTIGOS ───
-async function carregarArtigos() {
-    let artigos = [];
+async function carregarMural() {
     try {
-        const { data } = await db.from('artigos').select('*').eq('publicado', true).order('publicado_em', { ascending: false }).limit(3);
-        artigos = data || [];
-    } catch (_) {}
+        const { data } = await db.from('mural_eventos').select('*, perfis:user_id(nome)').order('criado_em', { ascending: false }).limit(20);
+        if (!data?.length) return;
 
-    const el = document.getElementById('artigosWrap');
-    if (!artigos.length) {
-        el.innerHTML = `<div class="empty-block-card"><h3>Em breve — conteúdo editorial</h3><p>Artigos com dicas, notícias e oportunidades serão publicados aqui.</p></div>`;
-        return;
-    }
-    el.innerHTML = '<div class="artigos-grid">' + artigos.map(a => `
-        <a href="artigos.html?slug=${escapeHtml(a.slug)}" class="artigo-card">
-            <div class="artigo-img">${a.imagem_url ? `<img src="${escapeHtml(a.imagem_url)}" alt="${escapeHtml(a.titulo)}" loading="lazy">` : '📰'}</div>
-            <div class="artigo-body">
-                <span class="artigo-cat ${a.categoria || ''}">${escapeHtml((a.categoria || 'Artigo').toUpperCase())}</span>
-                <h3 class="artigo-titulo">${escapeHtml(a.titulo)}</h3>
-                <p class="artigo-resumo">${escapeHtml(a.resumo || '')}</p>
-                <div class="artigo-foot">
-                    <span>${escapeHtml(a.autor_nome || 'Conecta')}</span>
-                    <span>${a.publicado_em ? new Date(a.publicado_em).toLocaleDateString('pt-BR') : ''}</span>
-                </div>
-            </div>
-        </a>
-    `).join('') + '</div>';
+        const track = document.getElementById('muralTrack');
+        const items = data.map(e => {
+            const nome = e.perfis?.nome || 'Alguém';
+            const tempo = tempoRelativo(e.criado_em);
+            return `<div class="mural-item">
+                <span class="mural-item-icon">${escapeHtml(e.icone || '⭐')}</span>
+                <span><strong>${escapeHtml(nome)}</strong> ${escapeHtml(e.titulo)}</span>
+                <span class="mural-time">${tempo}</span>
+            </div>`;
+        }).join('');
+        track.innerHTML = items + items;
+        document.getElementById('muralStrip').style.display = 'block';
+    } catch (e) { console.warn('Mural:', e); }
 }
 
-// ─── PARCEIROS ───
-async function carregarParceiros() {
-    let parceiros = [];
-    try {
-        const { data } = await db.from('parceiros').select('*').eq('aprovado', true).eq('ativo', true).limit(6);
-        parceiros = data || [];
-    } catch (_) {}
-    if (!parceiros.length) return;
-
-    document.getElementById('parceirosSection').style.display = 'block';
-    document.getElementById('parceirosGrid').innerHTML = parceiros.map(p => `
-        <a class="partner-item" href="parceiro.html?id=${escapeHtml(p.id)}">
-            <div class="partner-img">${p.imagem_url ? `<img src="${escapeHtml(p.imagem_url)}" alt="${escapeHtml(p.nome)}" loading="lazy">` : escapeHtml(p.nome[0])}</div>
-            <div class="partner-nome">${escapeHtml(p.nome)}</div>
-            <div class="partner-ramo">${escapeHtml(p.ramo || '')}</div>
-        </a>
-    `).join('');
+function tempoRelativo(d) {
+    const diff = (Date.now() - new Date(d).getTime()) / 1000;
+    if (diff < 60) return 'agora';
+    if (diff < 3600) return Math.floor(diff/60) + ' min';
+    if (diff < 86400) return Math.floor(diff/3600) + 'h';
+    if (diff < 2592000) return Math.floor(diff/86400) + 'd';
+    return Math.floor(diff/2592000) + 'm';
 }
 
-// ─── NOTÍCIAS INSTAGRAM ───
 async function carregarNoticiasInsta() {
     try {
         const [noticiasRes, cfgRes] = await Promise.all([
@@ -1065,65 +1022,100 @@ async function carregarNoticiasInsta() {
     } catch (e) { console.warn('Notícias:', e); }
 }
 
-// ─── MURAL ───
-async function carregarMural() {
+async function carregarCarrossel() {
+    let slides = [];
     try {
-        const { data } = await db.from('mural_eventos').select('*, perfis:user_id(nome)').order('criado_em', { ascending: false }).limit(20);
-        if (!data?.length) return;
+        const [staticsRes, artigosRes, cfgRes] = await Promise.all([
+            db.from('hero_imagens').select('*').eq('ativa', true).order('ordem'),
+            db.from('artigos').select('id, slug, titulo, resumo, imagem_url, ordem_carrossel').eq('publicado', true).eq('no_carrossel', true).not('imagem_url', 'is', null).order('ordem_carrossel'),
+            db.from('site_config').select('valor').eq('chave', 'hero_carrossel_ativo').single()
+        ]);
 
-        const track = document.getElementById('muralTrack');
-        const items = data.map(e => {
-            const nome = e.perfis?.nome || 'Alguém';
-            const tempo = tempoRelativo(e.criado_em);
-            return `<div class="mural-item">
-                <span class="mural-item-icon">${escapeHtml(e.icone || '⭐')}</span>
-                <span><strong>${escapeHtml(nome)}</strong> ${escapeHtml(e.titulo)}</span>
-                <span class="mural-time">${tempo}</span>
-            </div>`;
-        }).join('');
-        track.innerHTML = items + items;
-        document.getElementById('muralStrip').style.display = 'block';
-    } catch (e) { console.warn('Mural:', e); }
+        const ativo = (cfgRes?.data?.valor !== 'false');
+        if (!ativo) return;
+
+        (staticsRes.data || []).forEach(s => slides.push({
+            tipo: 'estatica', url: s.imagem_url, titulo: s.titulo, legenda: s.legenda, link: s.link, ordem: s.ordem
+        }));
+        (artigosRes.data || []).forEach(a => slides.push({
+            tipo: 'artigo', url: a.imagem_url, titulo: a.titulo, legenda: a.resumo, link: `artigos.html?slug=${a.slug}`, ordem: a.ordem_carrossel
+        }));
+
+        slides.sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+    } catch (e) { console.warn('Carrossel:', e); }
+
+    if (!slides.length) return;
+
+    const carouselEl = document.getElementById('heroCarousel');
+    const dotsEl = document.getElementById('heroDots');
+    const capEl = document.getElementById('heroCaption');
+
+    carouselEl.innerHTML = slides.map((s, i) => `
+        <div class="hero-slide ${s.link ? 'is-link' : ''} ${i === 0 ? 'active' : ''}"
+             style="background-image: url('${escapeHtml(s.url)}')"
+             data-i="${i}"
+             ${s.link ? `data-link="${escapeHtml(s.link)}"` : ''}
+             aria-label="${escapeHtml(s.titulo || 'Imagem')}"
+             role="${s.link ? 'link' : 'img'}"></div>
+    `).join('');
+
+    if (slides.length > 1) {
+        dotsEl.innerHTML = slides.map((_, i) =>
+            `<button class="hero-carousel-dot ${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="Slide ${i+1}"></button>`
+        ).join('');
+    }
+
+    function setCaption(i) {
+        const s = slides[i];
+        const tag = s.tipo === 'artigo' ? '<span class="cap-tag">Artigo</span>' : '';
+        const txt = s.titulo || s.legenda || '';
+        capEl.innerHTML = txt ? `${tag} <span>${escapeHtml(txt.slice(0, 80))}${txt.length > 80 ? '…' : ''}</span>` : '';
+    }
+    setCaption(0);
+
+    function go(idx) {
+        carouselEl.querySelectorAll('.hero-slide').forEach((el, i) => el.classList.toggle('active', i === idx));
+        dotsEl.querySelectorAll('.hero-carousel-dot').forEach((el, i) => el.classList.toggle('active', i === idx));
+        setCaption(idx);
+        current = idx;
+    }
+
+    let current = 0;
+    let timer = null;
+    const INTERVAL = 6000;
+
+    function next() { go((current + 1) % slides.length); }
+
+    dotsEl.querySelectorAll('.hero-carousel-dot').forEach(d => {
+        d.addEventListener('click', () => { go(parseInt(d.dataset.i)); resetTimer(); });
+    });
+
+    const prevBtn = document.getElementById('heroPrev');
+    const nextBtn = document.getElementById('heroNext');
+    if (slides.length > 1) {
+        prevBtn.style.display = 'flex';
+        nextBtn.style.display = 'flex';
+        prevBtn.addEventListener('click', () => { go((current - 1 + slides.length) % slides.length); resetTimer(); });
+        nextBtn.addEventListener('click', () => { next(); resetTimer(); });
+    } else {
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+    }
+
+    carouselEl.querySelectorAll('.hero-slide.is-link').forEach(el => {
+        el.addEventListener('click', () => { window.location.href = el.dataset.link; });
+    });
+
+    function startTimer() { if (slides.length > 1) timer = setInterval(next, INTERVAL); }
+    function resetTimer() { clearInterval(timer); startTimer(); }
+
+    carouselEl.addEventListener('mouseenter', () => clearInterval(timer));
+    carouselEl.addEventListener('mouseleave', startTimer);
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) startTimer();
 }
-
-function tempoRelativo(d) {
-    const diff = (Date.now() - new Date(d).getTime()) / 1000;
-    if (diff < 60) return 'agora';
-    if (diff < 3600) return Math.floor(diff/60) + ' min';
-    if (diff < 86400) return Math.floor(diff/3600) + 'h';
-    if (diff < 2592000) return Math.floor(diff/86400) + 'd';
-    return Math.floor(diff/2592000) + 'm';
-}
-
-// ─── BUSCA ───
-function executarBusca(e) {
-    e.preventDefault();
-    const texto = document.getElementById('buscaTexto').value;
-    const cat = document.getElementById('buscaCategoria').value;
-    const cidade = document.getElementById('buscaCidade').value;
-    const params = new URLSearchParams();
-    if (texto) params.set('q', texto);
-    if (cidade) params.set('cidade', cidade);
-    const map = { servico: 'marketplace.html', vaga: 'vagas.html', curso: 'capacitacao.html', chamado: 'chamados.html', artigo: 'artigos.html' };
-    const dest = map[cat] || 'marketplace.html';
-    window.location.href = `${dest}?${params.toString()}`;
-}
-
-// ─── INICIALIZAÇÃO ───
-if (db) {
-    carregarSiteConfig();
-    carregarCarrosselHero();
-    carregarCarrosselParceiros();
-    carregarCategorias();
-    carregarNoticiasInsta();
-    carregarMural();
-    carregarOportunidades();
-    carregarDestaques();
-    carregarArtigos();
-    carregarParceiros();
-}
-
-// Service Worker
+</script>
+<script>
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(() => {}));
 }
