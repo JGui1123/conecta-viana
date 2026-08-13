@@ -23,19 +23,30 @@ body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(
 
 .hero-perfil { background: linear-gradient(135deg, var(--cn-primary) 0%, #1F8A56 100%); color: #fff; padding: 3rem 2rem 5rem; position: relative; overflow: hidden; }
 .hero-perfil::after { content: ''; position: absolute; top: -50%; right: -10%; width: 60%; height: 200%; background: radial-gradient(circle, rgba(255,184,28,.15), transparent 60%); }
+.hero-perfil.hero-empresa { background: linear-gradient(135deg, #0B1F1A 0%, #16324F 100%); }
+.hero-perfil.hero-empresa::after { background: radial-gradient(circle, rgba(30,144,255,.18), transparent 60%); }
 .hero-inner { max-width: 960px; margin: 0 auto; position: relative; z-index: 1; display: flex; gap: 2rem; align-items: center; }
 .perfil-foto { width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.15); border: 4px solid rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; font-family: var(--cn-font-display); font-weight: 700; font-size: 2.4rem; flex-shrink: 0; overflow: hidden; }
+.perfil-foto.perfil-foto-empresa { border-radius: 18px; background: rgba(255,255,255,.1); }
 .perfil-foto img { width: 100%; height: 100%; object-fit: cover; }
 .perfil-info h1 { font-family: var(--cn-font-display); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; margin: 0 0 .4rem; letter-spacing: -.02em; }
 .perfil-tag { display: inline-block; background: rgba(255,184,28,.18); color: var(--cn-accent); border: 1px solid rgba(255,184,28,.3); padding: 4px 12px; border-radius: 20px; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .6rem; }
+.perfil-tag.perfil-tag-empresa { background: rgba(56,161,255,.18); color: #7FC0FF; border-color: rgba(56,161,255,.35); }
 .perfil-meta { font-size: .92rem; opacity: .85; }
 .perfil-stars { display: flex; align-items: center; gap: 8px; margin-top: .8rem; font-size: .9rem; }
 .stars-display { color: var(--cn-accent); font-size: 1.1rem; }
+.hero-cta-empresa { display: inline-block; margin-top: 1rem; background: #fff; color: #16324F; padding: .7rem 1.4rem; border-radius: 10px; text-decoration: none; font-weight: 700; font-family: var(--cn-font-display); font-size: .85rem; transition: .2s; }
+.hero-cta-empresa:hover { background: #7FC0FF; }
 
 .layout { max-width: 960px; margin: -2.5rem auto 3rem; padding: 0 2rem; position: relative; z-index: 2; display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
 .card { background: var(--cn-paper); border: 1px solid var(--cn-line); border-radius: 16px; padding: 1.8rem; }
 .card h2 { font-family: var(--cn-font-display); margin: 0 0 1rem; font-size: 1.1rem; font-weight: 700; }
 .card p { line-height: 1.7; color: var(--cn-ink); margin: 0; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px,1fr)); gap: .8rem; }
+.stat-box { background: var(--cn-bone); border-radius: 10px; padding: .9rem .6rem; text-align: center; }
+.stat-box .stat-num { font-family: var(--cn-font-display); font-size: 1.5rem; font-weight: 700; color: var(--cn-primary); line-height: 1; }
+.stat-box .stat-lbl { font-size: .68rem; color: var(--cn-mute); margin-top: .4rem; line-height: 1.3; }
 
 .info-line { display: flex; gap: 10px; padding: .6rem 0; border-bottom: 1px solid var(--cn-line); font-size: .9rem; }
 .info-line:last-child { border-bottom: none; }
@@ -110,7 +121,12 @@ body { font-family: var(--cn-font-body); background: var(--cn-bone); color: var(
 
         <div class="layout">
             <div>
-                <div class="card" id="cartaCard" style="display:none">
+                <div class="card" id="statsCard" style="display:none">
+                    <h2>📊 Reputação na Conecta</h2>
+                    <div class="stats-grid" id="statsGrid"></div>
+                </div>
+
+                <div class="card" id="cartaCard" style="display:none;margin-top:1.5rem">
                     <h2>📝 Carta de apresentação</h2>
                     <p id="cartaTexto"></p>
                 </div>
@@ -183,6 +199,7 @@ let perfilData = null;
     }
 
     await carregarPerfil();
+    await carregarEstatisticas();
     await carregarComentarios();
 })();
 
@@ -201,6 +218,13 @@ async function carregarPerfil() {
 
     document.getElementById('perfilConteudo').style.display = 'block';
 
+    const ehEmpresa = perfilData.tipo_perfil === 'empresa';
+
+    // Hero visualmente distinto pra empresa (logo quadrada, cor azul de negócios)
+    document.querySelector('.hero-perfil').classList.toggle('hero-empresa', ehEmpresa);
+    document.getElementById('perfilFoto').classList.toggle('perfil-foto-empresa', ehEmpresa);
+    document.getElementById('perfilTipo').classList.toggle('perfil-tag-empresa', ehEmpresa);
+
     // Foto / iniciais
     const fotoEl = document.getElementById('perfilFoto');
     if (perfilData.foto_url) {
@@ -209,7 +233,7 @@ async function carregarPerfil() {
         fotoEl.textContent = perfilData.nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
     }
 
-    const tipoLabel = { pessoa_fisica: 'Cidadão', autonomo: 'Profissional Autônomo', empresa: 'Empresa', parceiro: 'Parceiro' };
+    const tipoLabel = { pessoa_fisica: 'Cidadão', autonomo: 'Profissional Autônomo', empresa: 'Empresa Parceira', parceiro: 'Parceiro' };
     document.getElementById('perfilTipo').textContent = tipoLabel[perfilData.tipo_perfil] || 'Usuário';
     document.getElementById('perfilNome').textContent = perfilData.nome;
 
@@ -217,6 +241,15 @@ async function carregarPerfil() {
     if (perfilData.area) meta.push(perfilData.area);
     if (perfilData.bairro || perfilData.cidade) meta.push([perfilData.bairro, perfilData.cidade].filter(Boolean).join(', '));
     document.getElementById('perfilMeta').textContent = meta.join(' · ');
+
+    // CTA extra pra perfis de empresa: ver vagas publicadas por ela
+    if (ehEmpresa) {
+        const ctaWrap = document.createElement('a');
+        ctaWrap.href = `vagas.html?empresa_id=${targetUserId}`;
+        ctaWrap.className = 'hero-cta-empresa';
+        ctaWrap.textContent = '💼 Ver vagas desta empresa →';
+        document.querySelector('.perfil-info').appendChild(ctaWrap);
+    }
 
     // Avaliações
     if (perfilData.avaliacoes_count > 0) {
@@ -271,6 +304,33 @@ async function carregarPerfil() {
     if (currentUser.id === targetUserId) {
         document.getElementById('formComentario').style.display = 'none';
     }
+}
+
+async function carregarEstatisticas() {
+    // Estatísticas públicas só fazem sentido pra quem presta serviço/vende
+    if (!perfilData || perfilData.tipo_perfil === 'pessoa_fisica') return;
+
+    let stats = { chamados_atendidos: 0, servicos_ativos: 0, vagas_publicadas: 0 };
+    try {
+        const { data, error } = await db.rpc('estatisticas_perfil', { p_user_id: targetUserId });
+        if (!error && data && data[0]) stats = data[0];
+    } catch (_) {}
+
+    const boxes = [];
+    boxes.push({ num: stats.chamados_atendidos || 0, lbl: 'Chamados atendidos' });
+    boxes.push({ num: stats.servicos_ativos || 0, lbl: 'Serviços ativos' });
+    if (perfilData.tipo_perfil === 'empresa') {
+        boxes.push({ num: stats.vagas_publicadas || 0, lbl: 'Vagas publicadas' });
+    }
+    boxes.push({ num: perfilData.avaliacoes_count || 0, lbl: 'Avaliações recebidas' });
+
+    document.getElementById('statsCard').style.display = 'block';
+    document.getElementById('statsGrid').innerHTML = boxes.map(b => `
+        <div class="stat-box">
+            <div class="stat-num">${b.num}</div>
+            <div class="stat-lbl">${b.lbl}</div>
+        </div>
+    `).join('');
 }
 
 async function carregarComentarios() {
@@ -335,5 +395,6 @@ async function enviarComentario() {
     }
 }
 </script>
+<div style="text-align:center;padding:1rem;font-size:.74rem;color:#9CA3AF;background:#F8F5EE">Desenvolvido por <a href="https://wa.me/351962890061" target="_blank" rel="noopener" style="color:#0F5132;font-weight:700;text-decoration:none">João Pereira</a></div>
 </body>
 </html>
