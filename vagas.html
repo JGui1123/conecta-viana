@@ -56,18 +56,35 @@
     const SUPABASE_KEY = window.CONECTA_SUPABASE_KEY;
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let todas = [], filtro = '';
+    const empresaIdAtivo = new URLSearchParams(window.location.search).get('empresa_id') || '';
 
     async function carregar() {
-        const { data, error } = await db.from('vagas')
+        let query = db.from('vagas')
             .select('*')
             .eq('aprovada', true)
             .eq('ativa', true)
             .order('criado_em', { ascending: false });
 
+        if (empresaIdAtivo) query = query.eq('user_id', empresaIdAtivo);
+
+        const { data, error } = await query;
+
         if (error) console.error('Erro ao carregar vagas:', error.message);
 
         // Sem fallback de demonstração — mostra a lista real, mesmo que vazia
         todas = data || [];
+
+        if (empresaIdAtivo) {
+            const nomeEmpresa = todas[0]?.empresa || 'esta empresa';
+            document.querySelector('.filters').insertAdjacentHTML('afterend', `
+                <div style="max-width:1160px;margin:1rem auto 0;padding:0 2rem">
+                    <span style="background:var(--cn-primary);color:#fff;font-size:.82rem;font-weight:600;padding:.4rem .9rem;border-radius:20px;display:inline-flex;align-items:center;gap:8px">
+                        💼 Vagas de ${escapeHtml(nomeEmpresa)}
+                        <a href="vagas.html" style="color:#fff;text-decoration:none;opacity:.8">✕</a>
+                    </span>
+                </div>`);
+        }
+
         renderizar();
     }
     carregar();
@@ -88,7 +105,7 @@
         const lista = filtro ? todas.filter(v => v.cidade === filtro) : todas;
         if (!lista.length) {
             grid.innerHTML = `<div class="empty-state">
-                <p>${filtro ? 'Nenhuma vaga encontrada nessa cidade.' : 'Nenhuma vaga disponível no momento.'}</p>
+                <p>${empresaIdAtivo ? 'Essa empresa ainda não tem vagas ativas.' : (filtro ? 'Nenhuma vaga encontrada nessa cidade.' : 'Nenhuma vaga disponível no momento.')}</p>
                 <p style="margin-top:.5rem"><a href="publicar-vaga.html">Sua empresa quer publicar uma vaga? →</a></p>
             </div>`;
             return;
@@ -121,5 +138,6 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <div data-conecta-chatbot></div>
+<div style="text-align:center;padding:1rem;font-size:.74rem;color:#9CA3AF;background:#F8F5EE">Desenvolvido por <a href="https://wa.me/351962890061" target="_blank" rel="noopener" style="color:#0F5132;font-weight:700;text-decoration:none">João Pereira</a></div>
 </body>
 </html>
